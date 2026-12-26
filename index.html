@@ -21,8 +21,7 @@
   <form id="gate-form" class="panel gate-box">
     <div class="brand">Kadro Studio</div>
     <h1>Вхід за кодом</h1>
-    <p class="mute">Введи код доступу, який ти отримав від LH Studio.</p>
-    <label for="code" class="label">Код доступу</label>
+    <label for="code" class="mute">Введи код доступу, який ти отримав:</label>
     <input id="code" type="text" autocomplete="off" autocapitalize="characters" required>
     <p id="gate-err" class="err" role="alert" hidden>Код не підходить. Перевір його і спробуй ще раз.</p>
     <button class="btn" type="submit">Увійти</button>
@@ -31,19 +30,51 @@
 
 <div id="app" hidden>
   <header class="top">
-    <div class="brand">Kadro Studio</div>
-    <nav id="nav" aria-label="Меню">
-      <a href="#start">Початок</a>
-      <a href="#rozbir">Розбір відео</a>
-      <a href="#guide">Як користуватися</a>
-      <a href="#roadmap">Дорожня карта</a>
-      <a href="#order">Замовити</a>
-    </nav>
+    <button id="menu-btn" class="round" type="button" aria-label="Відкрити меню" aria-haspopup="dialog">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h14M3 10h14M3 14h14"/></svg>
+    </button>
+    <a class="brand" href="#start">Kadro Studio</a>
     <div class="tools">
-      <button id="theme" class="pill" type="button" aria-pressed="false">Режим читання</button>
-      <button id="install" class="pill" type="button" hidden>Встановити додаток</button>
+      <a class="round avatar" href="#profile" aria-label="Профіль"><img id="ava-top" alt="" hidden><span id="ava-top-letter">K</span></a>
     </div>
   </header>
+
+  <dialog id="menu" class="drawer" aria-label="Меню">
+    <div class="drawer-head">
+      <a class="who" href="#profile">
+        <span class="round avatar big"><img id="ava-menu" alt="" hidden><span id="ava-menu-letter">K</span></span>
+        <span><b id="who-name">Гість</b><br><span class="mute small">Відкрити профіль</span></span>
+      </a>
+      <button id="menu-close" class="round" type="button" aria-label="Закрити меню">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l10 10M14 4L4 14"/></svg>
+      </button>
+    </div>
+    <nav id="nav" aria-label="Розділи">
+      <p class="label">Студія</p>
+      <a href="#start">Головна</a>
+      <a href="#rozbir">Розбір відео</a>
+      <a href="#works">Мої розбори</a>
+      <p class="label">Навчання</p>
+      <a href="#guide">Як користуватися</a>
+      <button id="intro-again" type="button">Показати вступ ще раз</button>
+      <a href="#roadmap">Дорожня карта</a>
+      <p class="label">Спільнота</p>
+      <span class="soon">Роботи учасників <i>скоро</i></span>
+      <span class="soon">Рейтинг <i>скоро</i></span>
+      <span class="soon">Розіграші <i>скоро</i></span>
+      <p class="label">Скоро в студії</p>
+      <span class="soon">Сценарій під себе <i>скоро</i></span>
+      <span class="soon">Тренди <i>скоро</i></span>
+      <span class="soon">Генерація відео <i>скоро</i></span>
+      <span class="soon">Тарифи й кредити <i>скоро</i></span>
+      <p class="label">Акаунт</p>
+      <a href="#profile">Профіль</a>
+      <a href="#order">Замовити в LH Studio</a>
+      <p class="label">Вигляд</p>
+      <button id="theme" type="button">Увімкнути режим читання</button>
+      <button id="install" type="button" hidden>Встановити додаток</button>
+    </nav>
+  </dialog>
 
   <main>
     <section id="v-start" class="view">
@@ -129,6 +160,29 @@
       </ol>
     </section>
 
+    <section id="v-works" class="view" hidden>
+      <p class="label">Мої розбори</p>
+      <h1>Відео, які ти вже розібрав</h1>
+      <p id="works-empty" class="lead">Тут поки порожньо. Розбери перше відео, і воно з'явиться в цьому списку.</p>
+      <div id="works" class="grid3"></div>
+      <p class="mute small">Список зберігається лише на цьому пристрої.</p>
+    </section>
+
+    <section id="v-profile" class="view" hidden>
+      <p class="label">Профіль</p>
+      <h1>Твоє ім'я і фото в студії</h1>
+      <div class="panel pad profile">
+        <span class="round avatar huge"><img id="ava-prof" alt="" hidden><span id="ava-prof-letter">K</span></span>
+        <label for="pname" class="label">Ім'я або нік</label>
+        <input id="pname" type="text" maxlength="40" autocomplete="nickname">
+        <label for="pphoto" class="label">Фото</label>
+        <input id="pphoto" type="file" accept="image/*">
+        <button id="psave" class="btn" type="button">Зберегти</button>
+        <p id="psaved" class="mute small" role="status" hidden>Збережено.</p>
+      </div>
+      <p class="mute small">Поки що профіль зберігається лише на цьому пристрої. Вхід через Google, Apple або Facebook, рейтинг і роботи інших учасників з'являться разом з акаунтами.</p>
+    </section>
+
     <section id="v-order" class="view" hidden>
       <p class="label">LH Studio</p>
       <h1>Замов відео, сайт або додаток під ключ</h1>
@@ -137,6 +191,14 @@
       <p id="wa-note" class="mute small">Контакт WhatsApp ще не додано.</p>
     </section>
   </main>
+</div>
+<!-- Вступ -->
+<div id="intro" class="intro" hidden>
+  <button id="intro-skip" class="pill" type="button">Пропустити</button>
+  <section class="slide"><p class="label">Ласкаво просимо</p><div class="logo" aria-label="Kadro Studio"><span>K</span><span>a</span><span>d</span><span>r</span><span>o</span><span>&nbsp;</span><span>S</span><span>t</span><span>u</span><span>d</span><span>i</span><span>o</span></div><p class="lead">Студія, яка розкладає відео на кадри.</p><p class="scroll-hint">Гортай вниз</p></section>
+  <section class="slide"><span class="num">1 з 3</span><h2>Завантаж відео, яке тебе зачепило</h2><p class="lead">Збережи ролик із Reels, TikTok або Shorts і відкрий його в розборі. Файл лишається на твоєму пристрої.</p></section>
+  <section class="slide"><span class="num">2 з 3</span><h2>Побач, як воно змонтоване</h2><p class="lead">Кожна склейка, тривалість кожного кадру, довжина першого кадру і темп до кінця.</p></section>
+  <section class="slide"><span class="num">3 з 3</span><h2>Повтори структуру у своєму ролику</h2><p class="lead">Скопіюй розкадровку і зніми свої кадри з тими самими тривалостями. Усі розділи знайдеш у круглому меню зліва вгорі.</p><button id="intro-done" class="btn" type="button">Відкрити студію</button></section>
 </div>
 <script src="app.js"></script>
 </body>

@@ -12,8 +12,7 @@ const store = {
 };
 
 // ---- Вхід ----
-function openApp() { $('gate').hidden = true; $('app').hidden = false; route(); }
-if (store.get('kadro-access') === '1') openApp(); else $('gate').hidden = false;
+function openApp() { $('gate').hidden = true; $('app').hidden = false; route(); if (store.get('kadro-intro') !== '1') showIntro(); }
 $('gate-form').addEventListener('submit', (e) => {
   e.preventDefault();
   const ok = ACCESS_CODES.includes($('code').value.trim().toUpperCase());
@@ -25,7 +24,7 @@ $('gate-form').addEventListener('submit', (e) => {
 function setTheme(read) {
   if (read) document.documentElement.dataset.theme = 'read';
   else delete document.documentElement.dataset.theme;
-  $('theme').setAttribute('aria-pressed', String(read));
+  $('theme').textContent = read ? 'Увімкнути темну тему' : 'Увімкнути режим читання';
   document.querySelector('meta[name="theme-color"]').content = read ? '#e6e4de' : '#07080a';
   store.set('kadro-theme', read ? 'read' : 'dark');
 }
@@ -33,7 +32,7 @@ setTheme(store.get('kadro-theme') === 'read');
 $('theme').addEventListener('click', () => setTheme(document.documentElement.dataset.theme !== 'read'));
 
 // ---- Навігація ----
-const VIEWS = ['start', 'rozbir', 'guide', 'roadmap', 'order'];
+const VIEWS = ['start', 'rozbir', 'works', 'guide', 'roadmap', 'profile', 'order'];
 function route() {
   const name = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'start';
   for (const v of VIEWS) $('v-' + v).hidden = v !== name;
@@ -41,9 +40,71 @@ function route() {
     if (a.getAttribute('href') === '#' + name) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
+  if ($('menu').open) $('menu').close();
+  if (name === 'works') renderWorks();
   window.scrollTo(0, 0);
 }
 addEventListener('hashchange', route);
+
+// ---- Меню ----
+$('menu-btn').addEventListener('click', () => $('menu').showModal());
+$('menu-close').addEventListener('click', () => $('menu').close());
+$('menu').addEventListener('click', (e) => { if (e.target === $('menu')) $('menu').close(); });
+
+// ---- Вступ ----
+document.querySelectorAll('.logo span').forEach((el, i) => el.style.setProperty('--i', i));
+function showIntro() {
+  const intro = $('intro');
+  intro.hidden = false; intro.scrollTop = 0;
+  const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add('seen')), { root: intro, threshold: 0.5 });
+  intro.querySelectorAll('.slide').forEach((sl, i) => { sl.classList.remove('seen'); if (i) io.observe(sl); });
+}
+function closeIntro() { $('intro').hidden = true; store.set('kadro-intro', '1'); }
+$('intro-skip').addEventListener('click', closeIntro);
+$('intro-done').addEventListener('click', closeIntro);
+$('intro-again').addEventListener('click', () => { $('menu').close(); showIntro(); });
+
+// ---- Профіль ----
+let pendingPhoto = null;
+function paintProfile() {
+  const name = store.get('kadro-name') || '';
+  const photo = store.get('kadro-photo');
+  $('who-name').textContent = name || 'Гість';
+  $('pname').value = name;
+  for (const k of ['top', 'menu', 'prof']) {
+    $('ava-' + k).hidden = !photo; if (photo) $('ava-' + k).src = photo;
+    $('ava-' + k + '-letter').hidden = !!photo;
+    $('ava-' + k + '-letter').textContent = (name.trim()[0] || 'K').toUpperCase();
+  }
+}
+$('pphoto').addEventListener('change', () => {
+  const f = $('pphoto').files[0]; if (!f) return;
+  const img = new Image();
+  img.onload = () => {
+    const c = Object.assign(document.createElement('canvas'), { width: 160, height: 160 });
+    const m = Math.min(img.width, img.height);
+    c.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, 160, 160);
+    pendingPhoto = c.toDataURL('image/jpeg', 0.8);
+    $('ava-prof').src = pendingPhoto; $('ava-prof').hidden = false; $('ava-prof-letter').hidden = true;
+    URL.revokeObjectURL(img.src);
+  };
+  img.src = URL.createObjectURL(f);
+});
+$('psave').addEventListener('click', () => {
+  store.set('kadro-name', $('pname').value.trim());
+  if (pendingPhoto) store.set('kadro-photo', pendingPhoto);
+  paintProfile(); $('psaved').hidden = false;
+  setTimeout(() => { $('psaved').hidden = true; }, 2000);
+});
+
+// ---- Мої розбори ----
+function loadWorks() { try { return JSON.parse(store.get('kadro-works')) || []; } catch { return []; } }
+function esc(t) { return String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function renderWorks() {
+  const works = loadWorks();
+  $('works-empty').hidden = works.length > 0;
+  $('works').innerHTML = works.map((w) => `<div class="panel card work"><p class="label">${esc(w.date)}</p><h3>${esc(w.name)}</h3><p class="mute"><b>${w.shots}</b> кадрів · <b>${fmt(w.dur)}</b> с · перший кадр <b>${fmt(w.first)}</b> с · середній <b>${fmt(w.dur / w.shots)}</b> с</p></div>`).join('');
+}
 
 // ---- Замовлення ----
 if (WHATSAPP_URL) { $('wa').href = WHATSAPP_URL; $('wa').target = '_blank'; $('wa').rel = 'noopener'; $('wa-note').hidden = true; }
@@ -135,6 +196,9 @@ $('file').addEventListener('change', async () => {
     const data = await findShots(video, (p) => { $('bar-fill').style.width = Math.round(p * 100) + '%'; $('progress-text').textContent = 'Переглянуто ' + Math.round(p * 100) + '%'; });
     video.currentTime = 0;
     render(data);
+    const works = loadWorks();
+    works.unshift({ name: file.name, date: new Date().toLocaleDateString('uk-UA'), shots: data.shots.length, dur: data.dur, first: data.shots[0].len });
+    store.set('kadro-works', JSON.stringify(works.slice(0, 30)));
   } catch (err) {
     $('an-err').textContent = 'Не вдалося відкрити це відео. Спробуй файл у форматі MP4 або WebM.';
     $('an-err').hidden = false; $('empty').hidden = false;
@@ -147,3 +211,7 @@ $('copy').addEventListener('click', async () => {
   catch { $('copy').textContent = 'Не вдалося скопіювати'; }
   setTimeout(() => { $('copy').textContent = 'Скопіювати текстом'; }, 1800);
 });
+
+// ---- Старт ----
+paintProfile();
+if (store.get('kadro-access') === '1') openApp(); else $('gate').hidden = false;
