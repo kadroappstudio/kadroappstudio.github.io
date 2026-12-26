@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kadro Studio</title>
+<meta name="description" content="Kadro Studio розбирає відео на кадри: склейки, ритм, довжина хука.">
+<meta name="theme-color" content="#07080a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="glow" aria-hidden="true"></div>
+
+<!-- Вхід за кодом -->
+<section id="gate" class="gate" hidden>
+  <form id="gate-form" class="panel gate-box">
+    <div class="brand">Kadro Studio</div>
+    <h1>Вхід за кодом</h1>
+    <p class="mute">Введи код доступу, який ти отримав від LH Studio.</p>
+    <label for="code" class="label">Код доступу</label>
+    <input id="code" type="text" autocomplete="off" autocapitalize="characters" required>
+    <p id="gate-err" class="err" role="alert" hidden>Код не підходить. Перевір його і спробуй ще раз.</p>
+    <button class="btn" type="submit">Увійти</button>
+  </form>
+</section>
+
+<div id="app" hidden>
+  <header class="top">
+    <div class="brand">Kadro Studio</div>
+    <nav id="nav" aria-label="Меню">
+      <a href="#start">Початок</a>
+      <a href="#rozbir">Розбір відео</a>
+      <a href="#guide">Як користуватися</a>
+      <a href="#roadmap">Дорожня карта</a>
+      <a href="#order">Замовити</a>
+    </nav>
+    <div class="tools">
+      <button id="theme" class="pill" type="button" aria-pressed="false">Режим читання</button>
+      <button id="install" class="pill" type="button" hidden>Встановити додаток</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="v-start" class="view">
+      <p class="label">Вітаємо</p>
+      <h1>Розбери будь-яке відео по кадрах і зрозумій, чому воно тримає</h1>
+      <p class="lead">Kadro Studio показує, де у відео склейки, скільки триває кожен кадр і який у нього ритм. З цього збирається розкадровка, яку можна повторити у своєму ролику.</p>
+      <div class="row">
+        <a class="btn" href="#rozbir">Розібрати відео</a>
+        <a class="btn ghost" href="#guide">Як це працює</a>
+      </div>
+      <div class="grid3">
+        <div class="panel card"><p class="label">Працює зараз</p><h3>Розкадровка з файлу</h3><p class="mute">Завантаж відео зі свого пристрою. Розбір іде прямо в браузері, файл нікуди не надсилається.</p></div>
+        <div class="panel card"><p class="label">Наступний етап</p><h3>Розбір за посиланням</h3><p class="mute">Хук, монтаж, анімації та утримання словами, плюс сценарій під твою тему.</p></div>
+        <div class="panel card"><p class="label">Далі</p><h3>Тренди й публікація</h3><p class="mute">Що залітає у твоїй ніші, підписка, кредити та чернетки в Instagram і TikTok.</p></div>
+      </div>
+    </section>
+
+    <section id="v-rozbir" class="view" hidden>
+      <p class="label">Розбір відео</p>
+      <h1>Завантаж відео, і я розкладу його на кадри</h1>
+      <div class="split">
+        <div class="col-side">
+          <div class="panel pad">
+            <p class="label">Референс</p>
+            <div class="slot"><video id="vid" playsinline muted controls hidden></video><span id="slot-hint" class="mute">Відео з'явиться тут</span></div>
+          </div>
+          <label for="file" class="label">Відеофайл до 3 хвилин</label>
+          <input id="file" type="file" accept="video/*">
+          <label for="link" class="label">Посилання на Reels, TikTok або Shorts</label>
+          <input id="link" type="url" placeholder="https://" disabled>
+          <p class="mute small">Розбір за посиланням з'явиться на наступному етапі. Поки що збережи відео на пристрій і завантаж файл.</p>
+        </div>
+        <div class="col-main">
+          <div id="progress" class="panel pad" hidden>
+            <p class="label">Шукаю склейки</p>
+            <div class="bar"><div id="bar-fill"></div></div>
+            <p id="progress-text" class="mute small" role="status"></p>
+          </div>
+          <p id="an-err" class="err" role="alert" hidden></p>
+          <div id="empty" class="panel pad"><p class="mute">Тут з'явиться розкадровка: кожен кадр із часом початку і тривалістю, довжина першого кадру та середній темп склейок.</p></div>
+          <div id="result" hidden>
+            <div class="stats" id="stats"></div>
+            <div class="panel pad">
+              <p class="label">Стрічка кадрів</p>
+              <div id="strip" class="strip"></div>
+            </div>
+            <div class="panel pad">
+              <p class="label">Що видно з монтажу</p>
+              <ul id="notes" class="notes"></ul>
+            </div>
+            <div class="panel pad">
+              <div class="row between"><p class="label">Розкадровка</p><button id="copy" class="pill" type="button">Скопіювати текстом</button></div>
+              <div id="shots" class="shots"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="v-guide" class="view" hidden>
+      <p class="label">Як користуватися</p>
+      <h1>Чотири кроки від чужого відео до свого</h1>
+      <ol class="steps">
+        <li class="panel card"><span class="num">1</span><h3>Збережи відео</h3><p class="mute">Знайди ролик, монтаж якого тобі подобається, і збережи його на телефон або комп'ютер.</p></li>
+        <li class="panel card"><span class="num">2</span><h3>Завантаж у розбір</h3><p class="mute">Відкрий «Розбір відео» і вибери файл. Розбір займає від кількох секунд до хвилини.</p></li>
+        <li class="panel card"><span class="num">3</span><h3>Подивись на ритм</h3><p class="mute">Скільки триває перший кадр, як часто йдуть склейки, де найдовший кадр.</p></li>
+        <li class="panel card"><span class="num">4</span><h3>Повтори структуру</h3><p class="mute">Скопіюй розкадровку текстом і зніми свої кадри з тими самими тривалостями.</p></li>
+      </ol>
+      <div class="panel pad"><h3>Як встановити на комп'ютер або телефон</h3><p class="mute">У Chrome або Edge натисни «Встановити додаток» у шапці. На iPhone відкрий сайт у Safari, натисни «Поділитися» і вибери «На початковий екран».</p></div>
+    </section>
+
+    <section id="v-roadmap" class="view" hidden>
+      <p class="label">Дорожня карта</p>
+      <h1>Що вже працює і що буде далі</h1>
+      <ol class="road">
+        <li class="panel card done"><span class="state">працює</span><h3>Розкадровка з файлу</h3><p class="mute">Склейки, тривалість кадрів, темп. Темна тема і режим читання. Встановлення як додаток.</p></li>
+        <li class="panel card"><span class="state">далі</span><h3>Розбір за посиланням</h3><p class="mute">Хук, монтаж, анімації, переходи й утримання словами.</p></li>
+        <li class="panel card"><span class="state">далі</span><h3>Сценарій під себе</h3><p class="mute">Описуєш, який монтаж хочеш, і отримуєш сценарій та розкадровку.</p></li>
+        <li class="panel card"><span class="state">далі</span><h3>Тренди</h3><p class="mute">Що зараз залітає у твоїй ніші.</p></li>
+        <li class="panel card"><span class="state">далі</span><h3>Вхід через Google, Apple або Facebook, підписка і кредити</h3><p class="mute">Особистий кабінет і платні функції.</p></li>
+        <li class="panel card"><span class="state">далі</span><h3>Генерація відео</h3><p class="mute">Підключення моделей, які роблять кадри й анімації.</p></li>
+        <li class="panel card"><span class="state">далі</span><h3>Плагін для Claude Code і автопублікація</h3><p class="mute">Команда агентів у терміналі та чернетки в Instagram і TikTok.</p></li>
+      </ol>
+    </section>
+
+    <section id="v-order" class="view" hidden>
+      <p class="label">LH Studio</p>
+      <h1>Замов відео, сайт або додаток під ключ</h1>
+      <p class="lead">Kadro Studio зроблено в LH Studio. Якщо хочеш, щоб ролик, сайт або додаток зробили за тебе, напиши нам.</p>
+      <div class="row"><a id="wa" class="btn" href="#order">Написати у WhatsApp</a></div>
+      <p id="wa-note" class="mute small">Контакт WhatsApp ще не додано.</p>
+    </section>
+  </main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
