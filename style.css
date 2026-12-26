@@ -139,3 +139,40 @@ h2 { margin: 0; font-size: clamp(28px, 5vw, 46px); line-height: 1.08; letter-spa
 @keyframes rise { from { opacity: 0; transform: translateY(28px); filter: blur(8px); } }
 @keyframes fade { from { opacity: 0; transform: translateY(8px); } }
 @keyframes bob { 50% { transform: translateY(6px); } }
+
+/* Нижня панель, як у додатку: лише на вузьких екранах */
+#tabs { display: none; }
+@media (max-width: 720px) {
+  #menu-btn { display: none; }
+  main { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
+  #tabs { position: fixed; z-index: 5; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 6px; background: color-mix(in srgb, var(--bg) 72%, transparent); border: 1px solid var(--line); border-radius: 24px; backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
+  #tabs a, #tabs button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; padding: 4px 0; font: inherit; font-size: 11px; color: var(--mute); background: none; border: 0; border-radius: 18px; text-decoration: none; cursor: pointer; }
+  #tabs a[aria-current="page"] { color: var(--on-concrete); background: var(--concrete); }
+}
+.gate, .top { padding-top: max(20px, env(safe-area-inset-top)); }
+
+/* Малюнки у вступі */
+.art { height: 150px; display: flex; align-items: flex-end; gap: 6px; }
+.art i { display: block; border-radius: 10px; background: var(--shot); }
+.art-phone i { width: 84px; height: 150px; border: 2px solid var(--concrete); background: var(--panel); border-radius: 18px; }
+.art-strip { align-items: center; height: 64px; max-width: 420px; }
+.art-strip i { height: 64px; flex: 2 1 0; }
+.art-strip i:nth-child(1) { flex-grow: 1; background: var(--concrete); }
+.art-strip i:nth-child(3), .art-strip i:nth-child(6) { flex-grow: 3; }
+.art-stats i { width: 44px; }
+.art-stats i:nth-child(1) { height: 40%; background: var(--concrete); }
+.art-stats i:nth-child(2) { height: 70%; }
+.art-stats i:nth-child(3) { height: 55%; }
+.art-stats i:nth-child(4) { height: 100%; }
+.art-board i { width: 70px; height: 124px; }
+.art-board i:first-child { background: var(--concrete); }
+@media (prefers-reduced-motion: no-preference) {
+  .slide.seen .art i { animation: grow 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; transform-origin: bottom; }
+  .slide.seen .art i:nth-child(2) { animation-delay: 80ms; }
+  .slide.seen .art i:nth-child(3) { animation-delay: 160ms; }
+  .slide.seen .art i:nth-child(4) { animation-delay: 240ms; }
+  .slide.seen .art i:nth-child(5) { animation-delay: 320ms; }
+  .slide.seen .art i:nth-child(6) { animation-delay: 400ms; }
+  .slide.seen .art-phone i { animation-name: rise; }
+}
+@keyframes grow { from { opacity: 0; transform: scaleY(0.1); } }

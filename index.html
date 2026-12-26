@@ -2,7 +2,9 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <title>Kadro Studio</title>
 <meta name="description" content="Kadro Studio розбирає відео на кадри: склейки, ритм, довжина хука.">
 <meta name="theme-color" content="#07080a">
@@ -76,6 +78,14 @@
     </nav>
   </dialog>
 
+  <nav id="tabs" aria-label="Швидке меню">
+    <a href="#start"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H8v6H4a1 1 0 0 1-1-1z"/></svg><span>Головна</span></a>
+    <a href="#rozbir"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="10" height="17" rx="2.5"/><path d="M9.5 8.5l4 2.5-4 2.5z"/></svg><span>Розбір</span></a>
+    <a href="#works"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="12" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="12" width="7" height="7" rx="1.5"/><rect x="12" y="12" width="7" height="7" rx="1.5"/></svg><span>Розбори</span></a>
+    <a href="#profile"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="8" r="4"/><path d="M3.5 19c1-3.5 4-5 7.5-5s6.5 1.5 7.5 5"/></svg><span>Профіль</span></a>
+    <button id="tab-menu" type="button" aria-haspopup="dialog"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5h14M4 11h14M4 15.5h14"/></svg><span>Меню</span></button>
+  </nav>
+
   <main>
     <section id="v-start" class="view">
       <p class="label">Вітаємо</p>
@@ -99,7 +109,7 @@
         <div class="col-side">
           <div class="panel pad">
             <p class="label">Референс</p>
-            <div class="slot"><video id="vid" playsinline muted controls hidden></video><span id="slot-hint" class="mute">Відео з'явиться тут</span></div>
+            <div class="slot"><video id="vid" playsinline webkit-playsinline muted controls preload="auto" hidden></video><span id="slot-hint" class="mute">Відео з'явиться тут</span></div>
           </div>
           <label for="file" class="label">Відеофайл до 3 хвилин</label>
           <input id="file" type="file" accept="video/*">
@@ -196,9 +206,10 @@
 <div id="intro" class="intro" hidden>
   <button id="intro-skip" class="pill" type="button">Пропустити</button>
   <section class="slide"><p class="label">Ласкаво просимо</p><div class="logo" aria-label="Kadro Studio"><span>K</span><span>a</span><span>d</span><span>r</span><span>o</span><span>&nbsp;</span><span>S</span><span>t</span><span>u</span><span>d</span><span>i</span><span>o</span></div><p class="lead">Студія, яка розкладає відео на кадри.</p><p class="scroll-hint">Гортай вниз</p></section>
-  <section class="slide"><span class="num">1 з 3</span><h2>Завантаж відео, яке тебе зачепило</h2><p class="lead">Збережи ролик із Reels, TikTok або Shorts і відкрий його в розборі. Файл лишається на твоєму пристрої.</p></section>
-  <section class="slide"><span class="num">2 з 3</span><h2>Побач, як воно змонтоване</h2><p class="lead">Кожна склейка, тривалість кожного кадру, довжина першого кадру і темп до кінця.</p></section>
-  <section class="slide"><span class="num">3 з 3</span><h2>Повтори структуру у своєму ролику</h2><p class="lead">Скопіюй розкадровку і зніми свої кадри з тими самими тривалостями. Усі розділи знайдеш у круглому меню зліва вгорі.</p><button id="intro-done" class="btn" type="button">Відкрити студію</button></section>
+  <section class="slide"><div class="art art-phone" aria-hidden="true"><i></i></div><span class="num">1 з 4</span><h2>Завантаж відео, яке тебе зачепило</h2><p class="lead">Збережи ролик із Reels, TikTok або Shorts і відкрий його в розборі. Файл лишається на твоєму пристрої.</p></section>
+  <section class="slide"><div class="art art-strip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="num">2 з 4</span><h2>Побач кожну склейку</h2><p class="lead">Студія проходить відео кадр за кадром і ділить його на частини там, де змінюється картинка.</p></section>
+  <section class="slide"><div class="art art-stats" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span class="num">3 з 4</span><h2>Зрозумій ритм</h2><p class="lead">Скільки триває перший кадр, як часто йдуть склейки і чи прискорюється монтаж до кінця.</p></section>
+  <section class="slide"><div class="art art-board" aria-hidden="true"><i></i><i></i><i></i></div><span class="num">4 з 4</span><h2>Повтори структуру у своєму ролику</h2><p class="lead">Скопіюй розкадровку і зніми свої кадри з тими самими тривалостями.</p><button id="intro-done" class="btn" type="button">Відкрити студію</button></section>
 </div>
 <script src="app.js"></script>
 </body>

@@ -1,7 +1,7 @@
 // ---- Налаштування ----
-// Код доступу перевіряється в браузері. Це зручність, а не захист: справжнє
-// закриття платних функцій з'явиться разом із сервером і входом через акаунт.
-const ACCESS_CODES = ['KADRO-START'];
+// Тут лежать лише SHA-256 відбитки кодів доступу, самих кодів у репозиторії немає.
+// Перевірка все одно відбувається в браузері: це зручність, а не захист платних функцій.
+const ACCESS_HASHES = ['f0f29e8097494db8bb7a95697e4a9bc18116300748e7b0e96bd6d68ad4db7aae'];
 const WHATSAPP_URL = ''; // наприклад 'https://wa.me/380XXXXXXXXX'
 const MAX_SECONDS = 180;
 
@@ -13,9 +13,13 @@ const store = {
 
 // ---- Вхід ----
 function openApp() { $('gate').hidden = true; $('app').hidden = false; route(); if (store.get('kadro-intro') !== '1') showIntro(); }
-$('gate-form').addEventListener('submit', (e) => {
+async function sha256(text) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+$('gate-form').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const ok = ACCESS_CODES.includes($('code').value.trim().toUpperCase());
+  const ok = ACCESS_HASHES.includes(await sha256($('code').value.trim().toUpperCase()));
   $('gate-err').hidden = ok;
   if (ok) { store.set('kadro-access', '1'); openApp(); }
 });
@@ -36,7 +40,7 @@ const VIEWS = ['start', 'rozbir', 'works', 'guide', 'roadmap', 'profile', 'order
 function route() {
   const name = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'start';
   for (const v of VIEWS) $('v-' + v).hidden = v !== name;
-  for (const a of document.querySelectorAll('#nav a')) {
+  for (const a of document.querySelectorAll('#nav a, #tabs a')) {
     if (a.getAttribute('href') === '#' + name) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
@@ -47,7 +51,7 @@ function route() {
 addEventListener('hashchange', route);
 
 // ---- Меню ----
-$('menu-btn').addEventListener('click', () => $('menu').showModal());
+for (const id of ['menu-btn', 'tab-menu']) $(id).addEventListener('click', () => $('menu').showModal());
 $('menu-close').addEventListener('click', () => $('menu').close());
 $('menu').addEventListener('click', (e) => { if (e.target === $('menu')) $('menu').close(); });
 
@@ -119,13 +123,31 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 const fmt = (s) => s.toFixed(1).replace('.', ',');
 let lastText = '';
 
-function seek(video, t) {
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+// Чекає на подію, але не довше за ms: Safari на iPhone інколи подію не надсилає.
+function once(el, name, ms) {
   return new Promise((resolve, reject) => {
-    const done = () => { video.removeEventListener('seeked', done); resolve(); };
-    video.addEventListener('seeked', done);
-    video.addEventListener('error', () => reject(new Error('seek')), { once: true });
-    video.currentTime = t;
+    const t = setTimeout(() => { el.removeEventListener(name, ok); reject(new Error('timeout:' + name)); }, ms);
+    const ok = () => { clearTimeout(t); resolve(); };
+    el.addEventListener(name, ok, { once: true });
   });
+}
+async function seek(video, t) {
+  if (Math.abs(video.currentTime - t) < 0.001 && video.readyState >= 2) return;
+  const done = once(video, 'seeked', 4000);
+  video.currentTime = t;
+  await done.catch(() => {}); // пропущена подія не зупиняє розбір
+}
+async function openVideo(video, file) {
+  if (video.src) URL.revokeObjectURL(video.src);
+  video.muted = true; video.playsInline = true; video.preload = 'auto';
+  const meta = Promise.race([once(video, 'loadedmetadata', 20000), once(video, 'error', 20000).then(() => { throw new Error('format'); })]);
+  video.src = URL.createObjectURL(file);
+  video.load();
+  await meta;
+  // iPhone не декодує кадри, доки відео хоч раз не запустили.
+  try { await video.play(); await wait(120); video.pause(); } catch { /* автозапуск заборонено: пробуємо без нього */ }
+  if (!isFinite(video.duration) || !video.duration) throw new Error('duration');
 }
 
 // Порівнює сусідні кадри в малій роздільності; різкий стрибок = склейка.
@@ -163,7 +185,7 @@ function render({ shots, dur, cut }) {
   const longest = shots.reduce((a, b) => (b.len > a.len ? b : a));
   const stat = (label, value) => `<div class="panel stat"><span class="label">${label}</span><b>${value}</b></div>`;
   $('stats').innerHTML = stat('Тривалість', fmt(dur) + ' с') + stat('Кадрів', shots.length) + stat('Перший кадр', fmt(lens[0]) + ' с') + stat('Середній кадр', fmt(avg) + ' с');
-  $('strip').innerHTML = shots.map((s) => `<div style="flex:${Math.max(s.len, 0.05)} 1 0" title="${fmt(s.start)} с"></div>`).join('');
+  $('strip').replaceChildren(...shots.map((s) => { const d = document.createElement('div'); d.style.flex = Math.max(s.len, 0.05) + ' 1 0'; d.title = fmt(s.start) + ' с'; return d; }));
 
   const half = dur / 2;
   const a = shots.filter((s) => s.start < half).length, b = shots.length - a;
@@ -179,6 +201,7 @@ function render({ shots, dur, cut }) {
   $('shots').innerHTML = shots.map((s, i) => `<div class="shot"><img src="${s.img}" alt="Кадр ${i + 1}"><span>${fmt(s.start)} с · ${fmt(s.len)} с</span><span class="mute">Кадр ${i + 1}</span></div>`).join('');
   lastText = 'Розкадровка, ' + shots.length + ' кадрів, ' + fmt(dur) + ' с\n' + shots.map((s, i) => `${i + 1}. початок ${fmt(s.start)} с, тривалість ${fmt(s.len)} с`).join('\n');
   $('result').hidden = false;
+  $('result').scrollIntoView({ block: 'start', behavior: 'smooth' });
 }
 
 $('file').addEventListener('change', async () => {
@@ -188,11 +211,10 @@ $('file').addEventListener('change', async () => {
   $('an-err').hidden = true; $('result').hidden = true; $('empty').hidden = true;
   $('progress').hidden = false; $('bar-fill').style.width = '0';
   $('progress-text').textContent = 'Відкриваю відео';
+  $('progress').scrollIntoView({ block: 'center', behavior: 'smooth' });
   try {
-    if (video.src) URL.revokeObjectURL(video.src);
-    video.src = URL.createObjectURL(file);
-    await new Promise((res, rej) => { video.onloadeddata = res; video.onerror = () => rej(new Error('format')); });
     video.hidden = false; $('slot-hint').hidden = true;
+    await openVideo(video, file);
     const data = await findShots(video, (p) => { $('bar-fill').style.width = Math.round(p * 100) + '%'; $('progress-text').textContent = 'Переглянуто ' + Math.round(p * 100) + '%'; });
     video.currentTime = 0;
     render(data);
@@ -200,7 +222,10 @@ $('file').addEventListener('change', async () => {
     works.unshift({ name: file.name, date: new Date().toLocaleDateString('uk-UA'), shots: data.shots.length, dur: data.dur, first: data.shots[0].len });
     store.set('kadro-works', JSON.stringify(works.slice(0, 30)));
   } catch (err) {
-    $('an-err').textContent = 'Не вдалося відкрити це відео. Спробуй файл у форматі MP4 або WebM.';
+    $('an-err').textContent = String(err.message).startsWith('timeout')
+      ? 'Відео не відкрилося за 20 секунд. Спробуй ще раз або візьми коротший файл.'
+      : 'Не вдалося відкрити це відео. Спробуй файл у форматі MP4 або MOV.';
+    video.hidden = true; $('slot-hint').hidden = false;
     $('an-err').hidden = false; $('empty').hidden = false;
   }
   $('progress').hidden = true;
