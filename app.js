@@ -95,14 +95,15 @@ $('menu-close').addEventListener('click', () => $('menu').close());
 $('menu').addEventListener('click', (e) => { if (e.target === $('menu')) $('menu').close(); });
 
 // ---- Вступ ----
-document.querySelectorAll('.logo span').forEach((el, i) => el.style.setProperty('--i', i));
 function showIntro() {
   const intro = $('intro');
   intro.hidden = false; intro.scrollTop = 0;
+  const v = $('intro-video'); v.currentTime = 0;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) v.controls = true; else v.play().catch(() => { v.controls = true; });
   const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add('seen')), { root: intro, threshold: 0.5 });
   intro.querySelectorAll('.slide').forEach((sl, i) => { sl.classList.remove('seen'); if (i) io.observe(sl); });
 }
-function closeIntro() { $('intro').hidden = true; store.set('kadro-intro', '1'); }
+function closeIntro() { $('intro').hidden = true; $('intro-video').pause(); store.set('kadro-intro', '1'); }
 $('intro-skip').addEventListener('click', closeIntro);
 $('intro-done').addEventListener('click', closeIntro);
 $('intro-again').addEventListener('click', () => { $('menu').close(); showIntro(); });

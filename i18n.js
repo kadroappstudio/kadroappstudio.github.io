@@ -140,7 +140,8 @@ window.KADRO_I18N = {
   "Відео не відкрилося за 20 секунд. Спробуй ще раз або візьми коротший файл.": "The video did not open within 20 seconds. Try again or use a shorter file.",
   "Не вдалося відкрити це відео. Спробуй файл у форматі MP4 або MOV.": "This video could not be opened. Try an MP4 or MOV file.",
   "Скопійовано": "Copied",
-  "Не вдалося скопіювати": "Could not copy"
+  "Не вдалося скопіювати": "Could not copy",
+  "Відео: політ крізь студію Kadro Studio": "Video: a flight through Kadro Studio"
  },
  "de": {
   "Вхід за кодом": "Anmeldung mit Code",
@@ -282,7 +283,8 @@ window.KADRO_I18N = {
   "Відео не відкрилося за 20 секунд. Спробуй ще раз або візьми коротший файл.": "Das Video ließ sich nicht innerhalb von 20 Sekunden öffnen. Versuche es noch einmal oder nimm eine kürzere Datei.",
   "Не вдалося відкрити це відео. Спробуй файл у форматі MP4 або MOV.": "Dieses Video ließ sich nicht öffnen. Versuche eine MP4- oder MOV-Datei.",
   "Скопійовано": "Kopiert",
-  "Не вдалося скопіювати": "Kopieren fehlgeschlagen"
+  "Не вдалося скопіювати": "Kopieren fehlgeschlagen",
+  "Відео: політ крізь студію Kadro Studio": "Video: Flug durch das Kadro Studio"
  },
  "pl": {
   "Вхід за кодом": "Wejście z kodem",
@@ -424,7 +426,8 @@ window.KADRO_I18N = {
   "Відео не відкрилося за 20 секунд. Спробуй ще раз або візьми коротший файл.": "Wideo nie otworzyło się w ciągu 20 sekund. Spróbuj ponownie albo użyj krótszego pliku.",
   "Не вдалося відкрити це відео. Спробуй файл у форматі MP4 або MOV.": "Nie udało się otworzyć tego wideo. Spróbuj pliku MP4 lub MOV.",
   "Скопійовано": "Skopiowano",
-  "Не вдалося скопіювати": "Nie udało się skopiować"
+  "Не вдалося скопіювати": "Nie udało się skopiować",
+  "Відео: політ крізь студію Kadro Studio": "Wideo: przelot przez Kadro Studio"
  },
  "es": {
   "Вхід за кодом": "Entrar con código",
@@ -566,6 +569,7 @@ window.KADRO_I18N = {
   "Відео не відкрилося за 20 секунд. Спробуй ще раз або візьми коротший файл.": "El vídeo no se abrió en 20 segundos. Inténtalo de nuevo o usa un archivo más corto.",
   "Не вдалося відкрити це відео. Спробуй файл у форматі MP4 або MOV.": "No se pudo abrir este vídeo. Prueba con un archivo MP4 o MOV.",
   "Скопійовано": "Copiado",
-  "Не вдалося скопіювати": "No se pudo copiar"
+  "Не вдалося скопіювати": "No se pudo copiar",
+  "Відео: політ крізь студію Kadro Studio": "Vídeo: vuelo por Kadro Studio"
  }
 };
