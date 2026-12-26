@@ -20,6 +20,7 @@
 
 <!-- Вхід за кодом -->
 <section id="gate" class="gate" hidden>
+  <select class="lang lang-gate" aria-label="Мова"></select>
   <form id="gate-form" class="panel gate-box">
     <div class="brand">Kadro Studio</div>
     <h1>Вхід за кодом</h1>
@@ -45,7 +46,7 @@
     <div class="drawer-head">
       <a class="who" href="#profile">
         <span class="round avatar big"><img id="ava-menu" alt="" hidden><span id="ava-menu-letter">K</span></span>
-        <span><b id="who-name">Гість</b><br><span class="mute small">Відкрити профіль</span></span>
+        <span><b id="who-name" data-live>Гість</b><br><span class="mute small">Відкрити профіль</span></span>
       </a>
       <button id="menu-close" class="round" type="button" aria-label="Закрити меню">
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l10 10M14 4L4 14"/></svg>
@@ -74,8 +75,10 @@
       <p class="label">Акаунт</p>
       <a href="#profile">Профіль</a>
       <a href="#order">Замовити</a>
+      <p class="label">Мова</p>
+      <select id="lang-menu" class="lang" aria-label="Мова"></select>
       <p class="label">Вигляд</p>
-      <button id="theme" type="button">Увімкнути режим читання</button>
+      <button id="theme" type="button" data-live>Увімкнути режим читання</button>
       <button id="install" type="button" hidden>Встановити додаток</button>
     </nav>
   </dialog>
@@ -99,7 +102,7 @@
       </div>
       <div class="grid3">
         <div class="panel card"><p class="label">Працює зараз</p><h3>Розкадровка з файлу</h3><p class="mute">Завантаж відео зі свого пристрою. Розбір іде прямо в браузері, файл нікуди не надсилається.</p></div>
-        <div class="panel card"><p class="label">Наступний етап</p><h3>Розбір за посиланням</h3><p class="mute">Хук, монтаж, анімації та утримання словами, плюс сценарій під твою тему.</p></div>
+        <div class="panel card"><p class="label">Наступний етап</p><h3>Розбір словами</h3><p class="mute">Хук, монтаж, анімації та утримання словами, плюс сценарій під твою тему.</p></div>
         <div class="panel card"><p class="label">Далі</p><h3>Тренди й публікація</h3><p class="mute">Що залітає у твоїй ніші, підписка, кредити та чернетки в Instagram і TikTok.</p></div>
       </div>
     </section>
@@ -115,31 +118,29 @@
           </div>
           <label for="file" class="label">Відеофайл до 3 хвилин</label>
           <input id="file" type="file" accept="video/*">
-          <label for="link" class="label">Посилання на Reels, TikTok або Shorts</label>
-          <input id="link" type="url" placeholder="https://" disabled>
-          <p class="mute small">Розбір за посиланням з'явиться на наступному етапі. Поки що збережи відео на пристрій і завантаж файл.</p>
+          <p class="mute small">Підходить лише файл: збережи відео, яке тобі сподобалося, на пристрій і вибери його тут.</p>
         </div>
         <div class="col-main">
           <div id="progress" class="panel pad" hidden>
             <p class="label">Шукаю склейки</p>
             <div class="bar"><div id="bar-fill"></div></div>
-            <p id="progress-text" class="mute small" role="status"></p>
+            <p id="progress-text" class="mute small" role="status" data-live></p>
           </div>
           <p id="an-err" class="err" role="alert" hidden></p>
           <div id="empty" class="panel pad"><p class="mute">Тут з'явиться розкадровка: кожен кадр із часом початку і тривалістю, довжина першого кадру та середній темп склейок.</p></div>
           <div id="result" hidden>
-            <div class="stats" id="stats"></div>
+            <div class="stats" id="stats" data-live></div>
             <div class="panel pad">
               <p class="label">Стрічка кадрів</p>
               <div id="strip" class="strip"></div>
             </div>
             <div class="panel pad">
               <p class="label">Що видно з монтажу</p>
-              <ul id="notes" class="notes"></ul>
+              <ul id="notes" class="notes" data-live></ul>
             </div>
             <div class="panel pad">
               <div class="row between"><p class="label">Розкадровка</p><button id="copy" class="pill" type="button">Скопіювати текстом</button></div>
-              <div id="shots" class="shots"></div>
+              <div id="shots" class="shots" data-live></div>
             </div>
           </div>
         </div>
@@ -155,7 +156,7 @@
         <li class="panel card"><span class="num">3</span><h3>Подивись на ритм</h3><p class="mute">Скільки триває перший кадр, як часто йдуть склейки, де найдовший кадр.</p></li>
         <li class="panel card"><span class="num">4</span><h3>Повтори структуру</h3><p class="mute">Скопіюй розкадровку текстом і зніми свої кадри з тими самими тривалостями.</p></li>
       </ol>
-      <div class="panel pad"><h3>Як встановити на комп'ютер або телефон</h3><p class="mute">У Chrome або Edge натисни «Встановити додаток» у шапці. На iPhone відкрий сайт у Safari, натисни «Поділитися» і вибери «На початковий екран».</p></div>
+      <div class="panel pad"><h3>Як встановити на комп'ютер або телефон</h3><p class="mute">У Chrome або Edge відкрий меню і натисни «Встановити додаток». На iPhone відкрий сайт у Safari, натисни «Поділитися» і вибери «На початковий екран».</p></div>
     </section>
 
     <section id="v-roadmap" class="view" hidden>
@@ -163,7 +164,7 @@
       <h1>Що вже працює і що буде далі</h1>
       <ol class="road">
         <li class="panel card done"><span class="state">працює</span><h3>Розкадровка з файлу</h3><p class="mute">Склейки, тривалість кадрів, темп. Темна тема і режим читання. Встановлення як додаток.</p></li>
-        <li class="panel card"><span class="state">далі</span><h3>Розбір за посиланням</h3><p class="mute">Хук, монтаж, анімації, переходи й утримання словами.</p></li>
+        <li class="panel card"><span class="state">далі</span><h3>Розбір словами</h3><p class="mute">Хук, монтаж, анімації, переходи й утримання словами.</p></li>
         <li class="panel card"><span class="state">далі</span><h3>Сценарій під себе</h3><p class="mute">Описуєш, який монтаж хочеш, і отримуєш сценарій та розкадровку.</p></li>
         <li class="panel card"><span class="state">далі</span><h3>Тренди</h3><p class="mute">Що зараз залітає у твоїй ніші.</p></li>
         <li class="panel card"><span class="state">далі</span><h3>Вхід через Google, Apple або Facebook, підписка і кредити</h3><p class="mute">Особистий кабінет і платні функції.</p></li>
@@ -176,7 +177,7 @@
       <p class="label">Мої розбори</p>
       <h1>Відео, які ти вже розібрав</h1>
       <p id="works-empty" class="lead">Тут поки порожньо. Розбери перше відео, і воно з'явиться в цьому списку.</p>
-      <div id="works" class="grid3"></div>
+      <div id="works" class="grid3" data-live></div>
       <p class="mute small">Список зберігається лише на цьому пристрої.</p>
     </section>
 
@@ -200,19 +201,20 @@
       <h1>Замов відео, сайт або додаток під ключ</h1>
       <p class="lead">Хочеш, щоб ролик, сайт або додаток зробили за тебе? Напиши нам у WhatsApp.</p>
       <div class="row"><a id="wa" class="btn" href="#order">Написати у WhatsApp</a></div>
-      <p id="wa-note" class="mute small">Контакт WhatsApp ще не додано.</p>
+      <p id="wa-note" class="mute small">Кнопка замовлення ще налаштовується.</p>
     </section>
   </main>
 </div>
 <!-- Вступ -->
 <div id="intro" class="intro" hidden>
   <button id="intro-skip" class="pill" type="button">Пропустити</button>
-  <section class="slide"><p class="label">Ласкаво просимо</p><div class="logo" aria-label="Kadro Studio"><span>K</span><span>a</span><span>d</span><span>r</span><span>o</span><span>&nbsp;</span><span>S</span><span>t</span><span>u</span><span>d</span><span>i</span><span>o</span></div><p class="lead">Студія, яка розкладає відео на кадри.</p><p class="scroll-hint">Гортай вниз</p></section>
+  <section class="slide"><p class="label">Ласкаво просимо</p><div class="logo" aria-label="Kadro Studio" data-live><span>K</span><span>a</span><span>d</span><span>r</span><span>o</span><span>&nbsp;</span><span>S</span><span>t</span><span>u</span><span>d</span><span>i</span><span>o</span></div><p class="lead">Студія, яка розкладає відео на кадри.</p><p class="scroll-hint">Гортай вниз</p></section>
   <section class="slide"><div class="art art-phone" aria-hidden="true"><i></i></div><span class="num">1 з 4</span><h2>Завантаж відео, яке тебе зачепило</h2><p class="lead">Збережи ролик із Reels, TikTok або Shorts і відкрий його в розборі. Файл лишається на твоєму пристрої.</p></section>
   <section class="slide"><div class="art art-strip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="num">2 з 4</span><h2>Побач кожну склейку</h2><p class="lead">Студія проходить відео кадр за кадром і ділить його на частини там, де змінюється картинка.</p></section>
   <section class="slide"><div class="art art-stats" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span class="num">3 з 4</span><h2>Зрозумій ритм</h2><p class="lead">Скільки триває перший кадр, як часто йдуть склейки і чи прискорюється монтаж до кінця.</p></section>
   <section class="slide"><div class="art art-board" aria-hidden="true"><i></i><i></i><i></i></div><span class="num">4 з 4</span><h2>Повтори структуру у своєму ролику</h2><p class="lead">Скопіюй розкадровку і зніми свої кадри з тими самими тривалостями.</p><button id="intro-done" class="btn" type="button">Відкрити студію</button></section>
 </div>
+<script src="i18n.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

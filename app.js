@@ -2,7 +2,7 @@
 // Тут лежать лише SHA-256 відбитки кодів доступу, самих кодів у репозиторії немає.
 // Перевірка все одно відбувається в браузері: це зручність, а не захист платних функцій.
 const ACCESS_HASHES = ['f0f29e8097494db8bb7a95697e4a9bc18116300748e7b0e96bd6d68ad4db7aae'];
-const WHATSAPP_URL = ''; // наприклад 'https://wa.me/380XXXXXXXXX'
+const WHATSAPP_URL = ''; // коротке посилання WhatsApp Business виду https://wa.me/message/XXXX (без номера)
 const MAX_SECONDS = 180;
 
 const $ = (id) => document.getElementById(id);
@@ -10,6 +10,46 @@ const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch { /* приватний режим */ } },
 };
+
+// ---- Мови ----
+// Українська — мова розмітки; переклади лежать у i18n.js за українським текстом як ключем.
+const LANGS = { uk: 'Українська', en: 'English', de: 'Deutsch', pl: 'Polski', es: 'Español' };
+let LANG = store.get('kadro-lang') || (navigator.language || 'uk').slice(0, 2);
+if (!LANGS[LANG]) LANG = 'en';
+function t(key, ...args) {
+  const text = (LANG !== 'uk' && window.KADRO_I18N[LANG] && window.KADRO_I18N[LANG][key]) || key;
+  return text.replace(/\{(\d)\}/g, (_, i) => args[i]);
+}
+const ATTRS = ['aria-label', 'placeholder', 'title', 'alt'];
+function translatePage() {
+  document.documentElement.lang = LANG;
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    if (n.parentElement.closest('script, [data-live]')) continue;
+    if (n.ukText === undefined) n.ukText = n.nodeValue;
+    const key = n.ukText.trim();
+    if (key) n.nodeValue = n.ukText.replace(key, t(key));
+  }
+  for (const el of document.querySelectorAll('[aria-label], [placeholder], [title], [alt]')) {
+    el.ukAttrs = el.ukAttrs || {};
+    for (const a of ATTRS) if (el.hasAttribute(a)) {
+      if (el.ukAttrs[a] === undefined) el.ukAttrs[a] = el.getAttribute(a);
+      el.setAttribute(a, t(el.ukAttrs[a]));
+    }
+  }
+}
+function setLang(lang) {
+  LANG = lang; store.set('kadro-lang', lang);
+  translatePage();
+  for (const sel of document.querySelectorAll('.lang')) sel.value = lang;
+  setTheme(document.documentElement.dataset.theme === 'read');
+  paintProfile(); renderWorks();
+  if (lastData) render(lastData);
+}
+for (const sel of document.querySelectorAll('.lang')) {
+  sel.replaceChildren(...Object.entries(LANGS).map(([v, name]) => new Option(name, v)));
+  sel.addEventListener('change', () => setLang(sel.value));
+}
 
 // ---- Вхід ----
 function openApp() { $('gate').hidden = true; $('app').hidden = false; route(); if (store.get('kadro-intro') !== '1') showIntro(); }
@@ -28,11 +68,10 @@ $('gate-form').addEventListener('submit', async (e) => {
 function setTheme(read) {
   if (read) document.documentElement.dataset.theme = 'read';
   else delete document.documentElement.dataset.theme;
-  $('theme').textContent = read ? 'Увімкнути темну тему' : 'Увімкнути режим читання';
+  $('theme').textContent = read ? t('Увімкнути темну тему') : t('Увімкнути режим читання');
   document.querySelector('meta[name="theme-color"]').content = read ? '#e6e4de' : '#07080a';
   store.set('kadro-theme', read ? 'read' : 'dark');
 }
-setTheme(store.get('kadro-theme') === 'read');
 $('theme').addEventListener('click', () => setTheme(document.documentElement.dataset.theme !== 'read'));
 
 // ---- Навігація ----
@@ -73,7 +112,7 @@ let pendingPhoto = null;
 function paintProfile() {
   const name = store.get('kadro-name') || '';
   const photo = store.get('kadro-photo');
-  $('who-name').textContent = name || 'Гість';
+  $('who-name').textContent = name || t('Гість');
   $('pname').value = name;
   for (const k of ['top', 'menu', 'prof']) {
     $('ava-' + k).hidden = !photo; if (photo) $('ava-' + k).src = photo;
@@ -107,7 +146,7 @@ function esc(t) { return String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 function renderWorks() {
   const works = loadWorks();
   $('works-empty').hidden = works.length > 0;
-  $('works').innerHTML = works.map((w) => `<div class="panel card work"><p class="label">${esc(w.date)}</p><h3>${esc(w.name)}</h3><p class="mute"><b>${w.shots}</b> кадрів · <b>${fmt(w.dur)}</b> с · перший кадр <b>${fmt(w.first)}</b> с · середній <b>${fmt(w.dur / w.shots)}</b> с</p></div>`).join('');
+  $('works').innerHTML = works.map((w) => `<div class="panel card work"><p class="label">${esc(w.date)}</p><h3>${esc(w.name)}</h3><p class="mute">${t('{0} кадрів · {1} с · перший кадр {2} с · середній {3} с', w.shots, fmt(w.dur), fmt(w.first), fmt(w.dur / w.shots))}</p></div>`).join('');
 }
 
 // ---- Замовлення ----
@@ -120,7 +159,8 @@ $('install').addEventListener('click', async () => { if (installEvent) { install
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 // ---- Розбір відео ----
-const fmt = (s) => s.toFixed(1).replace('.', ',');
+const fmt = (s) => s.toLocaleString(LANG, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+let lastData = null;
 let lastText = '';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -179,29 +219,31 @@ async function findShots(video, onProgress) {
   return { shots, dur, cut: video.duration > MAX_SECONDS };
 }
 
-function render({ shots, dur, cut }) {
+function render(data) {
+  lastData = data;
+  const { shots, dur, cut } = data;
   const lens = shots.map((s) => s.len);
   const avg = dur / shots.length;
   const longest = shots.reduce((a, b) => (b.len > a.len ? b : a));
   const stat = (label, value) => `<div class="panel stat"><span class="label">${label}</span><b>${value}</b></div>`;
-  $('stats').innerHTML = stat('Тривалість', fmt(dur) + ' с') + stat('Кадрів', shots.length) + stat('Перший кадр', fmt(lens[0]) + ' с') + stat('Середній кадр', fmt(avg) + ' с');
-  $('strip').replaceChildren(...shots.map((s) => { const d = document.createElement('div'); d.style.flex = Math.max(s.len, 0.05) + ' 1 0'; d.title = fmt(s.start) + ' с'; return d; }));
+  const sec = (v) => t('{0} с', fmt(v));
+  $('stats').innerHTML = stat(t('Тривалість'), sec(dur)) + stat(t('Кадрів'), shots.length) + stat(t('Перший кадр'), sec(lens[0])) + stat(t('Середній кадр'), sec(avg));
+  $('strip').replaceChildren(...shots.map((s) => { const d = document.createElement('div'); d.style.flex = Math.max(s.len, 0.05) + ' 1 0'; d.title = sec(s.start); return d; }));
 
   const half = dur / 2;
   const a = shots.filter((s) => s.start < half).length, b = shots.length - a;
   const notes = [
-    `Перший кадр триває ${fmt(lens[0])} с. Саме стільки часу є у хука, щоб зачепити.`,
-    shots.length > 1 ? `У середньому склейка кожні ${fmt(avg)} с.` : 'Склейок не знайдено: відео зняте одним кадром або переходи дуже плавні.',
-    `Найдовший кадр: ${fmt(longest.len)} с, починається на ${fmt(longest.start)} с.`,
+    t('Перший кадр триває {0} с. Саме стільки часу є у хука, щоб зачепити.', fmt(lens[0])),
+    shots.length > 1 ? t('У середньому склейка кожні {0} с.', fmt(avg)) : t('Склейок не знайдено: відео зняте одним кадром або переходи дуже плавні.'),
+    t('Найдовший кадр: {0} с, починається на {1} с.', fmt(longest.len), fmt(longest.start)),
   ];
-  if (shots.length > 3) notes.push(b > a ? `У другій половині склейки частіші (${b} кадрів проти ${a}): темп зростає до кінця.` : a > b ? `У першій половині склейки частіші (${a} кадрів проти ${b}): темп сповільнюється до кінця.` : 'Темп рівний: у першій і другій половині однакова кількість кадрів.');
-  if (cut) notes.push(`Розібрано лише перші ${MAX_SECONDS} с відео.`);
+  if (shots.length > 3) notes.push(b > a ? t('У другій половині склейки частіші ({0} кадрів проти {1}): темп зростає до кінця.', b, a) : a > b ? t('У першій половині склейки частіші ({0} кадрів проти {1}): темп сповільнюється до кінця.', a, b) : t('Темп рівний: у першій і другій половині однакова кількість кадрів.'));
+  if (cut) notes.push(t('Розібрано лише перші {0} с відео.', MAX_SECONDS));
   $('notes').innerHTML = notes.map((n) => `<li>${n}</li>`).join('');
 
-  $('shots').innerHTML = shots.map((s, i) => `<div class="shot"><img src="${s.img}" alt="Кадр ${i + 1}"><span>${fmt(s.start)} с · ${fmt(s.len)} с</span><span class="mute">Кадр ${i + 1}</span></div>`).join('');
-  lastText = 'Розкадровка, ' + shots.length + ' кадрів, ' + fmt(dur) + ' с\n' + shots.map((s, i) => `${i + 1}. початок ${fmt(s.start)} с, тривалість ${fmt(s.len)} с`).join('\n');
+  $('shots').innerHTML = shots.map((s, i) => `<div class="shot"><img src="${s.img}" alt="${t('Кадр {0}', i + 1)}"><span>${sec(s.start)} · ${sec(s.len)}</span><span class="mute">${t('Кадр {0}', i + 1)}</span></div>`).join('');
+  lastText = t('Розкадровка, {0} кадрів, {1} с', shots.length, fmt(dur)) + '\n' + shots.map((s, i) => t('{0}. початок {1} с, тривалість {2} с', i + 1, fmt(s.start), fmt(s.len))).join('\n');
   $('result').hidden = false;
-  $('result').scrollIntoView({ block: 'start', behavior: 'smooth' });
 }
 
 $('file').addEventListener('change', async () => {
@@ -210,21 +252,22 @@ $('file').addEventListener('change', async () => {
   const video = $('vid');
   $('an-err').hidden = true; $('result').hidden = true; $('empty').hidden = true;
   $('progress').hidden = false; $('bar-fill').style.width = '0';
-  $('progress-text').textContent = 'Відкриваю відео';
+  $('progress-text').textContent = t('Відкриваю відео');
   $('progress').scrollIntoView({ block: 'center', behavior: 'smooth' });
   try {
     video.hidden = false; $('slot-hint').hidden = true;
     await openVideo(video, file);
-    const data = await findShots(video, (p) => { $('bar-fill').style.width = Math.round(p * 100) + '%'; $('progress-text').textContent = 'Переглянуто ' + Math.round(p * 100) + '%'; });
+    const data = await findShots(video, (p) => { $('bar-fill').style.width = Math.round(p * 100) + '%'; $('progress-text').textContent = t('Переглянуто {0}%', Math.round(p * 100)); });
     video.currentTime = 0;
     render(data);
+    $('result').scrollIntoView({ block: 'start', behavior: 'smooth' });
     const works = loadWorks();
-    works.unshift({ name: file.name, date: new Date().toLocaleDateString('uk-UA'), shots: data.shots.length, dur: data.dur, first: data.shots[0].len });
+    works.unshift({ name: file.name, date: new Date().toISOString().slice(0, 10), shots: data.shots.length, dur: data.dur, first: data.shots[0].len });
     store.set('kadro-works', JSON.stringify(works.slice(0, 30)));
   } catch (err) {
     $('an-err').textContent = String(err.message).startsWith('timeout')
-      ? 'Відео не відкрилося за 20 секунд. Спробуй ще раз або візьми коротший файл.'
-      : 'Не вдалося відкрити це відео. Спробуй файл у форматі MP4 або MOV.';
+      ? t('Відео не відкрилося за 20 секунд. Спробуй ще раз або візьми коротший файл.')
+      : t('Не вдалося відкрити це відео. Спробуй файл у форматі MP4 або MOV.');
     video.hidden = true; $('slot-hint').hidden = false;
     $('an-err').hidden = false; $('empty').hidden = false;
   }
@@ -232,11 +275,12 @@ $('file').addEventListener('change', async () => {
 });
 
 $('copy').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(lastText); $('copy').textContent = 'Скопійовано'; }
-  catch { $('copy').textContent = 'Не вдалося скопіювати'; }
-  setTimeout(() => { $('copy').textContent = 'Скопіювати текстом'; }, 1800);
+  try { await navigator.clipboard.writeText(lastText); $('copy').textContent = t('Скопійовано'); }
+  catch { $('copy').textContent = t('Не вдалося скопіювати'); }
+  setTimeout(() => { $('copy').textContent = t('Скопіювати текстом'); }, 1800);
 });
 
 // ---- Старт ----
-paintProfile();
+setTheme(store.get('kadro-theme') === 'read');
+setLang(LANG);
 if (store.get('kadro-access') === '1') openApp(); else $('gate').hidden = false;
