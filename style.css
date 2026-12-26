@@ -191,3 +191,5 @@ select.lang { width: 100%; min-height: 46px; padding: 0 12px; font: inherit; fon
 .slide-video video { width: 100%; height: 100%; object-fit: cover; }
 @media (min-aspect-ratio: 3/4) { .slide-video video { object-fit: contain; } }
 .slide-video .scroll-hint { position: absolute; bottom: max(28px, env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; margin: 0; color: #f4f4f2; text-shadow: 0 2px 12px #000; }
+
+#intro-sound { position: absolute; left: 16px; top: max(16px, env(safe-area-inset-top)); }

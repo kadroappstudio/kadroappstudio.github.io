@@ -141,7 +141,9 @@ window.KADRO_I18N = {
   "Не вдалося відкрити це відео. Спробуй файл у форматі MP4 або MOV.": "This video could not be opened. Try an MP4 or MOV file.",
   "Скопійовано": "Copied",
   "Не вдалося скопіювати": "Could not copy",
-  "Відео: політ крізь студію Kadro Studio": "Video: a flight through Kadro Studio"
+  "Відео: політ крізь студію Kadro Studio": "Video: a flight through Kadro Studio",
+  "Увімкнути звук": "Turn sound on",
+  "Вимкнути звук": "Turn sound off"
  },
  "de": {
   "Вхід за кодом": "Anmeldung mit Code",
@@ -284,7 +286,9 @@ window.KADRO_I18N = {
   "Не вдалося відкрити це відео. Спробуй файл у форматі MP4 або MOV.": "Dieses Video ließ sich nicht öffnen. Versuche eine MP4- oder MOV-Datei.",
   "Скопійовано": "Kopiert",
   "Не вдалося скопіювати": "Kopieren fehlgeschlagen",
-  "Відео: політ крізь студію Kadro Studio": "Video: Flug durch das Kadro Studio"
+  "Відео: політ крізь студію Kadro Studio": "Video: Flug durch das Kadro Studio",
+  "Увімкнути звук": "Ton einschalten",
+  "Вимкнути звук": "Ton ausschalten"
  },
  "pl": {
   "Вхід за кодом": "Wejście z kodem",
@@ -427,7 +431,9 @@ window.KADRO_I18N = {
   "Не вдалося відкрити це відео. Спробуй файл у форматі MP4 або MOV.": "Nie udało się otworzyć tego wideo. Spróbuj pliku MP4 lub MOV.",
   "Скопійовано": "Skopiowano",
   "Не вдалося скопіювати": "Nie udało się skopiować",
-  "Відео: політ крізь студію Kadro Studio": "Wideo: przelot przez Kadro Studio"
+  "Відео: політ крізь студію Kadro Studio": "Wideo: przelot przez Kadro Studio",
+  "Увімкнути звук": "Włącz dźwięk",
+  "Вимкнути звук": "Wyłącz dźwięk"
  },
  "es": {
   "Вхід за кодом": "Entrar con código",
@@ -570,6 +576,8 @@ window.KADRO_I18N = {
   "Не вдалося відкрити це відео. Спробуй файл у форматі MP4 або MOV.": "No se pudo abrir este vídeo. Prueba con un archivo MP4 o MOV.",
   "Скопійовано": "Copiado",
   "Не вдалося скопіювати": "No se pudo copiar",
-  "Відео: політ крізь студію Kadro Studio": "Vídeo: vuelo por Kadro Studio"
+  "Відео: політ крізь студію Kadro Studio": "Vídeo: vuelo por Kadro Studio",
+  "Увімкнути звук": "Activar sonido",
+  "Вимкнути звук": "Silenciar"
  }
 };
