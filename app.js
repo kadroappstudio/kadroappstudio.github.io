@@ -58,6 +58,8 @@ const ACCESS_HASHES = [
 const ORDER_URL = '';
 // Ключ форми замовлень (Web3Forms). Він публічний за задумом: заявки з форми приходять на пошту власника ключа.
 const FORM_KEY = '';
+// Лічильник відвідувань GoatCounter: лише назва акаунта (частина перед .goatcounter.com). Порожнє — нічого не надсилається.
+const STATS_CODE = '';
 const FREE_RUNS = 5; // скільки розборів на місяць доступно без коду
 const MAX_SECONDS = 180;
 
@@ -165,6 +167,16 @@ function route() {
   window.scrollTo(0, 0);
 }
 addEventListener('hashchange', route);
+
+// ---- Відвідування: лише назва розділу, звідки прийшли і ширина екрана; без cookie і без даних про відео ----
+function countVisit() {
+  if (!STATS_CODE || navigator.doNotTrack === '1' || navigator.globalPrivacyControl || navigator.webdriver && !window.STATS_TEST || location.hostname === 'localhost' && !window.STATS_TEST) return;
+  const view = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'start';
+  const q = new URLSearchParams({ p: '/' + view, t: 'Kadro Studio: ' + view, r: document.referrer, s: `${screen.width},${screen.height},${devicePixelRatio}`, rnd: Math.random().toString(36).slice(2) });
+  new Image().src = `https://${STATS_CODE}.goatcounter.com/count?${q}`;
+}
+addEventListener('hashchange', countVisit); countVisit();
+$('stats-policy').hidden = !STATS_CODE;
 
 // ---- Меню ----
 for (const id of ['menu-btn', 'tab-menu']) $(id).addEventListener('click', () => $('menu').showModal());
