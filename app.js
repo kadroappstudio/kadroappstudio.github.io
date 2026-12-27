@@ -195,30 +195,46 @@ async function openVideo(video, file) {
   if (!isFinite(video.duration) || !video.duration) throw new Error('duration');
 }
 
-// Порівнює сусідні кадри в малій роздільності; різкий стрибок = склейка.
+// Шукає склейки: порівнює сусідні зменшені кадри за розподілом кольорів (гістограмою).
+// Рух камери майже не змінює гістограму, а зміна сцени змінює сильно, тому швидкі панорами не сприймаються як склейки.
 async function findShots(video, onProgress) {
   const dur = Math.min(video.duration, MAX_SECONDS);
   const step = dur <= 60 ? 0.1 : 0.2;
-  const W = 48, H = 48;
+  const W = 48, H = 48, BINS = 16;
   const small = Object.assign(document.createElement('canvas'), { width: W, height: H });
   const sctx = small.getContext('2d', { willReadFrequently: true });
-  const ratio = video.videoHeight / video.videoWidth || 16 / 9;
-  const thumb = Object.assign(document.createElement('canvas'), { width: 160, height: Math.round(160 * ratio) });
-  const tctx = thumb.getContext('2d');
-  const snap = () => { tctx.drawImage(video, 0, 0, thumb.width, thumb.height); return thumb.toDataURL('image/jpeg', 0.7); };
-
-  const shots = [];
-  let prev = null;
+  const cuts = [0];
+  let prevPx = null, prevHist = null, prev2Hist = null;
   for (let t = 0; t < dur; t += step) {
     await seek(video, t);
     sctx.drawImage(video, 0, 0, W, H);
     const px = sctx.getImageData(0, 0, W, H).data;
-    let diff = 0;
-    if (prev) { for (let i = 0; i < px.length; i += 4) diff += Math.abs(px[i] - prev[i]) + Math.abs(px[i + 1] - prev[i + 1]) + Math.abs(px[i + 2] - prev[i + 2]); diff /= W * H * 3 * 255; }
-    const last = shots[shots.length - 1];
-    if (!prev || (diff > 0.16 && t - last.start >= 0.3)) shots.push({ start: t, img: snap() });
-    prev = px;
-    onProgress(t / dur);
+    const hist = new Float32Array(BINS * 3);
+    for (let i = 0; i < px.length; i += 4) { hist[px[i] >> 4]++; hist[BINS + (px[i + 1] >> 4)]++; hist[2 * BINS + (px[i + 2] >> 4)]++; }
+    if (prevPx) {
+      let d = 0, hd = 0;
+      for (let i = 0; i < px.length; i += 4) d += Math.abs(px[i] - prevPx[i]) + Math.abs(px[i + 1] - prevPx[i + 1]) + Math.abs(px[i + 2] - prevPx[i + 2]);
+      d /= W * H * 3 * 255;
+      for (let i = 0; i < hist.length; i++) hd += Math.abs(hist[i] - prevHist[i]);
+      hd /= 2 * 3 * W * H;
+      let hd2 = 0; // зміна за два кроки ловить склейку, розмазану на сусідні кадри
+      if (prev2Hist) { for (let i = 0; i < hist.length; i++) hd2 += Math.abs(hist[i] - prev2Hist[i]); hd2 /= 2 * 3 * W * H; }
+      const sharp = hd > 0.29 || (d > 0.3 && hd > 0.2);
+      if ((sharp || hd2 > 0.5) && t - cuts[cuts.length - 1] >= 0.35) cuts.push(sharp ? t : t - step);
+    }
+    prev2Hist = prevHist; prevPx = px; prevHist = hist;
+    onProgress(0.92 * t / dur);
+  }
+  const ratio = video.videoHeight / video.videoWidth || 16 / 9;
+  const thumb = Object.assign(document.createElement('canvas'), { width: 160, height: Math.round(160 * ratio) });
+  const tctx = thumb.getContext('2d');
+  const shots = [];
+  for (let n = 0; n < cuts.length; n++) {
+    const start = cuts[n];
+    await seek(video, Math.min(dur - 0.05, start + 0.05));
+    tctx.drawImage(video, 0, 0, thumb.width, thumb.height);
+    shots.push({ start, img: thumb.toDataURL('image/jpeg', 0.7) });
+    onProgress(0.92 + 0.08 * (n + 1) / cuts.length);
   }
   shots.forEach((s, i) => { s.len = (shots[i + 1] ? shots[i + 1].start : dur) - s.start; });
   return { shots, dur, cut: video.duration > MAX_SECONDS };
