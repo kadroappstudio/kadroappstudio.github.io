@@ -154,6 +154,13 @@ function renderWorks() {
   $('works').innerHTML = works.map((w) => `<div class="panel card work"><p class="label">${esc(w.date)}</p><h3>${esc(w.name)}</h3><p class="mute">${t('{0} кадрів · {1} с · перший кадр {2} с · середній {3} с', w.shots, fmt(w.dur), fmt(w.first), fmt(w.dur / w.shots))}</p></div>`).join('');
 }
 
+// ---- Поява блоків під час гортання ----
+if ('IntersectionObserver' in window) {
+  document.documentElement.classList.add('io');
+  const ro = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('seen'); ro.unobserve(e.target); } }), { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach((el) => ro.observe(el));
+}
+
 // ---- Замовлення ----
 if (WHATSAPP_URL) { $('wa').href = WHATSAPP_URL; $('wa').target = '_blank'; $('wa').rel = 'noopener'; $('wa-note').hidden = true; }
 
