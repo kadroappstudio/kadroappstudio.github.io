@@ -1,0 +1,106 @@
+// ---- Акаунт, рейтинг і розбір хука через ШІ ----
+// Обидва значення публічні за задумом (дані захищають правила в базі). Порожні — вхід і ШІ показані як «скоро».
+// Ключі service_role і Gemini сюди не вставляти ніколи.
+const SUPABASE_URL = '';
+const SUPABASE_KEY = '';
+const online = () => !!(SUPABASE_URL && SUPABASE_KEY);
+let session = null, status = null;
+try { session = JSON.parse(store.get('kadro-session')) || null; } catch { session = null; }
+const saveSession = (s) => { session = s; if (s) store.set('kadro-session', JSON.stringify(s)); else { try { localStorage.removeItem('kadro-session'); } catch { /* приватний режим */ } status = null; } window.fullAccess = false; };
+const keepSession = (j) => saveSession({ access: j.access_token, refresh: j.refresh_token, until: Date.now() + (j.expires_in - 60) * 1000, email: j.user?.email || '' });
+async function authCall(path, body) {
+  const r = await fetch(SUPABASE_URL + '/auth/v1/' + path, { method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (!r.ok) { const e = new Error('auth'); e.status = r.status; throw e; } return r.status === 204 ? null : r.json().catch(() => null);
+}
+let refreshing = null;
+async function token() {
+  if (!session) return null;
+  if (Date.now() > session.until) {
+    refreshing = refreshing || authCall('token?grant_type=refresh_token', { refresh_token: session.refresh }).then(keepSession, (e) => { if (e.status >= 400 && e.status < 500) saveSession(null); }).finally(() => { refreshing = null; });
+    await refreshing;
+  }
+  return session && session.access;
+}
+async function api(path, opts = {}) {
+  const tk = await token();
+  const r = await fetch(SUPABASE_URL + path, { method: opts.method || 'POST', headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + (tk || SUPABASE_KEY), 'Content-Type': 'application/json', ...(opts.headers || {}) }, body: opts.body === undefined ? undefined : JSON.stringify(opts.body) });
+  const j = await r.json().catch(() => null);
+  if (!r.ok) { const e = new Error((j && (j.error || j.message)) || 'api'); e.status = r.status; throw e; } return j;
+}
+
+// вхід з PKCE: у браузері лишається секрет, без якого код з адреси нічого не вартий
+const b64url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+async function challenge() { const v = b64url(crypto.getRandomValues(new Uint8Array(48))); store.set('kadro-pkce', v); return b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v))); }
+const HOME = location.origin + location.pathname;
+async function signIn(provider) { const q = new URLSearchParams({ provider, redirect_to: HOME, code_challenge: await challenge(), code_challenge_method: 's256' }); location.href = `${SUPABASE_URL}/auth/v1/authorize?${q}`; }
+async function finishSignIn() {
+  const q = new URLSearchParams(location.search), code = q.get('code'); if (!code && !q.get('error')) return;
+  history.replaceState(null, '', location.pathname + '#profile'); route();
+  try { if (!code) throw new Error('denied'); keepSession(await authCall('token?grant_type=pkce', { auth_code: code, code_verifier: store.get('kadro-pkce') })); }
+  catch { $('acc-note').textContent = t('Не вдалося увійти. Спробуй ще раз.'); }
+}
+async function loadStatus() {
+  if (!online() || !session) return paintAccount();
+  try { status = await api('/rest/v1/rpc/my_status', { body: {} }); window.fullAccess = !!(status && status.full); if (status && status.nick && !store.get('kadro-name')) store.set('kadro-name', status.nick); } catch { status = null; }
+  paintAccount(); paintProfile(); paintFree();
+}
+function paintAccount() {
+  const on = online(), inn = on && !!session;
+  $('acc-out').hidden = inn; $('acc-in').hidden = !inn; $('acc-soon').hidden = on; $('acc-local').hidden = on;
+  for (const el of $('acc-out').querySelectorAll('button, input')) el.disabled = !on;
+  if (inn) { $('acc-mail').textContent = session.email; $('acc-rate').checked = !!(status && status.in_rating); }
+  $('ai-lock').hidden = on; $('ai-box').hidden = !on; $('priv-acc').hidden = !on;
+}
+for (const b of document.querySelectorAll('[data-oauth]')) b.addEventListener('click', () => signIn(b.dataset.oauth));
+$('acc-form').addEventListener('submit', async (e) => {
+  e.preventDefault(); const note = $('acc-note'); note.textContent = '';
+  try { await authCall('otp?redirect_to=' + encodeURIComponent(HOME), { email: $('acc-email').value.trim(), create_user: true, code_challenge: await challenge(), code_challenge_method: 's256' }); note.textContent = t('Перевір пошту: ми надіслали посилання для входу.'); }
+  catch { note.textContent = t('Не вдалося увійти. Спробуй ще раз.'); }
+});
+$('acc-exit').addEventListener('click', async () => { const tk = await token(); fetch(SUPABASE_URL + '/auth/v1/logout', { method: 'POST', headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + tk } }).catch(() => {}); saveSession(null); paintAccount(); paintProfile(); paintFree(); });
+async function saveProfile() { if (!online() || !session) return; try { const id = JSON.parse(atob(session.access.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub; await api('/rest/v1/profiles?id=eq.' + id, { method: 'PATCH', body: { nick: (store.get('kadro-name') || '').trim() || null, in_rating: $('acc-rate').checked } }); } catch { $('acc-rate').checked = !!(status && status.in_rating); } loadStatus(); }
+$('acc-rate').addEventListener('change', () => { if ($('acc-rate').checked && !(store.get('kadro-name') || '').trim()) { $('acc-rate').checked = false; $('acc-note2').textContent = t('Спершу впиши нік нижче.'); return; } $('acc-note2').textContent = ''; saveProfile(); });
+$('psave').addEventListener('click', saveProfile);
+// код доступу з лімітом активацій перевіряє сервер
+async function redeem(code) { if (!session) return 'login'; try { const r = await api('/rest/v1/rpc/redeem_code', { body: { code } }); if (r === 'ok') await loadStatus(); return r; } catch { return 'wrong'; } }
+const CODE_TEXT = { login: 'Увійди у профілі, щоб активувати код.', wrong: 'Код не підходить. Перевір його і спробуй ще раз.', used: 'Цей код уже використано.', wait: 'Забагато спроб. Зачекай годину.' };
+function onBreakdown(w) { if (online() && session) api('/rest/v1/breakdowns', { headers: { Prefer: 'return=minimal' }, body: { name: w.name.slice(0, 200), shots: w.shots, dur: w.dur, first_len: w.first, list: w.list } }).then(loadStatus, () => {}); }
+
+// ---- Рівень і рекорди: рахуються на цьому пристрої, працюють без акаунта ----
+const LEVELS = [[0, 'Новачок'], [1, 'Спостерігач'], [3, 'Монтажер'], [8, 'Режисер'], [20, 'Майстер ритму']];
+function paintRating() {
+  const w = loadWorks(), done = Math.max(+store.get('kadro-total') || 0, w.length); let n = 0; LEVELS.forEach((l, i) => { if (done >= l[0]) n = i; });
+  const next = LEVELS[n + 1];
+  $('lv-name').textContent = t(LEVELS[n][1]); $('lv-next').textContent = next ? t('До рівня «{0}» ще розборів: {1}', t(next[1]), next[0] - done) : t('Найвищий рівень');
+  $('lv-fill').style.width = (next ? (done - LEVELS[n][0]) / (next[0] - LEVELS[n][0]) * 100 : 100) + '%';
+  $('lv-steps').replaceChildren(...LEVELS.map((l, i) => { const li = document.createElement('li'); li.className = i <= n ? 'on' : ''; li.textContent = t(l[1]); return li; }));
+  const best = (f, cmp) => w.filter((x) => x.shots > 1).map(f).reduce((a, b) => (a === null || cmp(b, a) ? b : a), null), up = (a, b) => a > b, sec = (v) => t('{0} с', fmt(v));
+  const fast = best((x) => (x.shots - 1) / x.dur * 10, up), first = best((x) => x.first, (a, b) => a < b), many = best((x) => x.shots, up);
+  $('rec-fast').textContent = fast === null ? '—' : fmt(fast); $('rec-first').textContent = first === null ? '—' : sec(first); $('rec-many').textContent = many === null ? '—' : many;
+  $('rate-soon').hidden = online(); $('rate-box').hidden = !online(); if (online()) loadRating();
+}
+async function loadRating() {
+  const box = $('rate-list');
+  try { const rows = await api('/rest/v1/rpc/rating', { body: {} });
+    box.replaceChildren(...rows.map((x) => { const li = document.createElement('li'); li.className = x.me ? 'me' : ''; for (const v of [x.place, x.nick, x.total]) { const s = document.createElement('span'); s.textContent = v; li.append(s); } return li; }));
+    $('rate-empty').hidden = rows.length > 0; } catch { box.replaceChildren(); $('rate-empty').hidden = false; }
+}
+
+// ---- Розбір хука словами ----
+$('ai-go').addEventListener('click', async () => {
+  const note = $('ai-note'), btn = $('ai-go'); if (!lastData || btn.disabled) return;
+  if (!session) { note.textContent = t('Увійди у профілі, щоб отримати розбір словами.'); return; }
+  const data = lastData, sh = data.shots, k = Math.min(8, sh.length), ids = [...new Set(Array.from({ length: k }, (_, i) => Math.round(i * (sh.length - 1) / Math.max(1, k - 1))))];
+  btn.disabled = true; $('ai-out').hidden = true; note.textContent = t('Думаю над монтажем…');
+  try {
+    const r = await api('/functions/v1/explain', { body: { lang: LANG, dur: data.dur, topic: $('ai-topic').value.trim(), shots: sh.slice(0, 400).map((s) => [+s.start.toFixed(2), +s.len.toFixed(2)]), frames: ids.map((i) => ({ i, data: sh[i].img.split(',')[1] })) } });
+    if (data !== lastData && data.shots !== lastData.shots) { note.textContent = ''; } else {
+      $('ai-out').replaceChildren(...[['Хук', r.hook], ['Монтаж', r.editing], ['Утримання', r.retention], ['Що змінити', r.improve], ['Сценарій', r.script]].flatMap(([h, v]) => { const a = document.createElement('h3'); a.textContent = t(h); let b; if (Array.isArray(v)) { b = document.createElement('ol'); b.append(...v.map((x) => { const li = document.createElement('li'); li.textContent = x; return li; })); } else { b = document.createElement('p'); b.textContent = v; } return [a, b]; }));
+      $('ai-out').hidden = false; note.textContent = ''; }
+  } catch (e) { note.textContent = t(e.message === 'limit' ? 'На сьогодні ліміт ШІ-розборів вичерпано.' : e.status === 401 ? 'Увійди у профілі, щоб отримати розбір словами.' : 'Не вдалося отримати розбір. Спроба не зарахована.'); }
+  btn.disabled = false;
+});
+function onLang() { paintAccount(); paintRating(); }
+function onRoute(name) { if (name === 'rating') paintRating(); if (name === 'profile') paintAccount(); }
+paintAccount(); onRoute(location.hash.slice(1));
+if (online()) finishSignIn().then(loadStatus);

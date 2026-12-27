@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://api.web3forms.com https://cloudflareinsights.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://*.supabase.co https://api.web3forms.com https://cloudflareinsights.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Kadro Studio: break any video down shot by shot</title>
 <meta name="description" content="Free video breakdown in your browser. Upload a Reel, TikTok or Short and see every cut, shot length and the editing rhythm, then compare it with your own video.">
@@ -42,7 +42,7 @@
     <p class="mute">Безкоштовні розбори на цей місяць закінчилися. Введи код доступу або повернись першого числа.</p>
     <label for="code" class="label">Код доступу</label>
     <input id="code" type="text" autocomplete="off" autocapitalize="characters" required>
-    <p id="gate-err" class="err" role="alert" hidden>Код не підходить. Перевір його і спробуй ще раз.</p>
+    <p id="gate-err" class="err" role="alert" data-live hidden></p>
     <button class="btn" type="submit">Увійти</button>
     <div class="row"><a class="btn ghost" data-code href="#order">Отримати код</a><button id="gate-back" class="btn ghost" type="button">Назад</button></div>
   </form>
@@ -85,7 +85,7 @@
       </details>
       <p class="label">Спільнота</p>
       <span class="soon">Роботи учасників <i>скоро</i></span>
-      <span class="soon">Рейтинг <i>скоро</i></span>
+      <a href="#rating">Рейтинг</a>
       <span class="soon">Розіграші <i>скоро</i></span>
       <p class="label">Скоро в студії</p>
       <span class="soon">Сценарій під себе <i>скоро</i></span>
@@ -234,6 +234,15 @@
               <div class="row between"><p class="label">Розкадровка</p><div class="row"><button id="copy" class="pill" type="button">Скопіювати текстом</button><button id="dl-img" class="pill" type="button">Зберегти картинкою</button><button id="dl-txt" class="pill" type="button">Завантажити .txt</button><button id="dl-csv" class="pill" type="button">Завантажити .csv</button></div></div>
               <div id="shots" class="shots" data-live></div>
             </div>
+            <div id="ai-box" class="panel pad" hidden>
+              <h3>Розбір словами</h3>
+              <label for="ai-topic" class="mute small">Про що твій ролик? Можна лишити порожнім</label>
+              <input id="ai-topic" type="text" maxlength="300">
+              <div class="row"><button id="ai-go" class="btn" type="button">Розібрати хук</button></div>
+              <p class="mute small">До 8 стоп-кадрів і час склейок буде надіслано в Google Gemini. Саме відео лишається в тебе.</p>
+              <p id="ai-note" class="mute" role="status" data-live></p>
+              <div id="ai-out" class="ai-out" data-live hidden></div>
+            </div>
             <div class="panel pad cta">
               <h3>Порівняй цей ритм зі своїм роликом</h3>
               <p class="mute">Вибери свій файл і побач різницю в першому кадрі, темпі та довжині кадрів.</p>
@@ -248,7 +257,7 @@
               <p class="label">З підпискою</p>
               <div class="locks">
                 <button class="lock" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8" width="11" height="7.5" rx="2"/><path d="M6 8V5.8a3 3 0 0 1 6 0V8"/></svg><span>Зібрати свій сценарій за цим відео</span></button>
-                <button class="lock" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8" width="11" height="7.5" rx="2"/><path d="M6 8V5.8a3 3 0 0 1 6 0V8"/></svg><span>Розібрати хук словами</span></button>
+                <button id="ai-lock" class="lock" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8" width="11" height="7.5" rx="2"/><path d="M6 8V5.8a3 3 0 0 1 6 0V8"/></svg><span>Розібрати хук словами</span></button>
                 <button class="lock" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8" width="11" height="7.5" rx="2"/><path d="M6 8V5.8a3 3 0 0 1 6 0V8"/></svg><span>Текст відео: мова і титри</span></button>
                 <button class="lock" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8" width="11" height="7.5" rx="2"/><path d="M6 8V5.8a3 3 0 0 1 6 0V8"/></svg><span>Що зараз у трендах</span></button>
               </div>
@@ -291,11 +300,28 @@
       </div>
     </section>
 
+    <section id="v-rating" class="view" hidden>
+      <p class="label">Рейтинг</p>
+      <h1>Рейтинг і рівні</h1>
+      <div class="panel pad level"><p class="label">Твій рівень</p><h2 id="lv-name" data-live></h2><div class="bar"><div id="lv-fill"></div></div><p id="lv-next" class="mute" data-live></p><ol id="lv-steps" class="lv-steps" data-live></ol></div>
+      <p class="label">Твої рекорди</p>
+      <div class="pstats">
+        <div class="panel stat"><span class="label">Склейок на 10 секунд</span><b id="rec-fast" data-live>—</b></div>
+        <div class="panel stat"><span class="label">Найбільше кадрів у відео</span><b id="rec-many" data-live>—</b></div>
+        <div class="panel stat"><span class="label">Найкоротший перший кадр</span><b id="rec-first" data-live>—</b></div>
+      </div>
+      <p class="mute small">Рівень і рекорди рахуються з розборів на цьому пристрої.</p>
+      <div class="panel pad"><div class="row between"><h3>Рейтинг місяця</h3></div>
+        <div id="rate-soon" class="lock cmp-lock"><span>Спільний рейтинг запрацює разом з акаунтами.</span><i class="state">скоро</i></div>
+        <div id="rate-box" class="pad0" hidden><ol id="rate-list" class="rate-list" data-live></ol><p id="rate-empty" class="mute" hidden>Поки що в рейтингу нікого немає.</p></div>
+      </div>
+    </section>
+
     <section id="v-plans" class="view" hidden>
       <p class="label">Тарифи й кредити</p>
       <h1>Починай безкоштовно, плати за більше</h1>
       <div class="plans">
-        <div class="panel plan now"><span class="state on">працює зараз</span><h3>Безкоштовно</h3><ul><li>5 розборів на місяць</li><li>Склейки, ритм і перегляд кадрів</li><li>Порівняння свого ролика з референсом</li><li>Розкадровка картинкою з логотипом Kadro Studio</li></ul><a class="btn" href="#rozbir">Розібрати відео</a></div>
+        <div class="panel plan now"><span class="state on">працює зараз</span><h3>Безкоштовно</h3><ul><li>3 розбори на місяць</li><li>Склейки, ритм і перегляд кадрів</li><li>Порівняння свого ролика з референсом</li><li>Розкадровка картинкою з логотипом Kadro Studio</li></ul><a class="btn" href="#rozbir">Розібрати відео</a></div>
         <div class="panel plan"><span class="state">скоро</span><h3 data-live>Basic</h3><ul><li>Розбори щодня, з денним лімітом</li><li>Картинка без логотипа, з місячним лімітом</li><li>Усе з безкоштовного тарифу</li></ul></div>
         <div class="panel plan"><span class="state">скоро</span><h3 data-live>Max</h3><ul><li>Найбільший денний ліміт розборів</li><li>Найбільший місячний ліміт картинок без логотипа</li><li>Усе з тарифу Basic</li></ul></div>
       </div>
@@ -351,6 +377,17 @@
         <div class="panel stat"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="5" height="10" rx="1.2"/><rect x="9.5" y="6" width="3" height="10" rx="1.2"/><rect x="14" y="6" width="5" height="10" rx="1.2"/></svg><span class="label">Кадрів усього</span><b id="ps-shots" data-live>0</b></div>
         <div class="panel stat"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M11 6.5V11l3 2"/></svg><span class="label">Середній перший кадр</span><b id="ps-first" data-live>—</b></div>
       </div>
+      <p class="label">Акаунт</p>
+      <div class="panel pad acc">
+        <div id="acc-out" class="pad0">
+          <div class="row"><button type="button" class="btn ghost" data-oauth="google" disabled>Увійти через Google</button><button type="button" class="btn ghost" data-oauth="facebook" disabled>Увійти через Facebook</button></div>
+          <form id="acc-form" class="pad0"><label for="acc-email" class="label">Твій email</label><input id="acc-email" type="email" maxlength="200" autocomplete="email" required disabled><button class="btn" type="submit" disabled>Надіслати посилання для входу</button></form>
+          <p id="acc-soon" class="mute small">Вхід ще підключається. Зовсім скоро.</p>
+        </div>
+        <div id="acc-in" class="pad0" hidden><div class="row between"><p><b>Вхід виконано</b><br><span id="acc-mail" class="mute small" data-live></span></p><button id="acc-exit" type="button" class="pill">Вийти</button></div>
+          <label class="check"><input id="acc-rate" type="checkbox"><span>Показувати мій нік у рейтингу</span></label><p id="acc-note2" class="mute small" role="status" data-live></p></div>
+        <p id="acc-note" class="mute small" role="status" data-live></p>
+      </div>
       <p class="label">Налаштування</p>
       <div class="panel plist">
         <a href="#works"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="12" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="12" width="7" height="7" rx="1.5"/><rect x="12" y="12" width="7" height="7" rx="1.5"/></svg><span>Мої розбори</span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l6 6-6 6"/></svg></a>
@@ -367,7 +404,7 @@
         <button id="psave" class="btn" type="button">Зберегти</button>
         <p id="psaved" class="mute small" role="status" hidden>Збережено.</p>
       </details>
-      <p class="mute small">Поки що профіль зберігається лише на цьому пристрої. Вхід через Google, Apple або Facebook, рейтинг і роботи інших учасників з'являться разом з акаунтами.</p>
+      <p id="acc-local" class="mute small">Поки що профіль зберігається лише на цьому пристрої. Вхід через Google, Apple або Facebook, рейтинг і роботи інших учасників з'являться разом з акаунтами.</p>
     </section>
 
     <section id="v-order" class="view" hidden>
@@ -405,6 +442,7 @@
     <section id="v-privacy" class="view legal" hidden data-live>
       <p class="label">Legal</p><h1>Privacy policy</h1><p class="mute small">Last updated: 27 December 2026</p>
       <h3>What stays on your device</h3><p>The video you analyse is processed in your browser and is not sent to us. Your access status, language, theme, profile name and photo, and the list of your breakdowns are stored only in your browser's local storage. Clearing site data removes them.</p>
+      <p id="priv-acc" hidden>If you create an account, we store your email, the nickname you choose and the list of your breakdowns (file name, shot count and shot times) with Supabase. Your nickname appears in the rating only if you switch that on. If you press the button for an explanation in words, up to 8 small still frames, the cut times and the topic you typed are sent to Google Gemini to write the answer; we do not store the frames. The video itself is never uploaded.</p>
       <h3>What we receive</h3><p>If you send the contact form, we receive the name, contact detail and message you typed. The form is delivered to our email by the form service Web3Forms. We use these details only to answer you.</p>
       <h3>Third parties</h3><p>The site is hosted on GitHub Pages and loads fonts from Google Fonts. Both receive technical data such as your IP address when the page loads. We do not use advertising trackers.</p>
       <p>We count visits with Cloudflare Web Analytics. It receives the page address, the page you came from, your browser and device type, your country and page loading times. It sets no cookies, and it never receives your videos or breakdowns.</p>
@@ -445,6 +483,7 @@
 <dialog id="langpop" class="langpop" aria-label="Мова"><div class="langs"></div></dialog>
 <script src="i18n.js"></script>
 <script src="app.js"></script>
+<script src="account.js"></script>
 <!-- Cloudflare Web Analytics: ключ публічний за задумом --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "1a4eeb6ab06d4c3391ce2d97f5ca5468"}'></script>
 </body>
 </html>

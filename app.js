@@ -58,7 +58,7 @@ const ACCESS_HASHES = [
 const ORDER_URL = '';
 // Ключ форми замовлень (Web3Forms). Він публічний за задумом: заявки з форми приходять на пошту власника ключа.
 const FORM_KEY = '';
-const FREE_RUNS = 5; // скільки розборів на місяць доступно без коду
+const FREE_RUNS = 3; // скільки розборів на місяць доступно без коду
 const MAX_SECONDS = 180;
 
 const $ = (id) => document.getElementById(id);
@@ -105,6 +105,7 @@ function setLang(lang) {
   if (!FORM_KEY) $('of-note').textContent = t('Форма ще підключається. Зовсім скоро заявки надходитимуть нам на пошту.');
   if (lastData) render(lastData);
   fillRefs(); paintFree();
+  if (typeof onLang === 'function') onLang();
 }
 for (const box of document.querySelectorAll('.langs')) {
   box.replaceChildren(...Object.entries(LANGS).map(([code, [badge, name]]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.lang = code; b.title = name; b.setAttribute('aria-label', name);
@@ -122,7 +123,7 @@ $('langpop').addEventListener('click', (e) => { if (e.target === $('langpop')) $
 // ---- Вхід ----
 function openApp() { $('gate').hidden = true; $('app').hidden = false; route(); }
 let pendingFile = null;
-const hasAccess = () => store.get('kadro-access') === '1';
+const hasAccess = () => !!window.fullAccess || store.get('kadro-access') === '1';
 $('gate-back').addEventListener('click', () => { $('gate').hidden = true; pendingFile = null; });
 async function sha256(text) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
@@ -130,9 +131,11 @@ async function sha256(text) {
 }
 $('gate-form').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const ok = ACCESS_HASHES.includes(await sha256($('code').value.trim().toUpperCase()));
+  const srv = online(), res = srv ? await redeem($('code').value) : '';
+  const ok = srv ? res === 'ok' : ACCESS_HASHES.includes(await sha256($('code').value.trim().toUpperCase()));
+  $('gate-err').textContent = t(CODE_TEXT[srv && !ok ? res : 'wrong'] || CODE_TEXT.wrong);
   $('gate-err').hidden = ok;
-  if (ok) { store.set('kadro-access', '1'); paintProfile(); $('gate').hidden = true; paintFree(); const f = pendingFile; pendingFile = null; if (f) analyze(f); }
+  if (ok) { if (!srv) store.set('kadro-access', '1'); paintProfile(); $('gate').hidden = true; paintFree(); const f = pendingFile; pendingFile = null; if (f) analyze(f); }
 });
 
 // ---- Тема ----
@@ -147,7 +150,7 @@ function setTheme(white) {
 for (const b of document.querySelectorAll('.theme-btn')) b.addEventListener('click', () => setTheme(!isWhite()));
 
 // ---- Навігація ----
-const VIEWS = ['start', 'rozbir', 'works', 'compare', 'plans', 'guide', 'roadmap', 'profile', 'order', 'terms', 'privacy', 'refunds'];
+const VIEWS = ['start', 'rozbir', 'works', 'compare', 'rating', 'plans', 'guide', 'roadmap', 'profile', 'order', 'terms', 'privacy', 'refunds'];
 function route() {
   const name = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'start';
   for (const v of VIEWS) $('v-' + v).hidden = v !== name;
@@ -161,6 +164,7 @@ function route() {
   if (name === 'compare') fillRefs();
   if (name === 'rozbir') paintFree();
   if (name === 'start') centerFilm();
+  if (typeof onRoute === 'function') onRoute(name);
   if (name === 'profile') paintProfile();
   window.scrollTo(0, 0);
 }
@@ -323,7 +327,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 
 // ---- Безкоштовні розбори: лічильник на цьому пристрої, щомісяця починається з нуля ----
 const thisMonth = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
-function freeUsed() { const [m, n] = (store.get('kadro-free') || '').split(':'); return m === thisMonth() ? +n || 0 : 0; }
+function freeUsed() { const [m, n] = (store.get('kadro-free') || '').split(':'); return Math.max(m === thisMonth() ? +n || 0 : 0, (typeof status === 'object' && status && status.used) || 0); }
 function paintFree() { $('free-left').textContent = hasAccess() ? '' : t('Безкоштовних розборів цього місяця: {0} з {1}', Math.max(0, FREE_RUNS - freeUsed()), FREE_RUNS).replace(/(\d) (\S+) (\d)/, '$1\u00a0$2\u00a0$3'); }
 
 // ---- Розбір відео ----
@@ -488,7 +492,9 @@ async function analyze(file) {
     const works = loadWorks();
     lastWorkId = Date.now();
     works.unshift({ id: lastWorkId, name: file.name, date: new Date().toISOString().slice(0, 10), shots: data.shots.length, dur: data.dur, first: data.shots[0].len, list: data.shots.map((x) => [+x.start.toFixed(2), +x.len.toFixed(2)]) });
+    store.set('kadro-total', String(Math.max(+store.get('kadro-total') || 0, works.length - 1) + 1));
     store.set('kadro-works', JSON.stringify(works.slice(0, 30)));
+    if (typeof onBreakdown === 'function') onBreakdown(works[0]);
   } catch (err) {
     $('an-err').textContent = String(err.message).startsWith('timeout')
       ? t('Відео не відкрилося за 20 секунд. Спробуй ще раз або візьми коротший файл.')

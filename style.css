@@ -55,7 +55,7 @@ p { margin: 0; }
 .pill { min-height: 44px; padding: 0 14px; font: inherit; font-size: 13px; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
 .pill[aria-pressed="true"] { background: var(--concrete); color: var(--on-concrete); }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-input[type="text"], input[type="url"], input[type="file"] { width: 100%; min-height: 46px; padding: 10px 14px; font: inherit; font-size: 15px; color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: 14px; }
+input[type="text"], input[type="email"], input[type="url"], input[type="file"] { width: 100%; min-height: 46px; padding: 10px 14px; font: inherit; font-size: 15px; color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: 14px; }
 input:disabled { opacity: 0.55; }
 
 .gate { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; position: relative; }
@@ -565,3 +565,12 @@ a.panel.card { color: var(--ink); text-decoration: none; }
 a.brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; }
 a.brand img { display: block; border-radius: 9px; }
 @media (max-width: 374px) { a.brand { font-size: 16px; gap: 7px; } a.brand img { width: 26px; height: 26px; } .top { gap: 8px; flex-wrap: nowrap; } .top .tools { flex-wrap: nowrap; gap: 6px; } a.brand span { white-space: nowrap; } }
+
+/* --- акаунт, рейтинг, розбір словами --- */
+.acc .row .btn { flex: 1 1 200px; }
+.check { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; } .check input { width: 22px; height: 22px; accent-color: var(--concrete); }
+.level h2 { font-size: clamp(34px, 6vw, 56px); } #lv-fill { height: 100%; background: var(--concrete); border-radius: 999px; }
+.lv-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; } .lv-steps li { font-size: 13px; padding: 6px 12px; border: 1px dashed var(--line); border-radius: 999px; color: var(--mute); } .lv-steps li.on { background: var(--concrete); color: var(--on-concrete); border-color: transparent; }
+.rate-list { list-style: none; margin: 0; padding: 0; } .rate-list li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; padding: 12px 8px; border-top: 1px solid var(--line); overflow-wrap: anywhere; } .rate-list li:first-child { border-top: 0; } .rate-list span:first-child, .rate-list span:last-child { font-family: var(--mono); } .rate-list li.me { background: var(--concrete); color: var(--on-concrete); border-radius: 12px; }
+.ai-out { display: flex; flex-direction: column; gap: 8px; } .ai-out h3 { margin-top: 10px; } .ai-out p, .ai-out li { max-width: 68ch; } .ai-out ol { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
+@media (prefers-reduced-motion: no-preference) { #lv-fill { transition: width 0.8s cubic-bezier(0.2, 1, 0.3, 1); } }
