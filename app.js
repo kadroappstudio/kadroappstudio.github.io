@@ -100,13 +100,11 @@ function showIntro() {
   intro.hidden = false; intro.scrollTop = 0;
   const v = $('intro-video'); const name = LANG === 'uk' ? 'intro-uk' : 'intro-en';
   if (!v.src.includes(name)) { v.poster = name + '.jpg'; v.src = name + '.mp4'; }
-  v.muted = true; v.currentTime = 0; paintSound();
+  v.muted = true; v.currentTime = 0;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) v.controls = true; else v.play().catch(() => { v.controls = true; });
   const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add('seen')), { root: intro, threshold: 0.5 });
   intro.querySelectorAll('.slide').forEach((sl, i) => { sl.classList.remove('seen'); if (i) io.observe(sl); });
 }
-function paintSound() { $('intro-sound').textContent = $('intro-video').muted ? t('Увімкнути звук') : t('Вимкнути звук'); }
-$('intro-sound').addEventListener('click', () => { const v = $('intro-video'); v.muted = !v.muted; if (v.paused) v.play().catch(() => {}); paintSound(); });
 function closeIntro() { $('intro').hidden = true; $('intro-video').pause(); store.set('kadro-intro', '1'); }
 $('intro-skip').addEventListener('click', closeIntro);
 $('intro-done').addEventListener('click', closeIntro);
