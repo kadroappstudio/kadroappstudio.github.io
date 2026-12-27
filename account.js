@@ -49,7 +49,7 @@ function paintAccount() {
   $('acc-out').hidden = inn; $('acc-in').hidden = !inn; $('acc-soon').hidden = on; $('acc-local').hidden = on;
   for (const el of $('acc-out').querySelectorAll('button, input')) el.disabled = !on;
   if (inn) { $('acc-mail').textContent = session.email; $('acc-rate').checked = !!(status && status.in_rating); }
-  $('ai-lock').hidden = on; $('ai-box').hidden = !on; $('priv-acc').hidden = !on;
+  $('ai-lock').hidden = on; $('ai-box').hidden = !on; $('priv-acc').hidden = !on; $('xp-tag').hidden = on; $('v-xpost').classList.toggle('on', on);
 }
 for (const b of document.querySelectorAll('[data-oauth]')) b.addEventListener('click', () => signIn(b.dataset.oauth));
 $('acc-form').addEventListener('submit', async (e) => {

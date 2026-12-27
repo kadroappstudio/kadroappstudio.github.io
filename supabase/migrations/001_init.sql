@@ -6,6 +6,7 @@ create table public.profiles (
   nick text check (nick is null or char_length(btrim(nick)) between 1 and 40),
   in_rating boolean not null default false,   -- у спільний рейтинг лише за згодою
   full_access boolean not null default false, -- змінює лише сервер (код доступу або оплата)
+  pro boolean not null default false,         -- найвищий рівень: «Пост для X»; змінює лише сервер
   created_at timestamptz not null default now()
 );
 create table public.breakdowns (
@@ -22,7 +23,7 @@ create index on public.breakdowns (user_id, created_at desc);
 create table public.access_codes (hash text primary key check (hash ~ '^[0-9a-f]{64}$'), max_uses int not null default 1 check (max_uses > 0));
 create table public.code_uses (hash text not null references public.access_codes on delete cascade, user_id uuid not null references auth.users on delete cascade, used_at timestamptz not null default now(), primary key (hash, user_id));
 create table public.code_attempts (user_id uuid not null references auth.users on delete cascade, at timestamptz not null default now());
-create table public.ai_runs (id bigint generated always as identity primary key, user_id uuid not null references auth.users on delete cascade, at timestamptz not null default now());
+create table public.ai_runs (id bigint generated always as identity primary key, user_id uuid not null references auth.users on delete cascade, kind text not null check (kind in ('hook', 'post')), at timestamptz not null default now());
 create index on public.code_attempts (user_id, at);
 create index on public.ai_runs (user_id, at);
 
@@ -60,7 +61,7 @@ create function public.check_breakdown() returns trigger language plpgsql securi
 declare is_full boolean;
 begin
   perform pg_advisory_xact_lock(hashtextextended(new.user_id::text, 1));
-  select full_access into is_full from public.profiles where id = new.user_id;
+  select full_access or pro into is_full from public.profiles where id = new.user_id;
   if coalesce(is_full, false) then
     if (select count(*) from public.breakdown_log where user_id = new.user_id and at > now() - interval '1 day') >= 30 then raise exception 'daily_limit' using errcode = 'P0001'; end if;
   elsif (select count(*) from public.breakdown_log where user_id = new.user_id and at >= date_trunc('month', now())) >= 3 then raise exception 'monthly_limit' using errcode = 'P0001'; end if;
@@ -70,7 +71,7 @@ end $$;
 create trigger check_breakdown before insert on public.breakdowns for each row execute function public.check_breakdown();
 
 create function public.my_status() returns json language sql stable security definer set search_path = '' as $$
-  select json_build_object('nick', p.nick, 'in_rating', p.in_rating, 'full', p.full_access,
+  select json_build_object('nick', p.nick, 'in_rating', p.in_rating, 'full', p.full_access or p.pro, 'pro', p.pro,
     'used', (select count(*) from public.breakdown_log l where l.user_id = p.id and l.at >= date_trunc('month', now())))
   from public.profiles p where p.id = auth.uid() $$;
 
@@ -99,18 +100,19 @@ begin
   return 'ok';
 end $$;
 
--- ШІ-розбори: 3 на добу, з повним доступом 20. Викликає лише серверна функція.
-create function public.take_ai_run(p_user uuid) returns bigint language plpgsql security definer set search_path = '' as $$
+-- ШІ за добу. Розбір хука: 3, з повним доступом 20. Пост для X: лише pro, 30. Викликає тільки серверна функція.
+create function public.take_ai_run(p_user uuid, p_kind text) returns bigint language plpgsql security definer set search_path = '' as $$
 declare lim int; rid bigint;
 begin
   perform pg_advisory_xact_lock(hashtextextended(p_user::text, 3));
-  select case when full_access then 20 else 3 end into lim from public.profiles where id = p_user;
-  if lim is null or (select count(*) from public.ai_runs where user_id = p_user and at > now() - interval '1 day') >= lim then return null; end if;
-  insert into public.ai_runs (user_id) values (p_user) returning id into rid; return rid;
+  select case when p_kind = 'post' then (case when pro then 30 else -1 end) when full_access or pro then 20 else 3 end into lim from public.profiles where id = p_user;
+  if lim = -1 then return -1; end if; -- тариф не дозволяє
+  if lim is null or (select count(*) from public.ai_runs where user_id = p_user and kind = p_kind and at > now() - interval '1 day') >= lim then return null; end if;
+  insert into public.ai_runs (user_id, kind) values (p_user, p_kind) returning id into rid; return rid;
 end $$;
 create function public.refund_ai_run(p_id bigint) returns void language sql security definer set search_path = '' as $$ delete from public.ai_runs where id = p_id $$;
 
-revoke execute on function public.on_new_user(), public.check_breakdown(), public.my_status(), public.rating(), public.redeem_code(text), public.take_ai_run(uuid), public.refund_ai_run(bigint) from public, anon, authenticated;
+revoke execute on function public.on_new_user(), public.check_breakdown(), public.my_status(), public.rating(), public.redeem_code(text), public.take_ai_run(uuid, text), public.refund_ai_run(bigint) from public, anon, authenticated;
 grant execute on function public.my_status(), public.redeem_code(text) to authenticated;
 grant execute on function public.rating() to anon, authenticated;
-grant execute on function public.take_ai_run(uuid), public.refund_ai_run(bigint) to service_role;
+grant execute on function public.take_ai_run(uuid, text), public.refund_ai_run(bigint) to service_role;

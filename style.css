@@ -584,3 +584,10 @@ a.brand img { display: block; border-radius: 9px; }
 .pill.paid { display: inline-flex; align-items: center; } label.paid::after { margin-left: 0; }
 .rh { gap: 14px; } .rh .row { margin-top: auto; } .rh.shut .strip { opacity: 0.35; } .rh-week .rh { padding: 24px; } .rh-week h3 { font-size: clamp(26px, 5vw, 40px); letter-spacing: -0.02em; } .rh-week .strip { height: 96px; }
 .cmp-match { font-size: 20px; font-weight: 600; } .cmp-match:empty { display: none; }
+
+/* --- пост для X --- */
+#nav a.soon-link i { font-style: normal; font-family: var(--mono); font-size: 11px; padding: 2px 8px; border: 1px dashed var(--line); border-radius: 999px; color: var(--mute); }
+.area { width: 100%; margin-top: 10px; padding: 10px 14px; font: inherit; font-size: 16px; color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: 14px; resize: vertical; }
+#xp-form { max-width: 720px; } #xp-form summary { cursor: pointer; min-height: 32px; } #xp-form :disabled { opacity: 0.55; }
+.xp-out { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 14px; scroll-margin-top: 12px; } .xp-out[hidden] { display: none; }
+.xp-text, .xp-list li { white-space: pre-wrap; overflow-wrap: anywhere; } .xp-list { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; } .xp-out a { color: var(--ink); }

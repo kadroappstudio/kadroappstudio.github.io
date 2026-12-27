@@ -152,7 +152,7 @@ function setTheme(white) {
 for (const b of document.querySelectorAll('.theme-btn')) b.addEventListener('click', () => setTheme(!isWhite()));
 
 // ---- Навігація ----
-const VIEWS = ['start', 'rozbir', 'works', 'compare', 'rhythms', 'rating', 'plans', 'guide', 'roadmap', 'profile', 'order', 'terms', 'privacy', 'refunds'];
+const VIEWS = ['start', 'rozbir', 'works', 'compare', 'rhythms', 'xpost', 'rating', 'plans', 'guide', 'roadmap', 'profile', 'order', 'terms', 'privacy', 'refunds'];
 function route() {
   const name = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'start';
   for (const v of VIEWS) $('v-' + v).hidden = v !== name;
