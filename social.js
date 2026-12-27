@@ -70,7 +70,7 @@ async function takeSearch() {
   if (hasAccess()) return { ok: true, left: null };
   const used = nicheUsed(); if (used >= NICHE_FREE) return { ok: false, why: 'used' };
   let r = { ok: true, left: NICHE_FREE - used - 1 };
-  if (online()) { try { const s = await api('/rest/v1/rpc/take_free', { body: { p_kind: 'niche' } }); r = { ...s, left: s.left === null ? null : Math.min(s.left, r.left) }; } catch { /* сервер недоступний: діє лічильник пристрою */ } }
+  if (server()) { try { const s = await api('/rest/v1/rpc/take_free', { body: { p_kind: 'niche' } }); r = { ...s, left: s.left === null ? null : Math.min(s.left, r.left) }; } catch { /* сервер недоступний: діє лічильник пристрою */ } }
   if (r.ok) store.set(nicheKey(), `${thisMonth()}:${used + 1}`); return r;
 }
 function showWall(why) { $('so-found').hidden = true; soFound = ''; $('so-wall').hidden = false; $('wall-text').textContent = t(why === 'network' ? 'Безкоштовні спроби для цієї мережі вже використані з іншого акаунта. Далі потрібен код.' : 'Введи код доступу або зареєструйся, щоб шукати далі.'); $('wall-up').hidden = online() && !!session; soTab('ideas'); $('so-wall').scrollIntoView({ block: 'center', behavior: calm() ? 'instant' : 'smooth' }); }

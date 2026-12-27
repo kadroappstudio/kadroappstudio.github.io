@@ -1,9 +1,17 @@
 // ---- Акаунт, рейтинг і розбір хука через ШІ ----
 // Обидва значення публічні за задумом (дані захищають правила в базі). Порожні — вхід і ШІ показані як «скоро».
 // Ключі service_role і Gemini сюди не вставляти ніколи.
-const SUPABASE_URL = '';
-const SUPABASE_KEY = '';
-const online = () => !!(SUPABASE_URL && SUPABASE_KEY);
+const SUPABASE_URL = 'https://fezjbimjdnjklsvmnjpp.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_CeFKgGm_fy6OtIEUYJ_Ncg_OmYu3tQc';
+const EMAIL_LOGIN = false; // лист для входу: увімкнути, коли в Supabase буде своя пошта (SMTP)
+const server = () => !!(SUPABASE_URL && SUPABASE_KEY);
+// акаунти вмикаються самі, щойно в Supabase дозволено Google або Facebook
+let logins = (store.get('kadro-logins') || '').split(',').filter(Boolean);
+const online = () => server() && logins.length > 0;
+async function checkLogins() {
+  try { const j = await (await fetch(SUPABASE_URL + '/auth/v1/settings', { headers: { apikey: SUPABASE_KEY } })).json(); if (!j.external) return;
+    const now = ['google', 'facebook'].filter((k) => j.external[k]), same = now.join() === logins.join(); logins = now; store.set('kadro-logins', now.join()); if (!same) { paintAccount(); paintRating(); paintXpost(); paintSocial(); } } catch { /* сервер недоступний: лишається останній відомий стан */ }
+}
 let session = null, status = null;
 try { session = JSON.parse(store.get('kadro-session')) || null; } catch { session = null; }
 const saveSession = (s) => { session = s; if (s) store.set('kadro-session', JSON.stringify(s)); else { try { localStorage.removeItem('kadro-session'); } catch { /* приватний режим */ } status = null; } window.fullAccess = false; };
@@ -47,9 +55,10 @@ async function loadStatus() {
 function paintAccount() {
   const on = online(), inn = on && !!session;
   $('acc-out').hidden = inn; $('acc-in').hidden = !inn; $('acc-soon').hidden = on; $('acc-local').hidden = on;
-  for (const el of $('acc-out').querySelectorAll('button, input')) el.disabled = !on;
+  for (const el of $('acc-out').querySelectorAll('[data-oauth]')) el.disabled = !on || !logins.includes(el.dataset.oauth);
+  $('acc-form').hidden = !EMAIL_LOGIN; for (const el of $('acc-form').elements) el.disabled = !on;
   if (inn) { $('acc-mail').textContent = session.email; $('acc-rate').checked = !!(status && status.in_rating); }
-  $('ai-lock').hidden = on; $('ai-box').hidden = !on; $('priv-acc').hidden = !on; $('xp-tag').hidden = on; $('v-xpost').classList.toggle('on', on);
+  $('ai-lock').hidden = on; $('ai-box').hidden = !on; $('priv-acc').hidden = !on; $('priv-net').hidden = !server(); $('xp-tag').hidden = on; $('v-xpost').classList.toggle('on', on);
 }
 for (const b of document.querySelectorAll('[data-oauth]')) b.addEventListener('click', () => signIn(b.dataset.oauth));
 $('acc-form').addEventListener('submit', async (e) => {
@@ -103,4 +112,4 @@ $('ai-go').addEventListener('click', async () => {
 function onLang() { paintAccount(); paintRating(); }
 function onRoute(name) { if (name === 'rating') paintRating(); if (name === 'profile') paintAccount(); }
 paintAccount(); onRoute(location.hash.slice(1));
-if (online()) finishSignIn().then(loadStatus);
+if (server()) { if (online()) finishSignIn().then(loadStatus); addEventListener('load', () => checkLogins()); }
