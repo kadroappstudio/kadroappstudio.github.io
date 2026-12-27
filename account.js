@@ -37,7 +37,7 @@ async function api(path, opts = {}) {
 }
 
 // запит до ШІ: якщо модель перевантажена, один раз пробуємо ще
-async function askAI(name, body) { try { return await api('/functions/v1/' + name, { body }); } catch (e) { if (e.message !== 'busy') throw e; await new Promise((ok) => setTimeout(ok, 4000)); return api('/functions/v1/' + name, { body }); } }
+async function askAI(name, body) { try { return await api('/functions/v1/ai/' + name, { body }); } catch (e) { if (e.message !== 'busy') throw e; await new Promise((ok) => setTimeout(ok, 4000)); return api('/functions/v1/ai/' + name, { body }); } }
 
 // вхід з PKCE: у браузері лишається секрет, без якого код з адреси нічого не вартий
 const b64url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');

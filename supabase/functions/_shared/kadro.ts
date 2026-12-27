@@ -16,7 +16,7 @@ export async function door(req: Request, max: number): Promise<Response | { repl
   const cors = { 'Access-Control-Allow-Origin': origins.includes(origin) ? origin : origins[0], 'Access-Control-Allow-Headers': 'authorization, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS', Vary: 'Origin' };
   const reply = (status: number, data: unknown) => new Response(JSON.stringify(data), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
   // довга робота: щосекунди-дві шлемо пробіл (для JSON він нічого не означає), інакше Safari обриває запит через хвилину. Помилка приходить у тілі: {error}
-  const wait = (work: () => Promise<unknown>) => { const enc = new TextEncoder(); let timer = 0; return new Response(new ReadableStream({ start(c) { const put = (s: string) => { try { c.enqueue(enc.encode(s)); } catch { /* людина закрила сторінку */ } }; put(' '); timer = setInterval(() => put(' '), 2000); work().catch(() => ({ error: 'ai' })).then((d) => { clearInterval(timer); put(JSON.stringify(d)); try { c.close(); } catch { /* уже закрито */ } }); }, cancel() { clearInterval(timer); } }), { headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } }); };
+  const wait = (work: () => Promise<unknown>) => { const enc = new TextEncoder(); let timer: any = 0; return new Response(new ReadableStream({ start(c) { const put = (s: string) => { try { c.enqueue(enc.encode(s)); } catch { /* людина закрила сторінку */ } }; put(' '); timer = setInterval(() => put(' '), 2000); work().catch(() => ({ error: 'ai' })).then((d) => { clearInterval(timer); put(JSON.stringify(d)); try { c.close(); } catch { /* уже закрито */ } }); }, cancel() { clearInterval(timer); } }), { headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } }); };
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
   if (req.method !== 'POST') return reply(405, { error: 'method' });
   const u = await fetch(`${env('SUPABASE_URL')}/auth/v1/user`, { headers: { Authorization: req.headers.get('authorization') ?? '', apikey: env('SUPABASE_ANON_KEY') } });
@@ -26,16 +26,23 @@ export async function door(req: Request, max: number): Promise<Response | { repl
 }
 
 const BOOT = Date.now(); // сервер живе 150 с від запуску, і новий запит може потрапити під кінець
-// Безкоштовна модель часто перевантажена (503), тому пробуємо, доки є час (105 с). Пошук Google працює лише з платним Gemini: одна коротка спроба.
+// Безкоштовно сильна модель дає лише 20 запитів на добу на весь проєкт і часто зайнята, тому далі по черзі йдуть легші, у кожної свій ліміт.
+// Пошук Google працює лише з платним Gemini: вмикається секретом GEMINI_SEARCH=1.
 export async function gemini(body: any) {
-  const search = !!body.tools, end = Math.min(Date.now() + +env('GEMINI_TIME', '105000'), BOOT + 138_000);
+  const search = !!body.tools, models = env('GEMINI_MODELS', 'gemini-helium,gemini-3.5-flash-lite,gemini-3.1-flash-lite').split(',').map((s) => s.trim());
+  if (search && !env('GEMINI_SEARCH')) throw new Error('search off');
+  const end = Math.min(Date.now() + +env('GEMINI_TIME', '100000'), BOOT + 138_000), spent = new Set<string>(); let last = 504;
   const send = JSON.stringify(search ? body : { ...body, generationConfig: { ...body.generationConfig, thinkingConfig: { thinkingLevel: env('GEMINI_THINKING', 'minimal') } } });
-  for (let i = 1; ; i++) {
-    const r = await fetch(`${env('GEMINI_BASE', 'https://generativelanguage.googleapis.com')}/v1beta/models/${env('GEMINI_MODEL', 'gemini-helium')}:generateContent`, { method: 'POST', headers: { 'x-goog-api-key': env('GEMINI_API_KEY'), 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(search ? 15_000 : Math.max(1_000, Math.min(50_000, end - Date.now()))), body: send }).catch(() => null);
-    if (r?.ok) return await r.json();
-    const s = r?.status ?? 504, pause = Math.min(1500 * i, 6000); await r?.body?.cancel();
-    if (search || ![500, 503, 504].includes(s) || Date.now() + pause + 8_000 > end) throw new Error(`gemini ${s}`);
-    await new Promise((ok) => setTimeout(ok, pause));
+  for (let round = 1; ; round++) {
+    for (const m of search ? models.slice(0, 1) : models.filter((x) => !spent.has(x))) {
+      const left = end - Date.now(); if (left < 3_000) break;
+      const r = await fetch(`${env('GEMINI_BASE', 'https://generativelanguage.googleapis.com')}/v1beta/models/${m}:generateContent`, { method: 'POST', headers: { 'x-goog-api-key': env('GEMINI_API_KEY'), 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(Math.min(search ? 15_000 : 28_000, left)), body: send }).catch(() => null);
+      if (r?.ok) return await r.json();
+      last = r?.status ?? 504; await r?.body?.cancel(); console.error(m, last);
+      if (last === 429 || last === 404) spent.add(m); else if (![500, 503, 504].includes(last)) throw new Error(`gemini ${last}`);
+    }
+    if (search || spent.size === models.length || Date.now() + 2_000 * round + 5_000 > end) throw new Error(`gemini ${last}`);
+    await new Promise((ok) => setTimeout(ok, 2_000 * round));
   }
 }
 export const why = (e: unknown) => ({ error: /gemini (429|500|503|504)/.test(String(e)) ? 'busy' : 'ai' });
