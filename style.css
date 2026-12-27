@@ -591,3 +591,11 @@ a.brand img { display: block; border-radius: 9px; }
 #xp-form { max-width: 720px; } #xp-form summary { cursor: pointer; min-height: 32px; } #xp-form :disabled { opacity: 0.55; }
 .xp-out { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 14px; scroll-margin-top: 12px; } .xp-out[hidden] { display: none; }
 .xp-text, .xp-list li { white-space: pre-wrap; overflow-wrap: anywhere; } .xp-list { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; } .xp-out a { color: var(--ink); }
+
+/* --- студія для соцмереж --- */
+.so-tabs { display: flex; flex-wrap: wrap; gap: 8px; } .so-tabs .pill { font-size: 15px; padding: 0 18px; } .so-pane { display: flex; flex-direction: column; gap: 16px; } .so-pane[hidden] { display: none; } .so-pane a { color: var(--ink); }
+.idea-card h3 { font-size: 21px; overflow-wrap: anywhere; } .idea-card .strip { height: 34px; } .idea-card .row { margin-top: auto; }
+.cv { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 20px; align-items: start; } .cv-view { display: flex; flex-direction: column; align-items: center; gap: 10px; } .cv-view canvas { max-width: 100%; max-height: 640px; width: auto; height: auto; border-radius: 18px; border: 1px solid var(--line); }
+@media (max-width: 860px) { .cv { grid-template-columns: minmax(0, 1fr); } .cv-view { order: -1; } .cv-view canvas { max-height: 420px; } }
+.pl-set { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; } .pl-set > div { display: flex; flex-direction: column; gap: 8px; } #pl-nets { gap: 4px 20px; }
+.pl-list { list-style: none; margin: 0; padding: 0; } .pl-list li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; } .pl-list b { font-weight: 600; }

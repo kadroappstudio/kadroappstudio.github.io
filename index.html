@@ -27,7 +27,7 @@
 <link rel="icon" href="icon-192.png?v=2" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -78,6 +78,7 @@
       <a href="#works">Мої розбори</a>
       <a href="#compare">Порівняння</a>
       <a href="#rhythms">Бібліотека ритмів</a>
+      <a href="#social">Студія для соцмереж</a>
       <details class="group">
         <summary>Навчання<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></summary>
         <a href="#guide">Як користуватися</a>
@@ -142,6 +143,7 @@
           <a class="film-f" href="#rozbir"><span class="mono" data-live>02</span><h3>Кожен кадр окремо</h3><p>Натисни на кадр у стрічці: він гратиме по колу. Збережи стоп-кадр або сам фрагмент.</p></a>
           <a class="film-f" href="#compare"><span class="mono" data-live>03</span><h3>Порівняння роликів</h3><p>Постав свій ролик поруч із референсом і побач, де ритм відрізняється.</p></a>
           <a class="film-f" href="#works"><span class="mono" data-live>04</span><h3>Мої розбори</h3><p>Усі розібрані відео зберігаються у списку на цьому пристрої.</p></a>
+          <a class="film-f" href="#social"><span class="mono" data-live>05</span><h3>Студія для соцмереж</h3><p>Придумай ідею, зроби обкладинку й план для Reels, TikTok, YouTube та Instagram.</p></a>
         </div>
         <div class="row film-nav"><button id="film-prev" class="round" type="button" aria-label="Попередній"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5l-6 6 6 6"/></svg></button><button id="film-next" class="round" type="button" aria-label="Наступний"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l6 6-6 6"/></svg></button></div>
       </div>
@@ -327,6 +329,29 @@
       <div id="rh-list" class="grid3" data-live></div>
     </section>
 
+    <section id="v-social" class="view" hidden>
+      <p class="label">Студія для соцмереж</p>
+      <h1>Ідеї, обкладинки, профіль і план в одному місці</h1>
+      <p class="lead">Для Reels, TikTok, YouTube, Instagram і X. Усе працює в браузері, фото нікуди не надсилаються.</p>
+      <div class="panel pad"><label for="so-topic" class="label">Про що твій акаунт або ролик</label><input id="so-topic" type="text" maxlength="60" placeholder="Твоя тема"></div>
+      <div class="so-tabs"><button class="pill" type="button" data-so="ideas" aria-pressed="true">Ідеї</button><button class="pill" type="button" data-so="cover" aria-pressed="false">Обкладинка</button><button class="pill" type="button" data-so="bio" aria-pressed="false">Опис профілю</button><button class="pill" type="button" data-so="plan" aria-pressed="false">План</button></div>
+      <div id="so-ideas" class="so-pane"><div id="id-list" class="grid3" data-live></div><div class="row"><button id="id-new" class="btn" type="button">Інші ідеї</button></div><p id="id-more" class="mute"><a href="#plans">Ще 6 типів хуків і вдвічі більше ідей з кодом або підпискою</a></p><p class="mute small">Ідеї складаються з наших шаблонів хуків, форматів і ритмів.</p></div>
+      <div id="so-cover" class="so-pane" hidden><div class="cv"><div class="panel pad cv-form">
+        <label for="cv-size" class="label">Що оформлюємо</label><select id="cv-size" class="lang"><option value="reel">Обкладинка Reels, TikTok, Shorts, сторіс</option><option value="post">Пост в Instagram</option><option value="thumb">Обкладинка відео на YouTube</option><option value="banner">Шапка каналу YouTube</option><option value="avatar">Аватар</option></select>
+        <label for="cv-style" class="label">Стиль</label><select id="cv-style" class="lang"><option value="black">Чорне скло</option><option value="white">Біле скло</option><option value="concrete">Бетон (код або підписка)</option><option value="film">Плівка (код або підписка)</option></select>
+        <label for="cv-title" class="label">Заголовок</label><input id="cv-title" type="text" maxlength="90">
+        <label for="cv-sub" class="label">Малий рядок</label><input id="cv-sub" type="text" maxlength="60">
+        <div class="row"><input id="cv-photo" class="sr" type="file" accept="image/*"><label for="cv-photo" class="btn ghost pick">Додати фото</label><button id="cv-nophoto" class="pill" type="button" hidden>Прибрати фото</button></div>
+        <label class="check paid"><input id="cv-clean" type="checkbox"><span>Без логотипа (код або підписка)</span></label>
+        <button id="cv-get" class="btn" type="button">Завантажити картинку</button></div>
+        <div class="cv-view"><canvas id="cv-canvas" width="1080" height="1920" role="img" aria-label="Обкладинка"></canvas><p id="cv-guide" class="mute small" data-live></p></div></div></div>
+      <div id="so-bio" class="so-pane" hidden><div class="panel pad"><h3>Напиши опис і подивись, куди він влазить</h3><p class="mute">Хто ти, кому допомагаєш, що людина отримає, куди натиснути.</p><textarea id="bi-text" class="area" rows="5" maxlength="1200" aria-label="Опис профілю"></textarea><div id="bi-list" class="hk-parts" data-live></div></div></div>
+      <div id="so-plan" class="so-pane" hidden><div class="panel pad"><p class="label">Де публікуєш</p><div id="pl-nets" class="row"><label class="check"><input type="checkbox" value="Instagram" checked><span data-live>Instagram</span></label><label class="check"><input type="checkbox" value="TikTok" checked><span data-live>TikTok</span></label><label class="check"><input type="checkbox" value="YouTube"><span data-live>YouTube</span></label><label class="check"><input type="checkbox" value="X"><span data-live>X</span></label></div>
+        <div class="pl-set"><div><label for="pl-per" class="label">Публікацій на тиждень</label><select id="pl-per" class="lang" data-live><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option></select></div><div><label for="pl-days" class="label">На скільки днів</label><select id="pl-days" class="lang"><option value="7">7 днів</option><option value="30">30 днів (код або підписка)</option></select></div></div>
+        <ol id="pl-list" class="pl-list" data-live></ol>
+        <div class="row"><button id="pl-ics" class="btn" type="button">У календар (.ics)</button><button id="pl-csv" class="btn ghost" type="button">Завантажити .csv</button><button id="pl-new" class="pill" type="button">Інший варіант</button></div></div></div>
+    </section>
+
     <section id="v-xpost" class="view" hidden>
       <p class="label">Пост для X</p>
       <h1>Встав посилання на пост, отримай свій</h1>
@@ -364,8 +389,8 @@
       <p class="label">Тарифи й кредити</p>
       <h1>Починай безкоштовно, плати за більше</h1>
       <div class="plans">
-        <div class="panel plan now"><span class="state on">працює зараз</span><h3>Безкоштовно</h3><ul><li>3 розбори на місяць</li><li>Склейки, ритм і перегляд кадрів</li><li>Порівняння свого ролика з референсом</li><li>Оцінка хука, склейки під біт і картка для сторіс</li><li>3 ритми з бібліотеки й ритм тижня</li><li>Розкадровка картинкою з логотипом Kadro Studio</li></ul><a class="btn" href="#rozbir">Розібрати відео</a></div>
-        <div class="panel plan"><span class="state">скоро</span><h3 data-live>Basic</h3><ul><li>Розбори щодня, з денним лімітом</li><li>Уся бібліотека ритмів</li><li>Підгонка розкадровки під біт</li><li>Картки й картинки без логотипа, з місячним лімітом</li><li>Усе з безкоштовного тарифу</li></ul></div>
+        <div class="panel plan now"><span class="state on">працює зараз</span><h3>Безкоштовно</h3><ul><li>3 розбори на місяць</li><li>Склейки, ритм і перегляд кадрів</li><li>Порівняння свого ролика з референсом</li><li>Оцінка хука, склейки під біт і картка для сторіс</li><li>3 ритми з бібліотеки й ритм тижня</li><li>Ідеї, обкладинки для всіх платформ і план на 7 днів</li><li>Розкадровка картинкою з логотипом Kadro Studio</li></ul><a class="btn" href="#rozbir">Розібрати відео</a></div>
+        <div class="panel plan"><span class="state">скоро</span><h3 data-live>Basic</h3><ul><li>Розбори щодня, з денним лімітом</li><li>Уся бібліотека ритмів</li><li>Усі типи хуків, усі стилі обкладинок і план на 30 днів</li><li>Підгонка розкадровки під біт</li><li>Картки й картинки без логотипа, з місячним лімітом</li><li>Усе з безкоштовного тарифу</li></ul></div>
         <div class="panel plan"><span class="state">скоро</span><h3 data-live>Max</h3><ul><li>Пост для X за посиланням: тренди, тред, стаття, сценарій</li><li>Найбільший денний ліміт розборів</li><li>Найбільший місячний ліміт картинок без логотипа</li><li>Усе з тарифу Basic</li></ul></div>
       </div>
       <div class="panel pad"><p>Маєш код доступу? Бібліотека, підгонка під біт і картки без логотипа вже відкриті.</p><div class="row"><button id="plan-code" class="btn ghost" type="button">Ввести код</button></div></div>
@@ -530,6 +555,7 @@
 <script src="account.js"></script>
 <script src="extras.js"></script>
 <script src="xpost.js"></script>
+<script src="social.js"></script>
 <!-- Cloudflare Web Analytics: ключ публічний за задумом --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "1a4eeb6ab06d4c3391ce2d97f5ca5468"}'></script>
 </body>
 </html>

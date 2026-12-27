@@ -107,6 +107,7 @@ function setLang(lang) {
   fillRefs(); paintFree();
   if (typeof onLang === 'function') onLang();
   if (typeof paintRhythms === 'function') paintRhythms();
+  if (typeof paintSocial === 'function') paintSocial();
 }
 for (const box of document.querySelectorAll('.langs')) {
   box.replaceChildren(...Object.entries(LANGS).map(([code, [badge, name]]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.lang = code; b.title = name; b.setAttribute('aria-label', name);
@@ -152,7 +153,7 @@ function setTheme(white) {
 for (const b of document.querySelectorAll('.theme-btn')) b.addEventListener('click', () => setTheme(!isWhite()));
 
 // ---- Навігація ----
-const VIEWS = ['start', 'rozbir', 'works', 'compare', 'rhythms', 'xpost', 'rating', 'plans', 'guide', 'roadmap', 'profile', 'order', 'terms', 'privacy', 'refunds'];
+const VIEWS = ['start', 'rozbir', 'works', 'compare', 'rhythms', 'social', 'xpost', 'rating', 'plans', 'guide', 'roadmap', 'profile', 'order', 'terms', 'privacy', 'refunds'];
 function route() {
   const name = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'start';
   for (const v of VIEWS) $('v-' + v).hidden = v !== name;
@@ -168,6 +169,7 @@ function route() {
   if (name === 'start') centerFilm();
   if (typeof onRoute === 'function') onRoute(name);
   if (name === 'rhythms' && typeof paintRhythms === 'function') paintRhythms();
+  if (name === 'social' && typeof paintSocial === 'function') paintSocial();
   if (name === 'profile') paintProfile();
   window.scrollTo(0, 0);
 }
