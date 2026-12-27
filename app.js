@@ -341,6 +341,7 @@ for (const a of document.querySelectorAll('[data-order]')) { a.href = orderLink(
     e.preventDefault(); if (!FORM_KEY || btn.disabled) return;
     btn.disabled = true; note.textContent = t('Надсилаю заявку…');
     const body = { access_key: FORM_KEY, subject: 'Kadro Studio: ' + $('of-type').value, name: $('of-name').value.trim(), contact: $('of-contact').value.trim(), type: $('of-type').value, message: $('of-msg').value.trim(), botcheck: $('of-hp').value };
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.contact)) body.replyto = body.contact; // «Відповісти» в листі йде одразу клієнтові
     try { const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) }); const j = await r.json();
       if (!r.ok || !j.success) throw new Error('send'); form.reset(); note.textContent = t('Заявку надіслано. Ми відповімо на вказаний контакт.'); }
     catch { note.textContent = t('Не вдалося надіслати заявку. Перевір інтернет і спробуй ще раз.'); }
