@@ -56,10 +56,9 @@ async function openDeep() {
   if (!hasAccess()) { goPlans(); return; }
   if (!$('so-topic').value.trim()) { askTopic(); return; }
   if (!session) { note.textContent = t(XP_ERR.login); return; }
-  btn.disabled = true; note.textContent = t('Шукаю ніші й міні-тренди. Це займе до двох хвилин.'); const key = (soFound || soTopic()) + LANG;
-  try { const r = await api('/functions/v1/ideas', { body: { lang: LANG, niche: soFound || soTopic() } }); note.textContent = ''; if (key === (soFound || soTopic()) + LANG) paintDeep({ ...r, scripts: [...(r.reels || []).map((x) => 'Reels. ' + x), ...(r.tiktoks || []).map((x) => 'TikTok. ' + x)] }); }
-  catch (e) { note.textContent = t(e.message === 'limit' || e.message === 'login' ? XP_ERR[e.message] : 'Не вдалося зробити матеріал. Спроба не зарахована.'); if (e.message === 'plan') goPlans(); }
-  btn.disabled = false;
+  const stop = waiting(note, btn, t('Шукаю ніші й міні-тренди. Це займе до двох хвилин.')), key = (soFound || soTopic()) + LANG;
+  try { const r = await askAI('ideas', { lang: LANG, niche: soFound || soTopic() }); stop(true); if (key === (soFound || soTopic()) + LANG) paintDeep({ ...r, scripts: [...(r.reels || []).map((x) => 'Reels. ' + x), ...(r.tiktoks || []).map((x) => 'TikTok. ' + x)] }); }
+  catch (e) { stop(); note.textContent = t(e.message === 'busy' || e.message === 'limit' || e.message === 'login' ? XP_ERR[e.message] : 'Не вдалося зробити матеріал. Спроба не зарахована.'); if (e.message === 'plan') goPlans(); }
 }
 $('id-open').addEventListener('click', openDeep);
 function askTopic() { $('so-note').textContent = t('Спершу напиши нішу або тему.'); $('so-topic').focus(); }
@@ -77,7 +76,7 @@ function showWall(why) { $('so-found').hidden = true; soFound = ''; $('so-wall')
 $('wall-code').addEventListener('click', () => $('plan-code').click());
 async function soFind(again) {
   const v = $('so-topic').value.trim(); if (!v) { askTopic(); return; } if (finding) return;
-  let left; if (v !== soFound || again === true) { finding = true; $('so-go').disabled = true; const r = await takeSearch(); finding = false; $('so-go').disabled = false; if (!r.ok) { $('so-note').textContent = ''; showWall(r.why); return; } left = r.left; soSeed++; }
+  let left; if (v !== soFound || again === true) { finding = true; $('so-go').disabled = true; $('so-go').classList.add('busy'); const r = await takeSearch(); finding = false; $('so-go').disabled = false; $('so-go').classList.remove('busy'); if (!r.ok) { $('so-note').textContent = ''; showWall(r.why); return; } left = r.left; soSeed++; }
   soFound = v; $('so-wall').hidden = true; $('cv-title').value = ''; $('so-note').textContent = t('Готово: ідеї для «{0}»', v) + (left === null || left === undefined ? '' : '. ' + t('Лишилося безкоштовних пошуків: {0}', left)); soTab('ideas'); paintSocial(); $('so-topic').blur();
   $('id-title').scrollIntoView({ block: 'start', behavior: calm() ? 'instant' : 'smooth' });
 }

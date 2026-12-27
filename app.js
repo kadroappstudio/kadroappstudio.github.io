@@ -205,7 +205,7 @@ function paintProfile() {
   const name = store.get('kadro-name') || '';
   const photo = store.get('kadro-photo');
   $('who-name').textContent = name || t('Гість'); $('p-name').textContent = name || t('Гість');
-  $('p-plan').textContent = hasAccess() ? t('Повний доступ') : t('Безкоштовний доступ'); $('p-plan').classList.toggle('on', hasAccess());
+  $('p-plan').textContent = typeof status === 'object' && status && status.pro ? 'Max' : hasAccess() ? t('Повний доступ') : t('Безкоштовний доступ'); $('p-plan').classList.toggle('on', hasAccess());
   { const w = loadWorks(), shots = w.reduce((a, x) => a + x.shots, 0); $('ps-n').textContent = w.length; $('ps-shots').textContent = shots; $('ps-first').textContent = w.length ? t('{0} с', fmt(w.reduce((a, x) => a + x.first, 0) / w.length)) : '—'; }
   paintRoad();
   $('pname').value = name;
@@ -264,6 +264,18 @@ const filmMid = (el) => el.offsetLeft + el.offsetWidth / 2 - film.clientWidth / 
 const filmNow = () => filmFrames.reduce((a, b, i) => (Math.abs(filmMid(b) - film.scrollLeft) < Math.abs(filmMid(filmFrames[a]) - film.scrollLeft) ? i : a), 0);
 function paintFilm() { const n = filmNow(); filmFrames.forEach((f, i) => f.classList.toggle('on', i === n)); $('film-prev').disabled = n === 0; $('film-next').disabled = n === filmFrames.length - 1; }
 function filmGo(n, smooth) { film.scrollTo({ left: filmMid(filmFrames[Math.max(0, Math.min(filmFrames.length - 1, n))]), behavior: smooth && !calm() ? 'smooth' : 'instant' }); }
+// ---- Очікування: крапки, стрічка кадрів, лічильник часу й підказка. stop(true) пише, за скільки готово ----
+const TIPS = ['Не закривай сторінку: результат з’явиться тут.', 'Перший кадр вирішує: покажи результат одразу.', 'Одна думка на кадр читається краще за три.', 'Перевір ролик без звуку: чи все зрозуміло?', 'Текст на екрані тримай вище кнопок Reels.', 'Останній кадр тримай довше, щоб його встигли прочитати.'];
+function waiting(note, btn, text) {
+  const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; }, t0 = Date.now(), name = document.title;
+  const box = mk('span', 'wait'), row = mk('span', 'wait-row'), dots = mk('span', 'dots'), clock = mk('span', 'mono wait-t', '0:00'), film = mk('span', 'wait-film'), tip = mk('span', 'wait-tip small', t(TIPS[0]));
+  for (let i = 0; i < 3; i++) dots.append(mk('i')); for (let i = 0; i < 9; i++) film.append(mk('i')); for (const e of [dots, clock, film, tip]) e.setAttribute('aria-hidden', 'true');
+  row.append(mk('span', '', text), dots, clock); box.append(row, film, tip); note.replaceChildren(box); btn.disabled = true; btn.classList.add('busy'); box.scrollIntoView({ block: 'nearest', behavior: calm() ? 'instant' : 'smooth' });
+  const time = () => { const s = Math.floor((Date.now() - t0) / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  const beat = setInterval(() => { clock.textContent = time(); document.title = time() + ' · Kadro Studio'; const n = Math.floor((Date.now() - t0) / 8000) % TIPS.length; if (tip.dataset.n !== String(n)) { tip.dataset.n = n; tip.textContent = t(TIPS[n]); } }, 1000);
+  let lock = null, over = false; if (navigator.wakeLock) navigator.wakeLock.request('screen').then((l) => { lock = l; if (over) l.release(); }, () => {}); // екран не гасне, доки чекаємо
+  return (ok) => { over = true; clearInterval(beat); if (lock) lock.release().catch(() => {}); document.title = name; btn.disabled = false; btn.classList.remove('busy'); note.textContent = ok ? t('Готово за {0}', time()) : ''; if (ok && navigator.vibrate) navigator.vibrate(30); };
+}
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 let filmReady = false;
 function centerFilm() { if (!filmReady && film.clientWidth) { filmReady = true; filmGo(1); } paintFilm(); }
@@ -282,7 +294,7 @@ $('film-next').addEventListener('click', () => filmGo(filmNow() + 1, true));
   if (!calm() && 'IntersectionObserver' in window) { ai.classList.add('ticking'); new IntersectionObserver(([e]) => { cancelAnimationFrame(raf); if (e.isIntersecting) tick(); }).observe(ai); } }
 
 // ---- Дорожня карта: номер етапу, який зараз у розробці (0 — перший). Змінюється одним числом. ----
-const ROAD_STAGE = 1;
+const ROAD_STAGE = 5; // скільки етапів уже працює
 function paintRoad() {
   for (const list of document.querySelectorAll('.route, .road')) [...list.children].forEach((li, i) => {
     li.classList.toggle('done', i < ROAD_STAGE); li.classList.toggle('wip', i === ROAD_STAGE);

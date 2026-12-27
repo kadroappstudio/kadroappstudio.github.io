@@ -1,5 +1,5 @@
 // ---- «Пост для X»: посилання -> аналіз, тренди з джерелами, новий пост, тред, стаття, ідея фото і сценарій ----
-const XP_ERR = { login: 'Увійди у профілі, щоб користуватися цією функцією.', plan: 'Ця функція входить у тариф Max.', limit: 'На сьогодні ліміт вичерпано.', post: 'Не вдалося прочитати пост. Він може бути закритий або видалений: встав текст нижче.', input: 'Встав посилання на пост або його текст.' };
+const XP_ERR = { busy: 'Gemini зараз перевантажений. Спробуй за кілька хвилин, спроба не зарахована.', login: 'Увійди у профілі, щоб користуватися цією функцією.', plan: 'Ця функція входить у тариф Max.', limit: 'На сьогодні ліміт вичерпано.', post: 'Не вдалося прочитати пост. Він може бути закритий або видалений: встав текст нижче.', input: 'Встав посилання на пост або його текст.' };
 function sourceLine(name, list) { const p = el('p', 'small mute', t(name) + ': '); list.forEach(([text, url], i) => { const a = el('a', '', text); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; if (i) p.append(' · '); p.append(a); }); return p; }
 function textCard(title, val, copy, found) {
   const c = el('div', 'panel pad'), head = el('div', 'row between'), plain = Array.isArray(val) ? val.join('\n\n') : val; head.append(el('h3', '', t(title)));
@@ -16,15 +16,14 @@ $('xp-form').addEventListener('submit', async (e) => {
   if (!online() || btn.disabled) return;
   if (!link && !text) { note.textContent = t(XP_ERR.input); return; }
   if (!session) { note.textContent = t(XP_ERR.login); return; }
-  btn.disabled = true; out.hidden = true; note.textContent = t('Читаю пост і шукаю тренди. Це займе до двох хвилин.');
+  out.hidden = true; const stop = waiting(note, btn, t('Читаю пост і шукаю тренди. Це займе до двох хвилин.'));
   try {
-    const r = await api('/functions/v1/post', { body: { lang: LANG, link, text, niche: $('xp-niche').value.trim() } });
+    const r = await askAI('post', { lang: LANG, link, text, niche: $('xp-niche').value.trim() });
     const card = textCard;
     const parts = [card('Чому цей пост працює', r.why), card('Цікава історія всередині', r.story)];
     if (r.trends) parts.push(card('Міні-тренди зараз', r.trends, false, r));
     parts.push(card('Кому це цікаво', r.niches), card('Свіжі кути', r.angles), card('Готовий пост', r.post, true), card('Тред', r.thread, true), card('Стаття', [r.article_title, ...r.article], true), card('Опис для генерації фото', r.image_prompt, true), card('Сценарій відео', r.video, true), card('Перевір перед публікацією', r.check));
-    out.replaceChildren(...parts); out.hidden = false; note.textContent = ''; out.scrollIntoView({ block: 'start', behavior: 'smooth' });
-  } catch (err) { note.textContent = t(XP_ERR[err.message] || 'Не вдалося зробити матеріал. Спроба не зарахована.'); if (err.message === 'post') $('xp-more').open = true; }
-  btn.disabled = false;
+    out.replaceChildren(...parts); out.hidden = false; stop(true); out.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  } catch (err) { stop(); note.textContent = t(XP_ERR[err.message] || 'Не вдалося зробити матеріал. Спроба не зарахована.'); if (err.message === 'post') $('xp-more').open = true; }
 });
 paintXpost();

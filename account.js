@@ -33,8 +33,11 @@ async function api(path, opts = {}) {
   const tk = await token();
   const r = await fetch(SUPABASE_URL + path, { method: opts.method || 'POST', headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + (tk || SUPABASE_KEY), 'Content-Type': 'application/json', ...(opts.headers || {}) }, body: opts.body === undefined ? undefined : JSON.stringify(opts.body) });
   const j = await r.json().catch(() => null);
-  if (!r.ok) { const e = new Error((j && (j.error || j.message)) || 'api'); e.status = r.status; throw e; } return j;
+  if (!r.ok || !j && path.startsWith('/functions') || (j && j.error && path.startsWith('/functions'))) { const e = new Error((j && (j.error || j.message)) || 'api'); e.status = r.status; throw e; } return j;
 }
+
+// запит до ШІ: якщо модель перевантажена, один раз пробуємо ще
+async function askAI(name, body) { try { return await api('/functions/v1/' + name, { body }); } catch (e) { if (e.message !== 'busy') throw e; await new Promise((ok) => setTimeout(ok, 4000)); return api('/functions/v1/' + name, { body }); } }
 
 // вхід з PKCE: у браузері лишається секрет, без якого код з адреси нічого не вартий
 const b64url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -100,14 +103,13 @@ $('ai-go').addEventListener('click', async () => {
   const note = $('ai-note'), btn = $('ai-go'); if (!lastData || btn.disabled) return;
   if (!session) { note.textContent = t('Увійди у профілі, щоб отримати розбір словами.'); return; }
   const data = lastData, sh = data.shots, k = Math.min(8, sh.length), ids = [...new Set(Array.from({ length: k }, (_, i) => Math.round(i * (sh.length - 1) / Math.max(1, k - 1))))];
-  btn.disabled = true; $('ai-out').hidden = true; note.textContent = t('Думаю над монтажем…');
+  $('ai-out').hidden = true; const stop = waiting(note, btn, t('Думаю над монтажем…').replace('…', ''));
   try {
-    const r = await api('/functions/v1/explain', { body: { lang: LANG, dur: data.dur, topic: $('ai-topic').value.trim(), shots: sh.slice(0, 400).map((s) => [+s.start.toFixed(2), +s.len.toFixed(2)]), frames: ids.map((i) => ({ i, data: sh[i].img.split(',')[1] })) } });
-    if (data !== lastData && data.shots !== lastData.shots) { note.textContent = ''; } else {
+    const r = await askAI('explain', { lang: LANG, dur: data.dur, topic: $('ai-topic').value.trim(), shots: sh.slice(0, 400).map((s) => [+s.start.toFixed(2), +s.len.toFixed(2)]), frames: ids.map((i) => ({ i, data: sh[i].img.split(',')[1] })) });
+    if (data !== lastData && data.shots !== lastData.shots) { stop(); } else {
       $('ai-out').replaceChildren(...[['Хук', r.hook], ['Монтаж', r.editing], ['Утримання', r.retention], ['Що змінити', r.improve], ['Сценарій', r.script]].flatMap(([h, v]) => { const a = document.createElement('h3'); a.textContent = t(h); let b; if (Array.isArray(v)) { b = document.createElement('ol'); b.append(...v.map((x) => { const li = document.createElement('li'); li.textContent = x; return li; })); } else { b = document.createElement('p'); b.textContent = v; } return [a, b]; }));
-      $('ai-out').hidden = false; note.textContent = ''; }
-  } catch (e) { note.textContent = t(e.message === 'limit' ? 'На сьогодні ліміт ШІ-розборів вичерпано.' : e.status === 401 ? 'Увійди у профілі, щоб отримати розбір словами.' : 'Не вдалося отримати розбір. Спроба не зарахована.'); }
-  btn.disabled = false;
+      $('ai-out').hidden = false; stop(true); }
+  } catch (e) { stop(); note.textContent = t(e.message === 'busy' ? XP_ERR.busy : e.message === 'limit' ? 'На сьогодні ліміт ШІ-розборів вичерпано.' : e.status === 401 ? 'Увійди у профілі, щоб отримати розбір словами.' : 'Не вдалося отримати розбір. Спроба не зарахована.'); }
 });
 function onLang() { paintAccount(); paintRating(); }
 function onRoute(name) { if (name === 'rating') paintRating(); if (name === 'profile') paintAccount(); }
