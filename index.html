@@ -67,6 +67,7 @@
       <a href="#start">Головна</a>
       <a href="#rozbir">Розбір відео</a>
       <a href="#works">Мої розбори</a>
+      <a href="#compare">Порівняння</a>
       <details class="group">
         <summary>Навчання<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></summary>
         <a href="#guide">Як користуватися</a>
@@ -129,6 +130,7 @@
           <div class="panel card reveal"><h3>Розкадровка з файлу</h3><p class="mute">Завантаж відео зі свого пристрою. Розбір іде прямо в браузері, файл нікуди не надсилається.</p></div>
           <div class="panel card reveal"><h3>Кожен кадр окремо</h3><p class="mute">Натисни на кадр у стрічці: він гратиме по колу. Збережи стоп-кадр або сам фрагмент.</p></div>
           <div class="panel card reveal"><h3>Мої розбори</h3><p class="mute">Усі розібрані відео зберігаються у списку на цьому пристрої.</p></div>
+          <a class="panel card reveal" href="#compare"><h3>Порівняння роликів</h3><p class="mute">Постав свій ролик поруч із референсом і побач, де ритм відрізняється.</p></a>
         </div>
       </div>
 
@@ -222,6 +224,11 @@
               <div id="shots" class="shots" data-live></div>
             </div>
             <div class="panel pad cta">
+              <h3>Порівняй цей ритм зі своїм роликом</h3>
+              <p class="mute">Вибери свій файл і побач різницю в першому кадрі, темпі та довжині кадрів.</p>
+              <div class="row"><a id="to-compare" class="btn" href="#compare">Порівняти ролики</a></div>
+            </div>
+            <div class="panel pad cta">
               <h3>Потрібен готовий сценарій за цим відео?</h3>
               <p class="mute">Надішли нам цю розкадровку, і ми зробимо сценарій під твою тему.</p>
               <div class="row"><a id="order-script" class="btn" href="#order">Замовити сценарій за цим відео</a></div>
@@ -238,6 +245,38 @@
             </div>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section id="v-compare" class="view" hidden>
+      <p class="label">Порівняння</p>
+      <h1>Твій ролик поруч із референсом</h1>
+      <div class="grid2">
+        <div class="panel pad">
+          <p class="label">Референс</p>
+          <div id="cmp-none" class="pad0"><p class="mute">Спершу розбери референс, і він з'явиться тут.</p><div class="row"><a class="btn" href="#rozbir">Розібрати відео</a></div></div>
+          <div id="cmp-have" class="pad0" hidden><label for="cmp-ref" class="mute small">Вибери з розібраних відео</label><select id="cmp-ref" class="lang" data-live></select></div>
+        </div>
+        <div class="panel pad">
+          <p class="label">Твій ролик</p>
+          <video id="cmp-vid" class="cmp-vid" playsinline webkit-playsinline muted preload="auto" hidden></video>
+          <input id="cmp-file" class="sr" type="file" accept="video/*">
+          <label for="cmp-file" class="btn pick">Вибрати свій ролик</label>
+          <p id="cmp-name" class="mono small" data-live></p>
+          <div id="cmp-progress" hidden><div class="bar"><div id="cmp-fill"></div></div><p id="cmp-text" class="mute small" role="status" data-live></p></div>
+          <p id="cmp-err" class="err" role="alert" data-live hidden></p>
+          <p class="mute small">Файл не залишає твій пристрій. Порівняння не витрачає безкоштовний розбір.</p>
+        </div>
+      </div>
+      <div id="cmp-out" hidden>
+        <div class="panel pad cmp-main"><p class="label">Головна різниця</p><h2 id="cmp-head" data-live></h2></div>
+        <div class="panel pad">
+          <p class="label">Обидва ролики в одному масштабі часу</p>
+          <div id="cmp-strips" data-live></div>
+        </div>
+        <div id="cmp-metrics" class="cmp-metrics" data-live></div>
+        <div class="panel pad"><p class="label">Що відрізняється</p><ul id="cmp-notes" class="notes" data-live></ul></div>
+        <div class="lock cmp-lock"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8" width="11" height="7.5" rx="2"/><path d="M6 8V5.8a3 3 0 0 1 6 0V8"/></svg><span>План виправлення: що вкоротити і де зробити склейку</span><i class="state">скоро</i></div>
       </div>
     </section>
 

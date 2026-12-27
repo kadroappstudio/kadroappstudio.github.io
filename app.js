@@ -104,6 +104,7 @@ function setLang(lang) {
   paintProfile(); renderWorks(); paintShot();
   if (!FORM_KEY) $('of-note').textContent = t('Форма ще підключається. Зовсім скоро заявки надходитимуть нам на пошту.');
   if (lastData) render(lastData);
+  fillRefs();
 }
 for (const box of document.querySelectorAll('.langs')) {
   box.replaceChildren(...Object.entries(LANGS).map(([code, [badge, name]]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.lang = code; b.title = name; b.setAttribute('aria-label', name);
@@ -146,7 +147,7 @@ function setTheme(white) {
 for (const b of document.querySelectorAll('.theme-btn')) b.addEventListener('click', () => setTheme(!isWhite()));
 
 // ---- Навігація ----
-const VIEWS = ['start', 'rozbir', 'works', 'guide', 'roadmap', 'profile', 'order', 'terms', 'privacy', 'refunds'];
+const VIEWS = ['start', 'rozbir', 'works', 'compare', 'guide', 'roadmap', 'profile', 'order', 'terms', 'privacy', 'refunds'];
 function route() {
   const name = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'start';
   for (const v of VIEWS) $('v-' + v).hidden = v !== name;
@@ -155,8 +156,9 @@ function route() {
     else a.removeAttribute('aria-current');
   }
   if ($('menu').open) $('menu').close();
-  $('tip-btn').hidden = !['start', 'rozbir', 'works', 'guide', 'roadmap'].includes(name); $('tip-btn').classList.remove('away');
+  $('tip-btn').hidden = !['start', 'rozbir', 'works', 'compare', 'guide', 'roadmap'].includes(name); $('tip-btn').classList.remove('away');
   if (name === 'works') renderWorks();
+  if (name === 'compare') fillRefs();
   if (name === 'profile') paintProfile();
   window.scrollTo(0, 0);
 }
@@ -296,7 +298,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 // ---- Розбір відео ----
 const fmt = (s) => s.toLocaleString(LANG, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 let lastData = null;
-let lastText = '', lastCsv = '', lastName = 'video';
+let lastText = '', lastCsv = '', lastName = 'video', lastWorkId = 0;
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 // Чекає на подію, але не довше за ms: Safari на iPhone інколи подію не надсилає.
@@ -438,7 +440,8 @@ async function analyze(file) {
     $('result').scrollIntoView({ block: 'start', behavior: 'smooth' });
     if (!hasAccess()) store.set('kadro-free', String((+store.get('kadro-free') || 0) + 1));
     const works = loadWorks();
-    works.unshift({ name: file.name, date: new Date().toISOString().slice(0, 10), shots: data.shots.length, dur: data.dur, first: data.shots[0].len, list: data.shots.map((x) => [+x.start.toFixed(2), +x.len.toFixed(2)]) });
+    lastWorkId = Date.now();
+    works.unshift({ id: lastWorkId, name: file.name, date: new Date().toISOString().slice(0, 10), shots: data.shots.length, dur: data.dur, first: data.shots[0].len, list: data.shots.map((x) => [+x.start.toFixed(2), +x.len.toFixed(2)]) });
     store.set('kadro-works', JSON.stringify(works.slice(0, 30)));
   } catch (err) {
     $('an-err').textContent = String(err.message).startsWith('timeout')
@@ -462,6 +465,8 @@ $('sens').addEventListener('change', async () => {
   const video = $('vid'); current = -1; $('shotpanel').hidden = true;
   const shots = await buildShots(video, cutsFrom(lastData.m, SENS[+$('sens').value - 1]), lastData.dur);
   video.currentTime = 0; render({ ...lastData, shots }); busy = false;
+  const works = loadWorks(), w = works.find((x) => x.id === lastWorkId); // список і порівняння мають бачити ту саму чутливість
+  if (w) { Object.assign(w, { shots: shots.length, first: shots[0].len, list: shots.map((x) => [+x.start.toFixed(2), +x.len.toFixed(2)]) }); store.set('kadro-works', JSON.stringify(works)); }
 });
 // розкадровка однією картинкою з логотипом, щоб нею було зручно ділитися
 $('dl-img').addEventListener('click', async () => {
@@ -550,6 +555,78 @@ $('copy').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(lastText); $('copy').textContent = t('Скопійовано'); }
   catch { $('copy').textContent = t('Не вдалося скопіювати'); }
   setTimeout(() => { $('copy').textContent = t('Скопіювати текстом'); }, 1800);
+});
+
+// ---- Порівняння свого ролика з референсом ----
+let refKey = '', mine = null; // refKey — ключ вибраного розбору, mine — { name, dur, lens, cut }
+const workKey = (w) => String(w.id || w.name + w.date + w.dur);
+const refWorks = () => loadWorks().filter((w) => w.list && w.list.length);
+function fillRefs() {
+  const works = refWorks();
+  if (!works.some((w) => workKey(w) === refKey)) refKey = works.length ? workKey(works[0]) : '';
+  $('cmp-ref').replaceChildren(...works.map((w) => { const o = document.createElement('option'); o.value = workKey(w); o.textContent = `${w.name} · ${t('{0} с', fmt(w.dur))}`; o.selected = o.value === refKey; return o; }));
+  $('cmp-none').hidden = works.length > 0; $('cmp-have').hidden = !works.length;
+  renderCompare();
+}
+const measureOf = (lens, dur) => ({ dur, lens, first: lens[0], avg: dur / lens.length, longest: Math.max(...lens), rate: (lens.length - 1) / dur * 10 });
+function renderCompare() {
+  const w = refWorks().find((x) => workKey(x) === refKey);
+  $('cmp-out').hidden = !(w && mine); if (!w || !mine) return;
+  const a = measureOf(w.list.map((x) => x[1]), w.dur), b = measureOf(mine.lens, mine.dur);
+  const sec = (v) => t('{0} с', fmt(v));
+  const rows = [['first', 'Перший кадр'], ['avg', 'Середній кадр'], ['longest', 'Найдовший кадр'], ['rate', 'Склейок на 10 секунд']].map(([k, label]) => ({ k, label, a: a[k], b: b[k], show: k === 'rate' ? fmt : sec }));
+  // різниця помітна, якщо вона більша за 15 % і за 0,2 (крок вимірювання — 0,1–0,2 с)
+  const differs = (x) => Math.abs(x.a - x.b) > Math.max(0.2, 0.15 * Math.max(x.a, x.b));
+  const size = (x) => Math.abs(Math.log((x.b + 0.1) / (x.a + 0.1)));
+  const diff = rows.filter(differs), noCuts = a.lens.length < 2 || b.lens.length < 2;
+  const HEAD = { first: 'Твій перший кадр {0} с, у референсі {1} с', avg: 'Твій середній кадр {0} с, у референсі {1} с', longest: 'Твій найдовший кадр {0} с, у референсі {1} с', rate: 'У тебе {0} склейки на 10 секунд, у референсі {1}' };
+  // різниця в першому кадрі важливіша за решту, тому вона йде першою, якщо помітна
+  const top = diff.find((x) => x.k === 'first') || [...diff].sort((x, y) => size(y) - size(x))[0];
+  $('cmp-head').textContent = b.lens.length < 2 ? t('У твоєму ролику склейок не знайдено') : a.lens.length < 2 ? t('У референсі склейок не знайдено') : top ? t(HEAD[top.k], fmt(top.b), fmt(top.a)) : t('Ритм дуже близький до референсу');
+
+  $('cmp-head').textContent = $('cmp-head').textContent.replace(/(\d) (?=[sс](?![a-zа-яіїєґ]))/gi, '$1\u00a0'); // число не відривається від «с»
+  const max = Math.max(a.dur, b.dur);
+  $('cmp-strips').replaceChildren(...[[t('Референс'), a, ''], [t('Твій ролик'), b, 'mine']].map(([name, m, cls]) => {
+    const box = document.createElement('div'), cap = document.createElement('p'), strip = document.createElement('div');
+    cap.className = 'small mute'; cap.textContent = `${name} · ${sec(m.dur)} · ${t('Кадрів')}: ${m.lens.length}`;
+    strip.className = 'strip ' + cls; strip.style.width = (m.dur / max * 100) + '%';
+    strip.append(...m.lens.map((len) => { const d = document.createElement('div'); d.style.flex = Math.max(len, 0.05) + ' 1 0'; d.title = sec(len); return d; }));
+    box.append(cap, strip); return box;
+  }));
+  $('cmp-metrics').innerHTML = rows.map((x) => { const m = Math.max(x.a, x.b) || 1;
+    const line = (name, v, cls) => `<div class="cmp-line ${cls}"><span>${name}</span><b>${x.show(v)}</b><div class="bar"><div data-w="${Math.max(2, v / m * 100)}"></div></div></div>`;
+    return `<div class="panel stat"><span class="label">${t(x.label)}</span>${line(t('Твій ролик'), x.b, 'mine')}${line(t('Референс'), x.a, '')}</div>`; }).join('');
+  requestAnimationFrame(() => $('cmp-metrics').querySelectorAll('[data-w]').forEach((e) => { e.style.width = e.dataset.w + '%'; }));
+
+  const notes = [], by = (k) => diff.find((x) => x.k === k), gap = (x) => fmt(Math.abs(x.a - x.b));
+  if (!noCuts) {
+    if (by('first')) notes.push(b.first > a.first ? t('Перша склейка в тебе настає на {0} с пізніше, ніж у референсі.', gap(by('first'))) : t('Перша склейка в тебе настає на {0} с раніше, ніж у референсі.', gap(by('first'))));
+    if (by('avg')) notes.push(b.avg > a.avg ? t('Твої кадри в середньому довші на {0} с: монтаж повільніший.', gap(by('avg'))) : t('Твої кадри в середньому коротші на {0} с: монтаж швидший.', gap(by('avg'))));
+    if (by('longest')) { const n = b.lens.indexOf(b.longest); notes.push(t('Твій найдовший кадр має номер {0} і триває {1} с, у референсі найдовший {2} с.', n + 1, fmt(b.longest), fmt(a.longest))); }
+    if (!notes.length) notes.push(t('Перший кадр, темп і найдовший кадр майже збігаються.'));
+  } else notes.push(t('Коли склейок немає, можна порівняти лише тривалість роликів.'));
+  if (mine.cut) notes.push(t('Розібрано лише перші {0} с відео.', MAX_SECONDS));
+  $('cmp-notes').replaceChildren(...notes.map((n) => { const li = document.createElement('li'); li.textContent = n; return li; }));
+}
+$('cmp-ref').addEventListener('change', () => { refKey = $('cmp-ref').value; renderCompare(); });
+$('to-compare').addEventListener('click', () => { refKey = String(lastWorkId); });
+$('cmp-file').addEventListener('change', async () => {
+  const f = $('cmp-file').files[0]; $('cmp-file').value = ''; if (!f || busy) return;
+  busy = true; mine = null; $('cmp-out').hidden = true; $('cmp-err').hidden = true;
+  const video = $('cmp-vid'), show = (p, text) => { $('cmp-fill').style.width = Math.round(p * 100) + '%'; $('cmp-text').textContent = text; };
+  $('cmp-name').textContent = f.name; video.hidden = false; $('cmp-progress').hidden = false; show(0, t('Відкриваю відео'));
+  try {
+    await openVideo(video, f);
+    const m = await measure(video, (p) => show(p, t('Переглянуто {0}%', Math.round(p * 100))));
+    const cuts = cutsFrom(m, SENS[+$('sens').value - 1]);
+    mine = { name: f.name, dur: m.dur, lens: cuts.map((s, n) => (cuts[n + 1] ?? m.dur) - s), cut: video.duration > MAX_SECONDS };
+    video.currentTime = 0;
+  } catch (err) {
+    video.hidden = true; $('cmp-err').hidden = false;
+    $('cmp-err').textContent = String(err.message).startsWith('timeout') ? t('Відео не відкрилося за 20 секунд. Спробуй ще раз або візьми коротший файл.') : t('Не вдалося відкрити це відео. Спробуй файл у форматі MP4 або MOV.');
+  }
+  $('cmp-progress').hidden = true; busy = false; fillRefs();
+  if (!$('cmp-out').hidden) $('cmp-out').scrollIntoView({ block: 'start', behavior: 'smooth' });
 });
 
 // ---- Старт ----
