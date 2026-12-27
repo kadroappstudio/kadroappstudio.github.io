@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://api.web3forms.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Kadro Studio</title>
 <meta name="description" content="Kadro Studio розбирає відео на кадри: склейки, ритм, довжина хука.">
@@ -35,7 +35,7 @@
     <input id="code" type="text" autocomplete="off" autocapitalize="characters" required>
     <p id="gate-err" class="err" role="alert" hidden>Код не підходить. Перевір його і спробуй ще раз.</p>
     <button class="btn" type="submit">Увійти</button>
-    <div class="row"><a class="btn ghost" data-order href="#order">Отримати код</a><button id="gate-back" class="btn ghost" type="button">Назад</button></div>
+    <div class="row"><a class="btn ghost" data-code href="#order">Отримати код</a><button id="gate-back" class="btn ghost" type="button">Назад</button></div>
   </form>
 </section>
 
@@ -156,6 +156,7 @@
         <p class="mute">Хочеш, щоб ролик, сайт або додаток зробили за тебе? Напиши нам у WhatsApp.</p>
         <div class="row"><a class="btn" data-order href="#order">Замовити</a></div>
       </div>
+      <footer class="foot reveal" data-live><a href="#terms">Terms</a><a href="#privacy">Privacy</a><a href="#refunds">Refunds</a><span>© 2026 Kadro Studio</span></footer>
     </section>
 
     <section id="v-rozbir" class="view" hidden>
@@ -288,9 +289,47 @@
     <section id="v-order" class="view" hidden>
       <p class="label">Замовити</p>
       <h1>Замов відео, сайт або додаток під ключ</h1>
-      <p class="lead">Хочеш, щоб ролик, сайт або додаток зробили за тебе? Напиши нам у WhatsApp.</p>
-      <div class="row"><a id="wa" class="btn" data-order href="#order">Написати у WhatsApp</a></div>
-      <p id="wa-note" class="mute small">Кнопка замовлення ще налаштовується.</p>
+      <p class="lead">Залиш заявку, і ми відповімо на твій email або в месенджер.</p>
+      <form id="order-form" class="panel pad order-form">
+        <label for="of-name" class="label">Як до тебе звертатися</label>
+        <input id="of-name" type="text" maxlength="80" autocomplete="name" required>
+        <label for="of-contact" class="label">Email або месенджер для відповіді</label>
+        <input id="of-contact" type="text" maxlength="120" autocomplete="email" required>
+        <label for="of-type" class="label">Що потрібно</label>
+        <select id="of-type">
+          <option value="video">Відео</option>
+          <option value="script">Сценарій за розбором</option>
+          <option value="site">Сайт або додаток</option>
+          <option value="code">Код доступу до студії</option>
+        </select>
+        <label for="of-msg" class="label">Деталі</label>
+        <textarea id="of-msg" rows="6" maxlength="4000" required></textarea>
+        <input id="of-hp" type="text" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button id="of-send" class="btn" type="submit">Надіслати заявку</button>
+        <p id="of-note" class="mute small" role="status" data-live></p>
+      </form>
+    </section>
+    <section id="v-terms" class="view legal" hidden data-live>
+      <p class="label">Legal</p><h1>Terms of use</h1><p class="mute small">Last updated: 27 December 2026</p>
+      <h3>1. The service</h3><p>Kadro Studio is a web app that analyses a video file you choose and shows where its cuts are, how long each shot lasts and how the pace changes. The analysis runs in your browser.</p>
+      <h3>2. Your videos</h3><p>You may only analyse videos you are allowed to use. The video file is not uploaded to us. You are responsible for how you use the storyboards and scripts you make with the service.</p>
+      <h3>3. Access codes and paid features</h3><p>Some features need an access code or, later, a subscription. A code is personal: do not share or resell it. We may switch off a code that is shared publicly.</p>
+      <h3>4. Accuracy</h3><p>Cut detection is automatic and can miss a cut or mark an extra one. The results are a working aid, not a guarantee of how a video will perform.</p>
+      <h3>5. Availability</h3><p>The service is provided as it is. We may change, pause or remove features. We are not liable for indirect losses that arise from using the service, to the extent the law allows.</p>
+      <h3>6. Contact</h3><p>Questions about these terms: use the <a href="#order">contact form</a>.</p>
+    </section>
+    <section id="v-privacy" class="view legal" hidden data-live>
+      <p class="label">Legal</p><h1>Privacy policy</h1><p class="mute small">Last updated: 27 December 2026</p>
+      <h3>What stays on your device</h3><p>The video you analyse is processed in your browser and is not sent to us. Your access status, language, theme, profile name and photo, and the list of your breakdowns are stored only in your browser's local storage. Clearing site data removes them.</p>
+      <h3>What we receive</h3><p>If you send the contact form, we receive the name, contact detail and message you typed. The form is delivered to our email by the form service Web3Forms. We use these details only to answer you.</p>
+      <h3>Third parties</h3><p>The site is hosted on GitHub Pages and loads fonts from Google Fonts. Both receive technical data such as your IP address when the page loads. We do not use advertising trackers.</p>
+      <h3>Your rights</h3><p>You can ask us what we hold about you, and ask us to correct or delete it, through the <a href="#order">contact form</a>.</p>
+    </section>
+    <section id="v-refunds" class="view legal" hidden data-live>
+      <p class="label">Legal</p><h1>Refund policy</h1><p class="mute small">Last updated: 27 December 2026</p>
+      <h3>Access codes</h3><p>If you bought an access code and it does not work, or the service is not what you expected, write to us within 14 days of purchase through the <a href="#order">contact form</a> and we will refund the payment and switch the code off.</p>
+      <h3>Custom work</h3><p>For custom scripts, videos, websites and apps, the price, deadline and refund terms are agreed in writing before work starts.</p>
+      <h3>How refunds are paid</h3><p>Refunds go back to the payment method used for the purchase.</p>
     </section>
   </main>
 </div>

@@ -1,9 +1,63 @@
 // ---- Налаштування ----
 // Тут лежать лише SHA-256 відбитки кодів доступу, самих кодів у репозиторії немає.
 // Перевірка все одно відбувається в браузері: це зручність, а не захист платних функцій.
-const ACCESS_HASHES = ['f0f29e8097494db8bb7a95697e4a9bc18116300748e7b0e96bd6d68ad4db7aae'];
+const ACCESS_HASHES = [
+  "f0f29e8097494db8bb7a95697e4a9bc18116300748e7b0e96bd6d68ad4db7aae",
+  "6f88455bb546bf7b5f9e325093aa3223fa9d78eac2155d29fa2c635235373f29",
+  "6dd2e63d290fc1ab041b1fd0f7835f796f07a6875c03f36710ce940198581660",
+  "fc3fae922756af6fe8a686ca0bb8cc61110faeb72de10e233ce3e84ccd46c24a",
+  "33133584dc9103e7dade60c8513d3abb433f84569dcb1a43fa96d2a20161b41e",
+  "c9440bb3eaa77411be701c13605a2e601365f6b4e09428c761253d555f8d75f4",
+  "b27879806c2aeb2ac58c5ec39ce77a1a1921d336a24d513b1b8ddefa2afe4052",
+  "84597826a15c71ed7a1c1a466fa5ef5552e7edf9189b050cc901504d15965561",
+  "4f1fc609c5e93d21590b3bc95a87c6b24dd0ad7626317b2b78b64690acc1c85c",
+  "ee5f9632ea79e6faf38c984d646eb5a729fb5befe114beb45497414cbcc8d1f7",
+  "d69ccf7833455c9aadd0743a9071f6c91dec72d1d9df76cb7b156f4a711a985d",
+  "4895004d617a4a04bb101fbf13d9dd0f9a0a0ca22a2d6e02013fde23fd72cf6c",
+  "c71774379180204b04d14df78c4816a5f788d5de81d5058af3442d739b7c8ece",
+  "b220ebd156f876c5367cdcbb00c5766cd445a97b23dc471af34771213b87172b",
+  "b0ede6c373e71cc961648ce28f326d9d65ae4f691bd8fb86ebacf222425c7c0e",
+  "436ba70f927f17e15959d80e7d24fa900b5f2ee089a6ad1ffd292df657a8c9a2",
+  "7aa7d7825348dc42dfa49a66e7e3c8571ad6b8a0713aa40a7560751401d8f145",
+  "3c935963be2528b461cc524b6cd7a8027c52bd6f1fa9ef7cbb2b1a76c8db56ee",
+  "defe64e115716eb0e54bf5c6c233d63178433202b2ad6dd27ab5b6bfef929b48",
+  "130ca4f80f3b81d7bbbcba4e65f26ee7f8476099957ee00a140bcaa78b8c8936",
+  "696e20f6b563592d0713cbef54a81997cd75a0ad0a51519b747dcf6f383d2d16",
+  "9ccbe5ad4be037c2cdd5bd699d2839d540b150e9c7966c5056b7e7e7e2c1a3d1",
+  "11e1e1582041ec8af666af465d53d84b8dc8f48d9c5584213d3a6d71a613f07b",
+  "fe6dc928e4abf82ca32fc9a0bf028e0a5d50749169ce4a316f99813ed7d15bbf",
+  "6075b4489c39fd83841cfcb94623742844b2b8cda2037423970fcce37fcdca6a",
+  "f7d5479bb6c93e53caa6ac63db3a6057926e6ab0e65e3819267aeea7c0c94a62",
+  "ffe68592b5e34076acee8ef1933d2408322e353d8a9955dfb7bb563392e68aa8",
+  "bccf4329da03c1488cedeaa90d21e1bee755ed51fb3b040021b305916b09c03e",
+  "f895444093a18422175507dce2ba6332da3b362e570d55fcd03fadf6b22abc47",
+  "21ddc9f4f8a77d77e260a8f5d46e1172617d691697582f8e68acbae23e1c139a",
+  "e084fc63b6f67bb723e51a4c175eb2df76c021282ff0ae07935a6a1860c25bdb",
+  "c0cc8ff0833282c7b26c9132e50000786982c0ccdc35bd5983d16fce8a1f1b42",
+  "772883bb7b0f9c731cdd565e7c8f823d2b1128be2a3f521c9557051696e40dcc",
+  "78c9628414e8c4028087375c04ba010e41529f721687953528ea916c9245dcca",
+  "40e1e20caafaf915f4effa25a6586f0ced255d4d2fe4649789dddb89888438a1",
+  "ed9878c11df11f13b6101379f86d9a5a1cea6dda267dd160cd4ec454e11e3185",
+  "db18d1e5867a915fd168d351d7ab06fe229aab67879fae1e3b64eccd74d74c6c",
+  "2d991e72f00f2cab3079e1815b33055851c095ad17eb4a0373ca7d501ce471a5",
+  "1433672ba8590bdbe791832079eaf02a54c2d2380c757bcd4491ea0b40188f12",
+  "5d7e4ab657c36963616392ef554e3dce9c14fce5425b463a94125cf1f8a06396",
+  "578816b0c80578a63f21cdc80b991c6afe659cbcafb60140b5a2b90b3a5ed749",
+  "fc57ba809e0d7bba1eb62b58cffe7ec9fa19434e664222569247a5d2f9a79a7a",
+  "e3ca24b4da8b0bd974b3518b7737f10c388f05a97a8e678966ec9c31f48f89d9",
+  "3ff4493b65db889d10282724799d43891fa6dd35a7022f608552d511df508073",
+  "49eab3304b9e7f28a60d63423bf2a7dd030c5dfc373e021f25ac5968816319e6",
+  "0ef423c1659a0adda3acb3b35157816c024c1eee9a082db79d8bb73471e0b3ca",
+  "e5a71c9a3b1e1671fa5da4125a7b036e2dc44e8761eb38f7f10e1fc7aaacb1b0",
+  "5755c2605816034f1198e6581988ef3ed4dc9b1d67fa004162011d821ecd5fc0",
+  "ad7b31404349e2d38d6f4ec4d5c7eeb7c9a041c4f2acfdd8231ad340f7a00a9b",
+  "b96fb0a04f6e5bb49e2729f8717954a059374e3a602265a6be555340e062c376",
+  "2ccf26cfdc0ff7a91fb6f7dd03dda8e8a656855d5e493cb2b103e343768b4c65"
+];
 // Куди вести замовлення: посилання на чат (WhatsApp, Telegram). Порожнє — кнопки ведуть на сторінку «Замовити».
 const ORDER_URL = '';
+// Ключ форми замовлень (Web3Forms). Він публічний за задумом: заявки з форми приходять на пошту власника ключа.
+const FORM_KEY = '';
 const FREE_RUNS = 1; // скільки розборів доступно без коду
 const MAX_SECONDS = 180;
 
@@ -48,6 +102,7 @@ function setLang(lang) {
   for (const b of document.querySelectorAll('.lang-btn [data-live]')) b.textContent = LANGS[lang][0];
   setTheme(document.documentElement.dataset.theme === 'read');
   paintProfile(); renderWorks(); paintShot();
+  if (!FORM_KEY) $('of-note').textContent = t('Форма ще підключається. Зовсім скоро заявки надходитимуть нам на пошту.');
   if (lastData) render(lastData);
 }
 for (const box of document.querySelectorAll('.langs')) {
@@ -90,7 +145,7 @@ function setTheme(read) {
 $('theme').addEventListener('click', () => setTheme(document.documentElement.dataset.theme !== 'read'));
 
 // ---- Навігація ----
-const VIEWS = ['start', 'rozbir', 'works', 'guide', 'roadmap', 'profile', 'order'];
+const VIEWS = ['start', 'rozbir', 'works', 'guide', 'roadmap', 'profile', 'order', 'terms', 'privacy', 'refunds'];
 function route() {
   const name = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'start';
   for (const v of VIEWS) $('v-' + v).hidden = v !== name;
@@ -185,7 +240,21 @@ if ('IntersectionObserver' in window) {
 // ---- Замовлення ----
 const orderLink = (text) => ORDER_URL ? ORDER_URL + (text ? (ORDER_URL.includes('?') ? '&' : '?') + 'text=' + encodeURIComponent(text) : '') : '#order';
 for (const a of document.querySelectorAll('[data-order]')) { a.href = orderLink(''); if (ORDER_URL) { a.target = '_blank'; a.rel = 'noopener'; } }
-if (ORDER_URL) $('wa-note').hidden = true;
+// ---- Форма замовлення: заявка йде на пошту через сервіс форм ----
+{ const form = $('order-form'), note = $('of-note'), btn = $('of-send');
+  if (!FORM_KEY) { btn.disabled = true; note.textContent = t('Форма ще підключається. Зовсім скоро заявки надходитимуть нам на пошту.'); }
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault(); if (!FORM_KEY || btn.disabled) return;
+    btn.disabled = true; note.textContent = t('Надсилаю заявку…');
+    const body = { access_key: FORM_KEY, subject: 'Kadro Studio: ' + $('of-type').value, name: $('of-name').value.trim(), contact: $('of-contact').value.trim(), type: $('of-type').value, message: $('of-msg').value.trim(), botcheck: $('of-hp').value };
+    try { const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) }); const j = await r.json();
+      if (!r.ok || !j.success) throw new Error('send'); form.reset(); note.textContent = t('Заявку надіслано. Ми відповімо на вказаний контакт.'); }
+    catch { note.textContent = t('Не вдалося надіслати заявку. Перевір інтернет і спробуй ще раз.'); }
+    btn.disabled = false;
+  });
+  $('order-script').addEventListener('click', () => { $('of-type').value = 'script'; $('of-msg').value = t('Привіт! Хочу сценарій за цим відео.') + '\n\n' + lastText; });
+  for (const a of document.querySelectorAll('[data-code]')) a.addEventListener('click', () => { $('of-type').value = 'code'; $('gate').hidden = true; });
+}
 
 // ---- Встановлення ----
 let installEvent = null;
@@ -315,7 +384,6 @@ function render(data) {
   lastText = t('Розкадровка, {0} кадрів, {1} с', shots.length, fmt(dur)) + '\n' + shots.map((s, i) => t('{0}. початок {1} с, тривалість {2} с', i + 1, fmt(s.start), fmt(s.len))).join('\n');
   const mx = Math.max(...lens);
   $('rhythm').replaceChildren(...shots.map((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.style.height = Math.max(6, Math.round(s.len / mx * 100)) + '%'; b.title = `${t('Кадр {0}', i + 1)}: ${sec(s.len)}`; b.setAttribute('aria-label', b.title); b.addEventListener('click', () => selectShot(i, true)); return b; }));
-  $('order-script').href = orderLink(t('Привіт! Хочу сценарій за цим відео.') + '\n\n' + lastText);
   lastCsv = 'shot,start_s,length_s\n' + shots.map((s, i) => `${i + 1},${s.start.toFixed(2)},${s.len.toFixed(2)}`).join('\n');
   $('result').hidden = false;
 }
