@@ -95,4 +95,3 @@ function onRender(fresh) { if (fresh) $('bt-bpm').value = lastData.shots.length 
 // частка спільних склейок: склейка збіглася, якщо стоїть не далі ніж 0,25 с від референсу
 function cutMatch(a, b) { const c = (l) => { let s = 0; return l.slice(0, -1).map((x) => (s += x)); }, A = c(a), B = c(b); if (!A.length || !B.length) return 0; const used = new Set(); let n = 0; for (const x of A) { let bi = -1, bd = 0.2501; B.forEach((y, i) => { const d = Math.abs(x - y); if (!used.has(i) && d < bd) { bd = d; bi = i; } }); if (bi >= 0) { used.add(bi); n++; } } return Math.round(2 * n / (A.length + B.length) * 100); }
 paintRhythms();
-if (location.hash === '#compare') fillRefs();

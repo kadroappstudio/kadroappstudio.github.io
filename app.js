@@ -643,18 +643,18 @@ $('copy').addEventListener('click', async () => {
 // ---- Порівняння свого ролика з референсом ----
 let refKey = '', mine = null; // refKey — ключ вибраного розбору, mine — { name, dur, lens, cut }
 const workKey = (w) => String(w.id || w.name + w.date + w.dur);
-const refWorks = () => loadWorks().filter((w) => w.list && w.list.length).concat(typeof extraRefs === 'function' ? extraRefs() : []);
+const refWorks = () => (typeof refFile === 'object' && refFile ? [refFile] : []).concat(loadWorks()).filter((w) => w.list && w.list.length).concat(typeof extraRefs === 'function' ? extraRefs() : []);
 function fillRefs() {
   const works = refWorks();
   if (!works.some((w) => workKey(w) === refKey)) refKey = works.length ? workKey(works[0]) : '';
   $('cmp-ref').replaceChildren(...works.map((w) => { const o = document.createElement('option'); o.value = workKey(w); o.textContent = `${w.name} · ${t('{0} с', fmt(w.dur))}`; o.selected = o.value === refKey; return o; }));
-  $('cmp-none').hidden = works.length > 0; $('cmp-have').hidden = !works.length;
+  $('cmp-have').hidden = !works.length;
   renderCompare();
 }
 const measureOf = (lens, dur) => ({ dur, lens, first: lens[0], avg: dur / lens.length, longest: Math.max(...lens), rate: (lens.length - 1) / dur * 10 });
 function renderCompare() {
   const w = refWorks().find((x) => workKey(x) === refKey);
-  $('cmp-out').hidden = !(w && mine); if (!w || !mine) return;
+  $('cmp-out').hidden = !(w && mine); $('cmp-wait').hidden = !!mine; if (!w || !mine) return;
   const a = measureOf(w.list.map((x) => x[1]), w.dur), b = measureOf(mine.lens, mine.dur);
   const sec = (v) => t('{0} с', fmt(v));
   const rows = [['first', 'Перший кадр'], ['avg', 'Середній кадр'], ['longest', 'Найдовший кадр'], ['rate', 'Склейок на 10 секунд']].map(([k, label]) => ({ k, label, a: a[k], b: b[k], show: k === 'rate' ? fmt : sec }));
@@ -690,28 +690,11 @@ function renderCompare() {
   } else notes.push(t('Коли склейок немає, можна порівняти лише тривалість роликів.'));
   if (mine.cut) notes.push(t('Розібрано лише перші {0} с відео.', MAX_SECONDS));
   $('cmp-match').textContent = !noCuts && typeof cutMatch === 'function' ? t('Збіг склейок з референсом: {0}%', cutMatch(a.lens, b.lens)) : '';
+  if (typeof paintCompareMore === 'function') paintCompareMore(w, a, b);
   $('cmp-notes').replaceChildren(...notes.map((n) => { const li = document.createElement('li'); li.textContent = n; return li; }));
 }
 $('cmp-ref').addEventListener('change', () => { refKey = $('cmp-ref').value; renderCompare(); });
 $('to-compare').addEventListener('click', () => { refKey = String(lastWorkId); });
-$('cmp-file').addEventListener('change', async () => {
-  const f = $('cmp-file').files[0]; $('cmp-file').value = ''; if (!f || busy) return;
-  busy = true; mine = null; $('cmp-out').hidden = true; $('cmp-err').hidden = true;
-  const video = $('cmp-vid'), show = (p, text) => { $('cmp-fill').style.width = Math.round(p * 100) + '%'; $('cmp-text').textContent = text; };
-  $('cmp-name').textContent = f.name; video.hidden = false; $('cmp-progress').hidden = false; show(0, t('Відкриваю відео'));
-  try {
-    await openVideo(video, f);
-    const m = await measure(video, (p) => show(p, t('Переглянуто {0}%', Math.round(p * 100))));
-    const cuts = cutsFrom(m, SENS[+$('sens').value - 1]);
-    mine = { name: f.name, dur: m.dur, lens: cuts.map((s, n) => (cuts[n + 1] ?? m.dur) - s), cut: video.duration > MAX_SECONDS };
-    video.currentTime = 0;
-  } catch (err) {
-    video.hidden = true; $('cmp-err').hidden = false;
-    $('cmp-err').textContent = String(err.message).startsWith('timeout') ? t('Відео не відкрилося за 20 секунд. Спробуй ще раз або візьми коротший файл.') : t('Не вдалося відкрити це відео. Спробуй файл у форматі MP4 або MOV.');
-  }
-  $('cmp-progress').hidden = true; busy = false; fillRefs();
-  if (!$('cmp-out').hidden) $('cmp-out').scrollIntoView({ block: 'start', behavior: 'smooth' });
-});
 
 // ---- Старт ----
 setTheme(['white', 'read'].includes(store.get('kadro-theme'))); // 'read' — стара назва світлої теми

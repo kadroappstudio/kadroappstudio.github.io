@@ -284,23 +284,27 @@
       <p class="label">Порівняння</p>
       <h1>Твій ролик поруч із референсом</h1>
       <div class="grid2">
-        <div class="panel pad">
-          <p class="label">Референс</p>
-          <div id="cmp-none" class="pad0"><p class="mute">Спершу розбери референс, і він з'явиться тут.</p><div class="row"><a class="btn" href="#rozbir">Розібрати відео</a></div></div>
-          <div id="cmp-have" class="pad0" hidden><label for="cmp-ref" class="mute small">Вибери з розібраних відео</label><select id="cmp-ref" class="lang" data-live></select></div>
+        <div class="panel pad cmp-slot"><p class="label">Референс</p><p class="mute">Відео, яке тобі сподобалося</p>
+          <video id="ref-vid" class="cmp-vid" playsinline webkit-playsinline muted preload="auto" hidden></video>
+          <input id="ref-file" class="sr" type="file" accept="video/*"><label for="ref-file" class="btn pick">Вибрати референс</label>
+          <p id="ref-name" class="mono small" data-live></p>
+          <div id="ref-progress" hidden><div class="bar"><div id="ref-fill" class="slot-fill"></div></div><p id="ref-text" class="mute small" role="status" data-live></p></div>
+          <p id="ref-err" class="err" role="alert" data-live hidden></p>
+          <div id="cmp-have" class="pad0"><label for="cmp-ref" class="mute small">Або візьми з розібраних відео й ритмів</label><select id="cmp-ref" class="lang" data-live></select></div>
         </div>
-        <div class="panel pad">
-          <p class="label">Твій ролик</p>
+        <div class="panel pad cmp-slot"><p class="label">Твій ролик</p><p class="mute">Відео, яке в тебе вже є</p>
           <video id="cmp-vid" class="cmp-vid" playsinline webkit-playsinline muted preload="auto" hidden></video>
-          <input id="cmp-file" class="sr" type="file" accept="video/*">
-          <label for="cmp-file" class="btn pick">Вибрати свій ролик</label>
+          <input id="cmp-file" class="sr" type="file" accept="video/*"><label for="cmp-file" class="btn pick">Вибрати свій ролик</label>
           <p id="cmp-name" class="mono small" data-live></p>
-          <div id="cmp-progress" hidden><div class="bar"><div id="cmp-fill"></div></div><p id="cmp-text" class="mute small" role="status" data-live></p></div>
+          <div id="cmp-progress" hidden><div class="bar"><div id="cmp-fill" class="slot-fill"></div></div><p id="cmp-text" class="mute small" role="status" data-live></p></div>
           <p id="cmp-err" class="err" role="alert" data-live hidden></p>
-          <p class="mute small">Файл не залишає твій пристрій. Порівняння не витрачає безкоштовні розбори.</p>
         </div>
       </div>
+      <p id="cmp-wait" class="mute">Завантаж обидва відео, і порівняння з’явиться тут.</p>
+      <p class="mute small">Файл не залишає твій пристрій. Порівняння не витрачає безкоштовні розбори.</p>
       <div id="cmp-out" hidden>
+        <div id="cmp-score" class="panel pad cmp-total" data-live></div>
+        <div id="cmp-tips" class="grid3" data-live></div>
         <div class="panel pad cmp-main"><p class="label">Головна різниця</p><h2 id="cmp-head" data-live></h2></div>
         <div class="panel pad">
           <p class="label">Обидва ролики в одному масштабі часу</p>
@@ -308,7 +312,11 @@
         </div>
         <div id="cmp-metrics" class="cmp-metrics" data-live></div>
         <div class="panel pad"><p class="label">Що відрізняється</p><p id="cmp-match" class="cmp-match" data-live></p><ul id="cmp-notes" class="notes" data-live></ul></div>
-        <div class="lock cmp-lock"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8" width="11" height="7.5" rx="2"/><path d="M6 8V5.8a3 3 0 0 1 6 0V8"/></svg><span>План виправлення: що вкоротити і де зробити склейку</span><i class="state">скоро</i></div>
+        <h2 class="so-h">Повний розбір від ШІ</h2>
+        <div id="cmp-ai" class="grid3" data-live></div>
+        <div class="row"><button id="cmp-go" class="btn" type="button">Отримати повний розбір</button></div>
+        <p id="cmp-note" class="mute" role="status" data-live></p>
+        <p id="cmp-privacy" class="mute small">Для повного розбору до 8 зменшених кадрів кожного ролика надсилаються в Google Gemini. Самі відео лишаються на твоєму пристрої.</p>
       </div>
     </section>
 
@@ -395,7 +403,7 @@
       <h1>Починай безкоштовно, плати за більше</h1>
       <div class="plans">
         <div class="panel plan now"><span class="state on">працює зараз</span><h3>Безкоштовно</h3><ul><li>3 розбори на місяць</li><li>Склейки, ритм і перегляд кадрів</li><li>Порівняння свого ролика з референсом</li><li>Оцінка хука, склейки під біт і картка для сторіс</li><li>3 ритми з бібліотеки й ритм тижня</li><li>3 пошуки ніші на місяць: сценарії, стилі, де й коли публікувати</li><li>Ідеї, обкладинки для всіх платформ і план на 7 днів</li><li>Розкадровка картинкою з логотипом Kadro Studio</li></ul><a class="btn" href="#rozbir">Розібрати відео</a></div>
-        <div class="panel plan"><span class="state">скоро</span><h3 data-live>Basic</h3><ul><li>Розбори щодня, з денним лімітом</li><li>Уся бібліотека ритмів</li><li>10 сценаріїв і всі стилі для кожної ніші</li><li>Ніші, міні-тренди, пости, Reels і TikTok під твою тему</li><li>Усі типи хуків, усі стилі обкладинок і план на 30 днів</li><li>Підгонка розкадровки під біт</li><li>Картки й картинки без логотипа, з місячним лімітом</li><li>Усе з безкоштовного тарифу</li></ul></div>
+        <div class="panel plan"><span class="state">скоро</span><h3 data-live>Basic</h3><ul><li>Розбори щодня, з денним лімітом</li><li>Уся бібліотека ритмів</li><li>Повне порівняння з референсом: оцінка, хук, кадрування, монтаж, структура, план правок</li><li>10 сценаріїв і всі стилі для кожної ніші</li><li>Ніші, міні-тренди, пости, Reels і TikTok під твою тему</li><li>Усі типи хуків, усі стилі обкладинок і план на 30 днів</li><li>Підгонка розкадровки під біт</li><li>Картки й картинки без логотипа, з місячним лімітом</li><li>Усе з безкоштовного тарифу</li></ul></div>
         <div class="panel plan"><span class="state">скоро</span><h3 data-live>Max</h3><ul><li>Пост для X за посиланням: тренди, тред, стаття, сценарій</li><li>Найбільший денний ліміт розборів</li><li>Найбільший місячний ліміт картинок без логотипа</li><li>Усе з тарифу Basic</li></ul></div>
       </div>
       <div class="panel pad"><p>Маєш код доступу? Бібліотека, підгонка під біт і картки без логотипа вже відкриті.</p><div class="row"><button id="plan-code" class="btn ghost" type="button">Ввести код</button></div></div>
@@ -523,7 +531,7 @@
     <section id="v-privacy" class="view legal" hidden data-live>
       <p class="label">Legal</p><h1>Privacy policy</h1><p class="mute small">Last updated: 27 December 2026</p>
       <h3>What stays on your device</h3><p>The video you analyse is processed in your browser and is not sent to us. Your access status, language, theme, profile name and photo, and the list of your breakdowns are stored only in your browser's local storage. Clearing site data removes them.</p>
-      <p id="priv-acc" hidden>If you create an account, we store your email, the nickname you choose and the list of your breakdowns (file name, shot count and shot times) with Supabase. Your nickname appears in the rating only if you switch that on. If you press the button for an explanation in words, up to 8 small still frames, the cut times and the topic you typed are sent to Google Gemini to write the answer; we do not store the frames. If you use "Post for X", the text of the post you chose and your niche are sent to Google Gemini, which may run Google searches for it; we do not store them. If you open the paid part of the social studio, your niche is sent to Google Gemini in the same way. The video itself is never uploaded.</p>
+      <p id="priv-acc" hidden>If you create an account, we store your email, the nickname you choose and the list of your breakdowns (file name, shot count and shot times) with Supabase. Your nickname appears in the rating only if you switch that on. If you press the button for an explanation in words, up to 8 small still frames, the cut times and the topic you typed are sent to Google Gemini to write the answer; we do not store the frames. If you ask for a full comparison, up to 8 small frames and the cut times of both videos are sent in the same way. If you use "Post for X", the text of the post you chose and your niche are sent to Google Gemini, which may run Google searches for it; we do not store them. If you open the paid part of the social studio, your niche is sent to Google Gemini in the same way. The video itself is never uploaded.</p>
       <p id="priv-net" hidden>To stop one person from collecting free tries many times, each niche search asks our server on Supabase (Ireland, EU) how many tries are left. We keep an irreversible fingerprint of your network address there for up to 30 days; the address itself and the niche you typed are not stored.</p>
       <h3>What we receive</h3><p>If you send the contact form, we receive the name, contact detail and message you typed. The form is delivered to our email by the form service Web3Forms. We use these details only to answer you.</p>
       <h3>Third parties</h3><p>The site is hosted on GitHub Pages and loads fonts from Google Fonts. Both receive technical data such as your IP address when the page loads. We do not use advertising trackers.</p>
@@ -569,6 +577,7 @@
 <script src="extras.js"></script>
 <script src="xpost.js"></script>
 <script src="social.js"></script>
+<script src="compare.js"></script>
 <!-- Cloudflare Web Analytics: ключ публічний за задумом --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "1a4eeb6ab06d4c3391ce2d97f5ca5468"}'></script>
 </body>
 </html>
