@@ -53,7 +53,6 @@ window.KADRO_I18N = {
   "Референс": "Reference",
   "Відео з'явиться тут": "Your video will appear here",
   "Відеофайл до 3 хвилин": "Video file up to 3 minutes",
-  "Підходить лише файл: збережи відео, яке тобі сподобалося, на пристрій і вибери його тут.": "Files only: save the video you liked to your device and choose it here.",
   "Шукаю склейки": "Looking for cuts",
   "Тут з'явиться розкадровка: кожен кадр із часом початку і тривалістю, довжина першого кадру та середній темп склейок.": "The storyboard will appear here: every shot with its start time and length, the length of the first shot and the average cutting pace.",
   "Стрічка кадрів": "Shot strip",
@@ -178,7 +177,16 @@ window.KADRO_I18N = {
   "Порівняй першу й другу половину ролика. Коли склейки до кінця частішають, відео розганяється і його легше додивитися.": "Compare the first and second half. When cuts get more frequent towards the end, the video picks up pace and is easier to watch to the end.",
   "Знайди найдовший кадр у розборі. Він має бути найсильнішим у ролику; якщо ні, розріж його надвоє.": "Find the longest shot in the breakdown. It should be the strongest one in the video; if it is not, cut it in two.",
   "Скопіюй розкадровку текстом і знімай під неї: ті самі тривалості, але свої кадри й свій текст.": "Copy the storyboard as text and shoot to it: the same lengths, but your own shots and your own words.",
-  "Потрібне відео, сайт або додаток під ключ?": "Need a video, website or app done for you?"
+  "Потрібне відео, сайт або додаток під ключ?": "Need a video, website or app done for you?",
+  "Підходить лише файл: збережи відео, яке тобі сподобалося, на пристрій і вибери його тут. На комп'ютері файл можна просто перетягнути на цю сторінку.": "Files only: save the video you liked to your device and choose it here. On a computer you can simply drag the file onto this page.",
+  "Чутливість до склейок": "Cut sensitivity",
+  "менше склейок": "fewer cuts",
+  "більше склейок": "more cuts",
+  "Ритм монтажу": "Editing rhythm",
+  "Висота стовпчика показує тривалість кадру: низькі стовпчики означають швидкий монтаж.": "Bar height shows how long a shot lasts: short bars mean fast cutting.",
+  "Завантажити .txt": "Download .txt",
+  "Завантажити .csv": "Download .csv",
+  "Видалити": "Delete"
  },
  "de": {
   "Вхід за кодом": "Anmeldung mit Code",
@@ -233,7 +241,6 @@ window.KADRO_I18N = {
   "Референс": "Referenz",
   "Відео з'явиться тут": "Dein Video erscheint hier",
   "Відеофайл до 3 хвилин": "Videodatei bis 3 Minuten",
-  "Підходить лише файл: збережи відео, яке тобі сподобалося, на пристрій і вибери його тут.": "Nur Dateien: Speichere das Video, das dir gefallen hat, auf deinem Gerät und wähle es hier aus.",
   "Шукаю склейки": "Suche Schnitte",
   "Тут з'явиться розкадровка: кожен кадр із часом початку і тривалістю, довжина першого кадру та середній темп склейок.": "Hier erscheint das Storyboard: jede Einstellung mit Startzeit und Dauer, die Länge der ersten Einstellung und das durchschnittliche Schnitttempo.",
   "Стрічка кадрів": "Einstellungsleiste",
@@ -358,7 +365,16 @@ window.KADRO_I18N = {
   "Порівняй першу й другу половину ролика. Коли склейки до кінця частішають, відео розганяється і його легше додивитися.": "Vergleiche die erste und zweite Hälfte. Werden die Schnitte zum Ende hin häufiger, nimmt das Video Fahrt auf und lässt sich leichter zu Ende schauen.",
   "Знайди найдовший кадр у розборі. Він має бути найсильнішим у ролику; якщо ні, розріж його надвоє.": "Finde die längste Einstellung in der Analyse. Sie sollte die stärkste im Video sein; wenn nicht, teile sie in zwei.",
   "Скопіюй розкадровку текстом і знімай під неї: ті самі тривалості, але свої кадри й свій текст.": "Kopiere das Storyboard als Text und drehe danach: dieselben Längen, aber deine eigenen Bilder und dein eigener Text.",
-  "Потрібне відео, сайт або додаток під ключ?": "Brauchst du ein Video, eine Website oder eine App, schlüsselfertig?"
+  "Потрібне відео, сайт або додаток під ключ?": "Brauchst du ein Video, eine Website oder eine App, schlüsselfertig?",
+  "Підходить лише файл: збережи відео, яке тобі сподобалося, на пристрій і вибери його тут. На комп'ютері файл можна просто перетягнути на цю сторінку.": "Nur Dateien: Speichere das Video, das dir gefallen hat, auf deinem Gerät und wähle es hier aus. Am Computer kannst du die Datei einfach auf diese Seite ziehen.",
+  "Чутливість до склейок": "Schnitt-Empfindlichkeit",
+  "менше склейок": "weniger Schnitte",
+  "більше склейок": "mehr Schnitte",
+  "Ритм монтажу": "Schnittrhythmus",
+  "Висота стовпчика показує тривалість кадру: низькі стовпчики означають швидкий монтаж.": "Die Balkenhöhe zeigt die Dauer einer Einstellung: niedrige Balken bedeuten schnellen Schnitt.",
+  "Завантажити .txt": ".txt herunterladen",
+  "Завантажити .csv": ".csv herunterladen",
+  "Видалити": "Löschen"
  },
  "pl": {
   "Вхід за кодом": "Wejście z kodem",
@@ -413,7 +429,6 @@ window.KADRO_I18N = {
   "Референс": "Referencja",
   "Відео з'явиться тут": "Tutaj pojawi się wideo",
   "Відеофайл до 3 хвилин": "Plik wideo do 3 minut",
-  "Підходить лише файл: збережи відео, яке тобі сподобалося, на пристрій і вибери його тут.": "Tylko plik: zapisz wideo, które ci się spodobało, na urządzeniu i wybierz je tutaj.",
   "Шукаю склейки": "Szukam cięć",
   "Тут з'явиться розкадровка: кожен кадр із часом початку і тривалістю, довжина першого кадру та середній темп склейок.": "Tutaj pojawi się scenorys: każde ujęcie z czasem początku i długością, długość pierwszego ujęcia i średnie tempo cięć.",
   "Стрічка кадрів": "Pasek ujęć",
@@ -538,7 +553,16 @@ window.KADRO_I18N = {
   "Порівняй першу й другу половину ролика. Коли склейки до кінця частішають, відео розганяється і його легше додивитися.": "Porównaj pierwszą i drugą połowę. Gdy cięcia pod koniec są częstsze, wideo nabiera tempa i łatwiej je obejrzeć do końca.",
   "Знайди найдовший кадр у розборі. Він має бути найсильнішим у ролику; якщо ні, розріж його надвоє.": "Znajdź najdłuższe ujęcie w analizie. Powinno być najmocniejsze w filmie; jeśli nie jest, przetnij je na pół.",
   "Скопіюй розкадровку текстом і знімай під неї: ті самі тривалості, але свої кадри й свій текст.": "Skopiuj scenorys jako tekst i nagrywaj według niego: te same długości, ale własne ujęcia i własny tekst.",
-  "Потрібне відео, сайт або додаток під ключ?": "Potrzebujesz wideo, strony lub aplikacji pod klucz?"
+  "Потрібне відео, сайт або додаток під ключ?": "Potrzebujesz wideo, strony lub aplikacji pod klucz?",
+  "Підходить лише файл: збережи відео, яке тобі сподобалося, на пристрій і вибери його тут. На комп'ютері файл можна просто перетягнути на цю сторінку.": "Tylko plik: zapisz wideo, które ci się spodobało, na urządzeniu i wybierz je tutaj. Na komputerze możesz po prostu przeciągnąć plik na tę stronę.",
+  "Чутливість до склейок": "Czułość na cięcia",
+  "менше склейок": "mniej cięć",
+  "більше склейок": "więcej cięć",
+  "Ритм монтажу": "Rytm montażu",
+  "Висота стовпчика показує тривалість кадру: низькі стовпчики означають швидкий монтаж.": "Wysokość słupka pokazuje długość ujęcia: niskie słupki oznaczają szybki montaż.",
+  "Завантажити .txt": "Pobierz .txt",
+  "Завантажити .csv": "Pobierz .csv",
+  "Видалити": "Usuń"
  },
  "es": {
   "Вхід за кодом": "Entrar con código",
@@ -593,7 +617,6 @@ window.KADRO_I18N = {
   "Референс": "Referencia",
   "Відео з'явиться тут": "Tu vídeo aparecerá aquí",
   "Відеофайл до 3 хвилин": "Archivo de vídeo de hasta 3 minutos",
-  "Підходить лише файл: збережи відео, яке тобі сподобалося, на пристрій і вибери його тут.": "Solo archivos: guarda en tu dispositivo el vídeo que te gustó y elígelo aquí.",
   "Шукаю склейки": "Buscando cortes",
   "Тут з'явиться розкадровка: кожен кадр із часом початку і тривалістю, довжина першого кадру та середній темп склейок.": "Aquí aparecerá el guion gráfico: cada plano con su inicio y duración, la duración del primer plano y el ritmo medio de cortes.",
   "Стрічка кадрів": "Tira de planos",
@@ -718,6 +741,15 @@ window.KADRO_I18N = {
   "Порівняй першу й другу половину ролика. Коли склейки до кінця частішають, відео розганяється і його легше додивитися.": "Compara la primera y la segunda mitad. Cuando los cortes son más frecuentes hacia el final, el vídeo gana ritmo y es más fácil verlo entero.",
   "Знайди найдовший кадр у розборі. Він має бути найсильнішим у ролику; якщо ні, розріж його надвоє.": "Busca el plano más largo del análisis. Debería ser el más fuerte del vídeo; si no lo es, córtalo en dos.",
   "Скопіюй розкадровку текстом і знімай під неї: ті самі тривалості, але свої кадри й свій текст.": "Copia el guion gráfico como texto y graba siguiéndolo: las mismas duraciones, pero tus propios planos y tu propio texto.",
-  "Потрібне відео, сайт або додаток під ключ?": "¿Necesitas un vídeo, una web o una app llave en mano?"
+  "Потрібне відео, сайт або додаток під ключ?": "¿Necesitas un vídeo, una web o una app llave en mano?",
+  "Підходить лише файл: збережи відео, яке тобі сподобалося, на пристрій і вибери його тут. На комп'ютері файл можна просто перетягнути на цю сторінку.": "Solo archivos: guarda en tu dispositivo el vídeo que te gustó y elígelo aquí. En un ordenador puedes arrastrar el archivo a esta página.",
+  "Чутливість до склейок": "Sensibilidad a los cortes",
+  "менше склейок": "menos cortes",
+  "більше склейок": "más cortes",
+  "Ритм монтажу": "Ritmo del montaje",
+  "Висота стовпчика показує тривалість кадру: низькі стовпчики означають швидкий монтаж.": "La altura de la barra muestra cuánto dura un plano: barras bajas significan montaje rápido.",
+  "Завантажити .txt": "Descargar .txt",
+  "Завантажити .csv": "Descargar .csv",
+  "Видалити": "Eliminar"
  }
 };

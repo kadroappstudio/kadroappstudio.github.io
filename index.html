@@ -8,6 +8,12 @@
 <title>Kadro Studio</title>
 <meta name="description" content="Kadro Studio розбирає відео на кадри: склейки, ритм, довжина хука.">
 <meta name="theme-color" content="#07080a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kadro Studio">
+<meta property="og:description" content="Розбери будь-яке відео по кадрах: склейки, ритм, довжина хука.">
+<meta property="og:url" content="https://kadroappstudio.github.io/">
+<meta property="og:image" content="https://kadroappstudio.github.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -160,7 +166,10 @@
           </div>
           <label for="file" class="label">Відеофайл до 3 хвилин</label>
           <input id="file" type="file" accept="video/*">
-          <p class="mute small">Підходить лише файл: збережи відео, яке тобі сподобалося, на пристрій і вибери його тут.</p>
+          <p class="mute small">Підходить лише файл: збережи відео, яке тобі сподобалося, на пристрій і вибери його тут. На комп'ютері файл можна просто перетягнути на цю сторінку.</p>
+          <label for="sens" class="label">Чутливість до склейок</label>
+          <input id="sens" type="range" min="1" max="5" step="1" value="3">
+          <div class="row between small mute"><span>менше склейок</span><span>більше склейок</span></div>
         </div>
         <div class="col-main">
           <div id="progress" class="panel pad" hidden>
@@ -175,6 +184,11 @@
             <div class="panel pad">
               <p class="label">Стрічка кадрів</p>
               <div id="strip" class="strip"></div>
+            </div>
+            <div class="panel pad">
+              <p class="label">Ритм монтажу</p>
+              <div id="rhythm" class="rhythm" data-live></div>
+              <p class="mute small">Висота стовпчика показує тривалість кадру: низькі стовпчики означають швидкий монтаж.</p>
             </div>
             <p class="mute small">Натисни на кадр у стрічці, щоб відкрити його.</p>
             <div id="shotpanel" class="panel pad" hidden>
@@ -195,7 +209,7 @@
               <ul id="notes" class="notes" data-live></ul>
             </div>
             <div class="panel pad">
-              <div class="row between"><p class="label">Розкадровка</p><button id="copy" class="pill" type="button">Скопіювати текстом</button></div>
+              <div class="row between"><p class="label">Розкадровка</p><div class="row"><button id="copy" class="pill" type="button">Скопіювати текстом</button><button id="dl-txt" class="pill" type="button">Завантажити .txt</button><button id="dl-csv" class="pill" type="button">Завантажити .csv</button></div></div>
               <div id="shots" class="shots" data-live></div>
             </div>
             <div class="panel pad">

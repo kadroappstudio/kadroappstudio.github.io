@@ -151,8 +151,14 @@ function esc(t) { return String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 function renderWorks() {
   const works = loadWorks();
   $('works-empty').hidden = works.length > 0;
-  $('works').innerHTML = works.map((w) => `<div class="panel card work"><p class="label">${esc(w.date)}</p><h3>${esc(w.name)}</h3><p class="mute">${t('{0} кадрів · {1} с · перший кадр {2} с · середній {3} с', w.shots, fmt(w.dur), fmt(w.first), fmt(w.dur / w.shots))}</p></div>`).join('');
+  $('works').innerHTML = works.map((w, n) => `<details class="panel card work"><summary><p class="label">${esc(w.date)}</p><h3>${esc(w.name)}</h3><p class="mute">${t('{0} кадрів · {1} с · перший кадр {2} с · середній {3} с', w.shots, fmt(w.dur), fmt(w.first), fmt(w.dur / w.shots))}</p></summary>${w.list ? `<ol class="wlist">${w.list.map(([a, b]) => `<li><span>${t('{0} с', fmt(a))}</span><span class="mute">${t('{0} с', fmt(b))}</span></li>`).join('')}</ol>` : ''}<div class="row">${w.list ? `<button type="button" class="pill" data-copy="${n}">${t('Скопіювати текстом')}</button>` : ''}<button type="button" class="pill" data-del="${n}">${t('Видалити')}</button></div></details>`).join('');
 }
+$('works').addEventListener('click', async (e) => {
+  const del = e.target.closest('[data-del]'), cp = e.target.closest('[data-copy]'); const works = loadWorks();
+  if (del) { works.splice(+del.dataset.del, 1); store.set('kadro-works', JSON.stringify(works)); renderWorks(); }
+  if (cp) { const w = works[+cp.dataset.copy]; const text = t('Розкадровка, {0} кадрів, {1} с', w.shots, fmt(w.dur)) + '\n' + w.list.map(([a, b], i) => t('{0}. початок {1} с, тривалість {2} с', i + 1, fmt(a), fmt(b))).join('\n');
+    try { await navigator.clipboard.writeText(text); cp.textContent = t('Скопійовано'); } catch { cp.textContent = t('Не вдалося скопіювати'); } }
+});
 
 // ---- Поява блоків під час гортання ----
 if ('IntersectionObserver' in window) {
@@ -173,7 +179,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 // ---- Розбір відео ----
 const fmt = (s) => s.toLocaleString(LANG, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 let lastData = null;
-let lastText = '';
+let lastText = '', lastCsv = '', lastName = 'video';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 // Чекає на подію, але не довше за ms: Safari на iPhone інколи подію не надсилає.
@@ -204,13 +210,14 @@ async function openVideo(video, file) {
 
 // Шукає склейки: порівнює сусідні зменшені кадри за розподілом кольорів (гістограмою).
 // Рух камери майже не змінює гістограму, а зміна сцени змінює сильно, тому швидкі панорами не сприймаються як склейки.
-async function findShots(video, onProgress) {
+// Вимірювання зберігаються, щоб чутливість можна було змінити без повторного перегляду відео.
+async function measure(video, onProgress) {
   const dur = Math.min(video.duration, MAX_SECONDS);
   const step = dur <= 60 ? 0.1 : 0.2;
   const W = 48, H = 48, BINS = 16;
   const small = Object.assign(document.createElement('canvas'), { width: W, height: H });
   const sctx = small.getContext('2d', { willReadFrequently: true });
-  const cuts = [0];
+  const samples = [];
   let prevPx = null, prevHist = null, prev2Hist = null;
   for (let t = 0; t < dur; t += step) {
     await seek(video, t);
@@ -218,33 +225,50 @@ async function findShots(video, onProgress) {
     const px = sctx.getImageData(0, 0, W, H).data;
     const hist = new Float32Array(BINS * 3);
     for (let i = 0; i < px.length; i += 4) { hist[px[i] >> 4]++; hist[BINS + (px[i + 1] >> 4)]++; hist[2 * BINS + (px[i + 2] >> 4)]++; }
+    let d = 0, hd = 0, hd2 = 0;
     if (prevPx) {
-      let d = 0, hd = 0;
       for (let i = 0; i < px.length; i += 4) d += Math.abs(px[i] - prevPx[i]) + Math.abs(px[i + 1] - prevPx[i + 1]) + Math.abs(px[i + 2] - prevPx[i + 2]);
       d /= W * H * 3 * 255;
       for (let i = 0; i < hist.length; i++) hd += Math.abs(hist[i] - prevHist[i]);
       hd /= 2 * 3 * W * H;
-      let hd2 = 0; // зміна за два кроки ловить склейку, розмазану на сусідні кадри
       if (prev2Hist) { for (let i = 0; i < hist.length; i++) hd2 += Math.abs(hist[i] - prev2Hist[i]); hd2 /= 2 * 3 * W * H; }
-      const sharp = hd > 0.29 || (d > 0.3 && hd > 0.2);
-      if ((sharp || hd2 > 0.5) && t - cuts[cuts.length - 1] >= 0.35) cuts.push(sharp ? t : t - step);
     }
+    samples.push({ t, d, hd, hd2 });
     prev2Hist = prevHist; prevPx = px; prevHist = hist;
     onProgress(0.92 * t / dur);
   }
+  return { samples, dur, step };
+}
+// k < 1 робить пошук чутливішим (більше склейок), k > 1 суворішим
+function cutsFrom({ samples, step }, k = 1) {
+  const cuts = [0];
+  for (const { t, d, hd, hd2 } of samples) {
+    const sharp = hd > 0.29 * k || (d > 0.3 * k && hd > 0.2 * k); // hd2 ловить склейку, розмазану на сусідні кадри
+    if ((sharp || hd2 > 0.5 * k) && t - cuts[cuts.length - 1] >= 0.35) cuts.push(sharp ? t : t - step);
+  }
+  return cuts;
+}
+const thumbCache = new Map();
+async function buildShots(video, cuts, dur, onProgress = () => {}) {
   const ratio = video.videoHeight / video.videoWidth || 16 / 9;
   const thumb = Object.assign(document.createElement('canvas'), { width: 160, height: Math.round(160 * ratio) });
   const tctx = thumb.getContext('2d');
   const shots = [];
   for (let n = 0; n < cuts.length; n++) {
-    const start = cuts[n];
-    await seek(video, Math.min(dur - 0.05, start + 0.05));
-    tctx.drawImage(video, 0, 0, thumb.width, thumb.height);
-    shots.push({ start, img: thumb.toDataURL('image/jpeg', 0.7) });
+    const start = cuts[n], key = start.toFixed(2);
+    if (!thumbCache.has(key)) { await seek(video, Math.min(dur - 0.05, start + 0.05)); tctx.drawImage(video, 0, 0, thumb.width, thumb.height); thumbCache.set(key, thumb.toDataURL('image/jpeg', 0.7)); }
+    shots.push({ start, img: thumbCache.get(key) });
     onProgress(0.92 + 0.08 * (n + 1) / cuts.length);
   }
   shots.forEach((s, i) => { s.len = (shots[i + 1] ? shots[i + 1].start : dur) - s.start; });
-  return { shots, dur, cut: video.duration > MAX_SECONDS };
+  return shots;
+}
+const SENS = [1.35, 1.15, 1, 0.86, 0.72];
+async function findShots(video, onProgress) {
+  thumbCache.clear();
+  const m = await measure(video, onProgress);
+  const shots = await buildShots(video, cutsFrom(m, SENS[+$('sens').value - 1]), m.dur, onProgress);
+  return { shots, dur: m.dur, cut: video.duration > MAX_SECONDS, m };
 }
 
 function render(data) {
@@ -272,12 +296,15 @@ function render(data) {
   $('shots').innerHTML = shots.map((s, i) => `<button type="button" class="shot" data-i="${i}"><img src="${s.img}" alt="${t('Кадр {0}', i + 1)}"><span>${sec(s.start)} · ${sec(s.len)}</span><span class="mute">${t('Кадр {0}', i + 1)}</span></button>`).join('');
   if (current >= 0 && current < shots.length) selectShot(current, false);
   lastText = t('Розкадровка, {0} кадрів, {1} с', shots.length, fmt(dur)) + '\n' + shots.map((s, i) => t('{0}. початок {1} с, тривалість {2} с', i + 1, fmt(s.start), fmt(s.len))).join('\n');
+  const mx = Math.max(...lens);
+  $('rhythm').replaceChildren(...shots.map((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.style.height = Math.max(6, Math.round(s.len / mx * 100)) + '%'; b.title = `${t('Кадр {0}', i + 1)}: ${sec(s.len)}`; b.setAttribute('aria-label', b.title); b.addEventListener('click', () => selectShot(i, true)); return b; }));
+  lastCsv = 'shot,start_s,length_s\n' + shots.map((s, i) => `${i + 1},${s.start.toFixed(2)},${s.len.toFixed(2)}`).join('\n');
   $('result').hidden = false;
 }
 
-$('file').addEventListener('change', async () => {
-  const file = $('file').files[0];
-  if (!file) return;
+async function analyze(file) {
+  if (!file || busy) return;
+  busy = true; lastName = file.name.replace(/\.[^.]+$/, '') || 'video';
   const video = $('vid');
   $('an-err').hidden = true; $('result').hidden = true; $('empty').hidden = true;
   $('progress').hidden = false; $('bar-fill').style.width = '0';
@@ -292,7 +319,7 @@ $('file').addEventListener('change', async () => {
     render(data);
     $('result').scrollIntoView({ block: 'start', behavior: 'smooth' });
     const works = loadWorks();
-    works.unshift({ name: file.name, date: new Date().toISOString().slice(0, 10), shots: data.shots.length, dur: data.dur, first: data.shots[0].len });
+    works.unshift({ name: file.name, date: new Date().toISOString().slice(0, 10), shots: data.shots.length, dur: data.dur, first: data.shots[0].len, list: data.shots.map((x) => [+x.start.toFixed(2), +x.len.toFixed(2)]) });
     store.set('kadro-works', JSON.stringify(works.slice(0, 30)));
   } catch (err) {
     $('an-err').textContent = String(err.message).startsWith('timeout')
@@ -301,7 +328,29 @@ $('file').addEventListener('change', async () => {
     video.hidden = true; $('slot-hint').hidden = false;
     $('an-err').hidden = false; $('empty').hidden = false;
   }
-  $('progress').hidden = true;
+  $('progress').hidden = true; busy = false;
+}
+let busy = false;
+$('file').addEventListener('change', () => analyze($('file').files[0]));
+// перетягування файла на сторінку розбору
+{ const zone = $('v-rozbir');
+  zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('drag'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('drag'));
+  zone.addEventListener('drop', (e) => { e.preventDefault(); zone.classList.remove('drag'); const f = [...e.dataTransfer.files].find((x) => x.type.startsWith('video/')); if (f) analyze(f); }); }
+// чутливість: перерахунок без повторного перегляду відео
+$('sens').addEventListener('change', async () => {
+  if (!lastData || busy) return; busy = true;
+  const video = $('vid'); current = -1; $('shotpanel').hidden = true;
+  const shots = await buildShots(video, cutsFrom(lastData.m, SENS[+$('sens').value - 1]), lastData.dur);
+  video.currentTime = 0; render({ ...lastData, shots }); busy = false;
+});
+function saveText(text, name, type) { saveBlob(new Blob([text], { type }), name); }
+$('dl-txt').addEventListener('click', () => saveText(lastText, `${lastName}-storyboard.txt`, 'text/plain'));
+$('dl-csv').addEventListener('click', () => saveText(lastCsv, `${lastName}-storyboard.csv`, 'text/csv'));
+// клавіші: стрілки перемикають кадри, пробіл ставить на паузу
+addEventListener('keydown', (e) => {
+  if ($('shotpanel').hidden || $('v-rozbir').hidden || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if (e.key === 'ArrowRight') $('sp-next').click(); else if (e.key === 'ArrowLeft') $('sp-prev').click(); else if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); $('sp-play').click(); }
 });
 
 // ---- Відкритий кадр: програвання по колу, стоп-кадр, фрагмент ----
