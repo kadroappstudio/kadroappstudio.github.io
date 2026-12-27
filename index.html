@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -26,7 +26,7 @@
 
 <!-- Вхід за кодом -->
 <section id="gate" class="gate" hidden>
-  <select class="lang lang-gate" aria-label="Мова"></select>
+  <div class="langs compact lang-gate" role="group" aria-label="Мова"></div>
   <form id="gate-form" class="panel gate-box">
     <div class="brand">Kadro Studio</div>
     <h1>Вхід за кодом</h1>
@@ -82,7 +82,7 @@
       <a href="#profile">Профіль</a>
       <a href="#order">Замовити</a>
       <p class="label">Мова</p>
-      <select id="lang-menu" class="lang" aria-label="Мова"></select>
+      <div id="lang-menu" class="langs" role="group" aria-label="Мова"></div>
       <p class="label">Вигляд</p>
       <button id="theme" type="button" data-live>Увімкнути режим читання</button>
       <button id="install" type="button" hidden>Встановити додаток</button>
@@ -288,6 +288,7 @@
 <!-- Вступ -->
 <div id="intro" class="intro" hidden>
   <button id="intro-skip" class="pill" type="button">Пропустити</button>
+  <div class="langs compact lang-intro" role="group" aria-label="Мова"></div>
   <section class="slide slide-anim">
     <div class="ai" aria-hidden="true">
       <div class="ai-top"><span class="ai-dot"></span><span>REC</span><span class="ai-tc">00:00:15</span></div>

@@ -13,8 +13,9 @@ const store = {
 
 // ---- Мови ----
 // Українська — мова розмітки; переклади лежать у i18n.js за українським текстом як ключем.
-const LANGS = { uk: 'Українська', en: 'English', de: 'Deutsch', pl: 'Polski', es: 'Español' };
-let LANG = store.get('kadro-lang') || (navigator.language || 'uk').slice(0, 2);
+const LANGS = { en: ['EN', 'English'], uk: ['UA', 'Українська'], ru: ['RU', 'Русский'], cs: ['CZ', 'Čeština'], pl: ['PL', 'Polski'], de: ['DE', 'Deutsch'], es: ['ES', 'Español'], fr: ['FR', 'Français'] };
+// сайт завжди зустрічає англійською; інша мова лишається, якщо людина сама її вибрала
+let LANG = store.get('kadro-lang');
 if (!LANGS[LANG]) LANG = 'en';
 function t(key, ...args) {
   const text = (LANG !== 'uk' && window.KADRO_I18N[LANG] && window.KADRO_I18N[LANG][key]) || key;
@@ -25,7 +26,7 @@ function translatePage() {
   document.documentElement.lang = LANG;
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-    if (n.parentElement.closest('script, [data-live]')) continue;
+    if (n.parentElement.closest('script, [data-live], .langs')) continue;
     if (n.ukText === undefined) n.ukText = n.nodeValue;
     const key = n.ukText.trim();
     if (key) n.nodeValue = n.ukText.replace(key, t(key));
@@ -41,14 +42,14 @@ function translatePage() {
 function setLang(lang) {
   LANG = lang; store.set('kadro-lang', lang);
   translatePage();
-  for (const sel of document.querySelectorAll('.lang')) sel.value = lang;
+  for (const b of document.querySelectorAll('.langs button')) b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
   setTheme(document.documentElement.dataset.theme === 'read');
   paintProfile(); renderWorks(); paintShot();
   if (lastData) render(lastData);
 }
-for (const sel of document.querySelectorAll('.lang')) {
-  sel.replaceChildren(...Object.entries(LANGS).map(([v, name]) => new Option(name, v)));
-  sel.addEventListener('change', () => setLang(sel.value));
+for (const box of document.querySelectorAll('.langs')) {
+  box.replaceChildren(...Object.entries(LANGS).map(([code, [badge, name]]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.lang = code; b.title = name; b.setAttribute('aria-label', name);
+    const i = document.createElement('i'); i.textContent = badge; const sp = document.createElement('span'); sp.textContent = name; b.append(i, sp); b.addEventListener('click', () => setLang(code)); return b; }));
 }
 
 // ---- Вхід ----
