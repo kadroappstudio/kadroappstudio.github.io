@@ -43,7 +43,7 @@ function setLang(lang) {
   translatePage();
   for (const sel of document.querySelectorAll('.lang')) sel.value = lang;
   setTheme(document.documentElement.dataset.theme === 'read');
-  paintProfile(); renderWorks();
+  paintProfile(); renderWorks(); paintShot();
   if (lastData) render(lastData);
 }
 for (const sel of document.querySelectorAll('.lang')) {
@@ -249,7 +249,7 @@ function render(data) {
   const stat = (label, value) => `<div class="panel stat"><span class="label">${label}</span><b>${value}</b></div>`;
   const sec = (v) => t('{0} с', fmt(v));
   $('stats').innerHTML = stat(t('Тривалість'), sec(dur)) + stat(t('Кадрів'), shots.length) + stat(t('Перший кадр'), sec(lens[0])) + stat(t('Середній кадр'), sec(avg));
-  $('strip').replaceChildren(...shots.map((s) => { const d = document.createElement('div'); d.style.flex = Math.max(s.len, 0.05) + ' 1 0'; d.title = sec(s.start); return d; }));
+  $('strip').replaceChildren(...shots.map((s, i) => { const d = document.createElement('button'); d.type = 'button'; d.style.flex = Math.max(s.len, 0.05) + ' 1 0'; d.title = sec(s.start); d.setAttribute('aria-label', t('Кадр {0}', i + 1)); d.addEventListener('click', () => selectShot(i, true)); return d; }));
 
   const half = dur / 2;
   const a = shots.filter((s) => s.start < half).length, b = shots.length - a;
@@ -262,7 +262,8 @@ function render(data) {
   if (cut) notes.push(t('Розібрано лише перші {0} с відео.', MAX_SECONDS));
   $('notes').innerHTML = notes.map((n) => `<li>${n}</li>`).join('');
 
-  $('shots').innerHTML = shots.map((s, i) => `<div class="shot"><img src="${s.img}" alt="${t('Кадр {0}', i + 1)}"><span>${sec(s.start)} · ${sec(s.len)}</span><span class="mute">${t('Кадр {0}', i + 1)}</span></div>`).join('');
+  $('shots').innerHTML = shots.map((s, i) => `<button type="button" class="shot" data-i="${i}"><img src="${s.img}" alt="${t('Кадр {0}', i + 1)}"><span>${sec(s.start)} · ${sec(s.len)}</span><span class="mute">${t('Кадр {0}', i + 1)}</span></button>`).join('');
+  if (current >= 0 && current < shots.length) selectShot(current, false);
   lastText = t('Розкадровка, {0} кадрів, {1} с', shots.length, fmt(dur)) + '\n' + shots.map((s, i) => t('{0}. початок {1} с, тривалість {2} с', i + 1, fmt(s.start), fmt(s.len))).join('\n');
   $('result').hidden = false;
 }
@@ -276,8 +277,9 @@ $('file').addEventListener('change', async () => {
   $('progress-text').textContent = t('Відкриваю відео');
   $('progress').scrollIntoView({ block: 'center', behavior: 'smooth' });
   try {
-    video.hidden = false; $('slot-hint').hidden = true;
+    video.hidden = false; $('slot-hint').hidden = true; current = -1; $('shotpanel').hidden = true;
     await openVideo(video, file);
+    spv.src = video.src; spv.load();
     const data = await findShots(video, (p) => { $('bar-fill').style.width = Math.round(p * 100) + '%'; $('progress-text').textContent = t('Переглянуто {0}%', Math.round(p * 100)); });
     video.currentTime = 0;
     render(data);
@@ -294,6 +296,61 @@ $('file').addEventListener('change', async () => {
   }
   $('progress').hidden = true;
 });
+
+// ---- Відкритий кадр: програвання по колу, стоп-кадр, фрагмент ----
+let current = -1, recording = false;
+const spv = $('sp-video');
+function paintShot() {
+  $('sp-play').textContent = spv.paused ? t('Грати') : t('Пауза');
+  $('sp-sound').textContent = spv.muted ? t('Увімкнути звук') : t('Вимкнути звук');
+}
+function selectShot(i, jump) {
+  if (!lastData || recording) return;
+  const s = lastData.shots[i]; current = i;
+  const sec = (v) => t('{0} с', fmt(v));
+  $('shotpanel').hidden = false;
+  $('sp-title').textContent = t('Кадр {0}', i + 1);
+  $('sp-time').textContent = `${sec(s.start)} → ${sec(s.start + s.len)} · ${sec(s.len)}`;
+  $('sp-note').textContent = '';
+  [...$('strip').children].forEach((b, k) => b.classList.toggle('sel', k === i));
+  document.querySelectorAll('#shots .shot').forEach((b, k) => b.classList.toggle('sel', k === i));
+  if (jump) { spv.currentTime = s.start + 0.01; spv.play().catch(() => {}); $('shotpanel').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+  paintShot();
+}
+spv.addEventListener('timeupdate', () => { if (current < 0 || recording || !lastData) return; const s = lastData.shots[current]; if (spv.currentTime >= s.start + s.len - 0.04 || spv.currentTime < s.start - 0.2) spv.currentTime = s.start + 0.01; });
+spv.addEventListener('play', paintShot); spv.addEventListener('pause', paintShot);
+$('shots').addEventListener('click', (e) => { const b = e.target.closest('.shot'); if (b) selectShot(+b.dataset.i, true); });
+$('sp-prev').addEventListener('click', () => { if (lastData) selectShot((current - 1 + lastData.shots.length) % lastData.shots.length, true); });
+$('sp-next').addEventListener('click', () => { if (lastData) selectShot((current + 1) % lastData.shots.length, true); });
+$('sp-play').addEventListener('click', () => { if (spv.paused) spv.play().catch(() => {}); else spv.pause(); });
+$('sp-sound').addEventListener('click', () => { spv.muted = !spv.muted; paintShot(); });
+function saveBlob(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+function frameCanvas() { const sc = Math.min(1, 720 / spv.videoWidth); const c = Object.assign(document.createElement('canvas'), { width: Math.round(spv.videoWidth * sc / 2) * 2, height: Math.round(spv.videoHeight * sc / 2) * 2 }); return c; }
+$('sp-still').addEventListener('click', () => {
+  if (current < 0 || !spv.videoWidth) return;
+  const c = frameCanvas(); c.getContext('2d').drawImage(spv, 0, 0, c.width, c.height);
+  c.toBlob((blob) => { if (blob) { saveBlob(blob, `kadro-shot-${current + 1}.jpg`); $('sp-note').textContent = t('Стоп-кадр збережено.'); } }, 'image/jpeg', 0.92);
+});
+$('sp-clip').addEventListener('click', async () => {
+  if (current < 0 || recording || !spv.videoWidth) return;
+  const type = ['video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
+  const c = frameCanvas();
+  if (!type || !c.captureStream) { $('sp-note').textContent = t('Цей браузер не вміє зберігати фрагмент. Спробуй Chrome на комп\'ютері.'); return; }
+  const s = lastData.shots[current], ctx = c.getContext('2d'), chunks = [];
+  const rec = new MediaRecorder(c.captureStream(30), { mimeType: type, videoBitsPerSecond: 6e6 });
+  rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+  const done = new Promise((res) => { rec.onstop = res; });
+  recording = true; spv.pause(); spv.currentTime = s.start + 0.01;
+  await new Promise((res) => spv.addEventListener('seeked', res, { once: true }));
+  rec.start(); await spv.play().catch(() => {});
+  await new Promise((res) => { const tick = () => { ctx.drawImage(spv, 0, 0, c.width, c.height);
+    const p = (spv.currentTime - s.start) / s.len; $('sp-note').textContent = t('Записую фрагмент: {0}%', Math.max(0, Math.min(100, Math.round(p * 100))));
+    if (p >= 1 || spv.ended || spv.paused) res(); else requestAnimationFrame(tick); }; tick(); });
+  spv.pause(); rec.stop(); await done; recording = false;
+  saveBlob(new Blob(chunks, { type }), `kadro-shot-${current + 1}.${type.includes('mp4') ? 'mp4' : 'webm'}`);
+  $('sp-note').textContent = t('Фрагмент збережено без звуку.');
+});
+document.querySelectorAll('.lock').forEach((b) => b.addEventListener('click', () => { $('lock-note').hidden = false; $('lock-note').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }));
 
 $('copy').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(lastText); $('copy').textContent = t('Скопійовано'); }
