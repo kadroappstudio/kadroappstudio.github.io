@@ -37,7 +37,7 @@ async function api(path, opts = {}) {
 }
 
 // запит до ШІ: якщо модель перевантажена, один раз пробуємо ще
-async function askAI(name, body) { try { return await api('/functions/v1/ai/' + name, { body }); } catch (e) { if (e.message !== 'busy') throw e; await new Promise((ok) => setTimeout(ok, 4000)); return api('/functions/v1/ai/' + name, { body }); } }
+async function askAI(name, body) { try { const r = await api('/functions/v1/ai/' + name, { body }); loadStatus(); return r; } catch (e) { if (e.message !== 'busy') throw e; await new Promise((ok) => setTimeout(ok, 4000)); return api('/functions/v1/ai/' + name, { body }); } }
 
 // вхід з PKCE: у браузері лишається секрет, без якого код з адреси нічого не вартий
 const b64url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -109,7 +109,7 @@ $('ai-go').addEventListener('click', async () => {
     if (data !== lastData && data.shots !== lastData.shots) { stop(); } else {
       $('ai-out').replaceChildren(...[['Хук', r.hook], ['Монтаж', r.editing], ['Утримання', r.retention], ['Що змінити', r.improve], ['Сценарій', r.script]].flatMap(([h, v]) => { const a = document.createElement('h3'); a.textContent = t(h); let b; if (Array.isArray(v)) { b = document.createElement('ol'); b.append(...v.map((x) => { const li = document.createElement('li'); li.textContent = x; return li; })); } else { b = document.createElement('p'); b.textContent = v; } return [a, b]; }));
       $('ai-out').hidden = false; stop(true); }
-  } catch (e) { stop(); note.textContent = t(e.message === 'busy' ? XP_ERR.busy : e.message === 'limit' ? 'На сьогодні ліміт ШІ-розборів вичерпано.' : e.status === 401 ? 'Увійди у профілі, щоб отримати розбір словами.' : 'Не вдалося отримати розбір. Спроба не зарахована.'); }
+  } catch (e) { stop(); note.textContent = t(e.message === 'busy' ? XP_ERR.busy : e.message === 'limit' ? 'Місячний ліміт ШІ-дій вичерпано.' : e.status === 401 ? 'Увійди у профілі, щоб отримати розбір словами.' : 'Не вдалося отримати розбір. Спроба не зарахована.'); }
 });
 function onLang() { paintAccount(); paintRating(); }
 function onRoute(name) { if (name === 'rating') paintRating(); if (name === 'profile') paintAccount(); }

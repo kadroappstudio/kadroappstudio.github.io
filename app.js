@@ -105,7 +105,7 @@ function setLang(lang) {
   paintProfile(); renderWorks(); paintShot();
   if (!FORM_KEY) $('of-note').textContent = t('Форма ще підключається. Зовсім скоро заявки надходитимуть нам на пошту.');
   if (lastData) render(lastData);
-  fillRefs(); paintFree();
+  fillRefs(); paintFree(); if (typeof paintPlans === 'function') paintPlans();
   if (typeof onLang === 'function') onLang();
   if (typeof paintRhythms === 'function') paintRhythms();
   if (typeof paintSocial === 'function') paintSocial();
@@ -217,6 +217,7 @@ function paintProfile() {
   const photo = store.get('kadro-photo');
   $('who-name').textContent = name || t('Гість'); $('p-name').textContent = name || t('Гість');
   $('p-plan').textContent = typeof status === 'object' && status && status.pro ? 'Max' : hasAccess() ? t('Повний доступ') : t('Безкоштовний доступ'); $('p-plan').classList.toggle('on', hasAccess());
+  const ai = typeof status === 'object' && status && status.ai_limit !== undefined; $('p-ai').hidden = !ai; if (ai) $('p-ai').textContent = t('ШІ-дій цього місяця: {0} з {1}', status.ai_used, status.ai_limit);
   { const w = loadWorks(), shots = w.reduce((a, x) => a + x.shots, 0); $('ps-n').textContent = w.length; $('ps-shots').textContent = shots; $('ps-first').textContent = w.length ? t('{0} с', fmt(w.reduce((a, x) => a + x.first, 0) / w.length)) : '—'; }
   paintRoad();
   $('pname').value = name;

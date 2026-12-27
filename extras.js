@@ -95,3 +95,19 @@ function onRender(fresh) { if (fresh) $('bt-bpm').value = lastData.shots.length 
 // частка спільних склейок: склейка збіглася, якщо стоїть не далі ніж 0,25 с від референсу
 function cutMatch(a, b) { const c = (l) => { let s = 0; return l.slice(0, -1).map((x) => (s += x)); }, A = c(a), B = c(b); if (!A.length || !B.length) return 0; const used = new Set(); let n = 0; for (const x of A) { let bi = -1, bd = 0.2501; B.forEach((y, i) => { const d = Math.abs(x - y); if (!used.has(i) && d < bd) { bd = d; bi = i; } }); if (bi >= 0) { used.add(bi); n++; } } return Math.round(2 * n / (A.length + B.length) * 100); }
 paintRhythms();
+
+// ---- Тарифи: місяць або рік, і скільки кредитів купити ----
+const PACKS = [[100, 7], [300, 19], [700, 42], [1500, 84]]; // кредити, долари
+let yearly = false;
+function paintPlans() {
+  const usd = (v) => (Number.isInteger(v) ? String(v) : v.toFixed(2));
+  for (const b of document.querySelectorAll('[data-period]')) b.setAttribute('aria-pressed', String((b.dataset.period === 'y') === yearly));
+  for (const b of document.querySelectorAll('[data-price]')) { const m = +b.dataset.price, box = b.closest('.plan'); b.textContent = '$' + (yearly ? m * 10 : m); box.querySelector('.per').textContent = t(yearly ? 'на рік' : 'на місяць'); box.querySelector('.year-note').textContent = yearly ? t('Це ${0} на місяць', usd(m * 10 / 12)) : ''; }
+  const [n, p] = PACKS[+$('cr-n').value], save = Math.round((1 - p / n / (PACKS[0][1] / PACKS[0][0])) * 100);
+  $('cr-count').textContent = n; $('cr-price').textContent = '$' + p; $('cr-save').hidden = save < 1; $('cr-save').textContent = t('Дешевше на {0}%', save); $('cr-n').setAttribute('aria-valuetext', `${n} ${t('кредитів')}, $${p}`);
+  $('cr-marks').replaceChildren(...PACKS.map(([c], i) => { const s = document.createElement('span'); s.textContent = c; s.className = i === +$('cr-n').value ? 'on' : ''; return s; }));
+  $('cr-what').textContent = t('Вистачить на щось одне: картинок {0}, озвучок {1} або відео {2}.', Math.floor(n / 2), n, Math.floor(n / 15));
+}
+for (const b of document.querySelectorAll('[data-period]')) b.addEventListener('click', () => { yearly = b.dataset.period === 'y'; paintPlans(); });
+$('cr-n').addEventListener('input', paintPlans);
+paintPlans();
