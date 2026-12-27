@@ -186,7 +186,16 @@ window.KADRO_I18N = {
   "Висота стовпчика показує тривалість кадру: низькі стовпчики означають швидкий монтаж.": "Bar height shows how long a shot lasts: short bars mean fast cutting.",
   "Завантажити .txt": "Download .txt",
   "Завантажити .csv": "Download .csv",
-  "Видалити": "Delete"
+  "Видалити": "Delete",
+  "Перший розбір безкоштовний. Щоб розбирати далі, введи код доступу.": "Your first breakdown is free. To keep going, enter an access code.",
+  "Код доступу": "Access code",
+  "Отримати код": "Get a code",
+  "Назад": "Back",
+  "Зберегти картинкою": "Save as image",
+  "Потрібен готовий сценарій за цим відео?": "Need a ready script based on this video?",
+  "Надішли нам цю розкадровку, і ми зробимо сценарій під твою тему.": "Send us this storyboard and we will write a script for your topic.",
+  "Замовити сценарій за цим відео": "Order a script for this video",
+  "Привіт! Хочу сценарій за цим відео.": "Hi! I would like a script based on this video."
  },
  "de": {
   "Вхід за кодом": "Anmeldung mit Code",
@@ -374,7 +383,16 @@ window.KADRO_I18N = {
   "Висота стовпчика показує тривалість кадру: низькі стовпчики означають швидкий монтаж.": "Die Balkenhöhe zeigt die Dauer einer Einstellung: niedrige Balken bedeuten schnellen Schnitt.",
   "Завантажити .txt": ".txt herunterladen",
   "Завантажити .csv": ".csv herunterladen",
-  "Видалити": "Löschen"
+  "Видалити": "Löschen",
+  "Перший розбір безкоштовний. Щоб розбирати далі, введи код доступу.": "Die erste Analyse ist kostenlos. Für weitere gib einen Zugangscode ein.",
+  "Код доступу": "Zugangscode",
+  "Отримати код": "Code erhalten",
+  "Назад": "Zurück",
+  "Зберегти картинкою": "Als Bild speichern",
+  "Потрібен готовий сценарій за цим відео?": "Brauchst du ein fertiges Skript nach diesem Video?",
+  "Надішли нам цю розкадровку, і ми зробимо сценарій під твою тему.": "Schick uns dieses Storyboard und wir schreiben ein Skript für dein Thema.",
+  "Замовити сценарій за цим відео": "Skript zu diesem Video bestellen",
+  "Привіт! Хочу сценарій за цим відео.": "Hallo! Ich möchte ein Skript nach diesem Video."
  },
  "pl": {
   "Вхід за кодом": "Wejście z kodem",
@@ -562,7 +580,16 @@ window.KADRO_I18N = {
   "Висота стовпчика показує тривалість кадру: низькі стовпчики означають швидкий монтаж.": "Wysokość słupka pokazuje długość ujęcia: niskie słupki oznaczają szybki montaż.",
   "Завантажити .txt": "Pobierz .txt",
   "Завантажити .csv": "Pobierz .csv",
-  "Видалити": "Usuń"
+  "Видалити": "Usuń",
+  "Перший розбір безкоштовний. Щоб розбирати далі, введи код доступу.": "Pierwsza analiza jest darmowa. Aby analizować dalej, wpisz kod dostępu.",
+  "Код доступу": "Kod dostępu",
+  "Отримати код": "Zdobądź kod",
+  "Назад": "Wstecz",
+  "Зберегти картинкою": "Zapisz jako obraz",
+  "Потрібен готовий сценарій за цим відео?": "Potrzebujesz gotowego scenariusza na bazie tego wideo?",
+  "Надішли нам цю розкадровку, і ми зробимо сценарій під твою тему.": "Wyślij nam ten scenorys, a przygotujemy scenariusz na twój temat.",
+  "Замовити сценарій за цим відео": "Zamów scenariusz do tego wideo",
+  "Привіт! Хочу сценарій за цим відео.": "Cześć! Chcę scenariusz na bazie tego wideo."
  },
  "es": {
   "Вхід за кодом": "Entrar con código",
@@ -750,7 +777,16 @@ window.KADRO_I18N = {
   "Висота стовпчика показує тривалість кадру: низькі стовпчики означають швидкий монтаж.": "La altura de la barra muestra cuánto dura un plano: barras bajas significan montaje rápido.",
   "Завантажити .txt": "Descargar .txt",
   "Завантажити .csv": "Descargar .csv",
-  "Видалити": "Eliminar"
+  "Видалити": "Eliminar",
+  "Перший розбір безкоштовний. Щоб розбирати далі, введи код доступу.": "El primer análisis es gratis. Para seguir, escribe un código de acceso.",
+  "Код доступу": "Código de acceso",
+  "Отримати код": "Conseguir un código",
+  "Назад": "Atrás",
+  "Зберегти картинкою": "Guardar como imagen",
+  "Потрібен готовий сценарій за цим відео?": "¿Necesitas un guion listo basado en este vídeo?",
+  "Надішли нам цю розкадровку, і ми зробимо сценарій під твою тему.": "Envíanos este guion gráfico y haremos un guion para tu tema.",
+  "Замовити сценарій за цим відео": "Pedir un guion para este vídeo",
+  "Привіт! Хочу сценарій за цим відео.": "¡Hola! Quiero un guion basado en este vídeo."
  },
  "ru": {
   "Вхід за кодом": "Вход по коду",
@@ -938,7 +974,16 @@ window.KADRO_I18N = {
   "Висота стовпчика показує тривалість кадру: низькі стовпчики означають швидкий монтаж.": "Высота столбика показывает длительность кадра: низкие столбики означают быстрый монтаж.",
   "Завантажити .txt": "Скачать .txt",
   "Завантажити .csv": "Скачать .csv",
-  "Видалити": "Удалить"
+  "Видалити": "Удалить",
+  "Перший розбір безкоштовний. Щоб розбирати далі, введи код доступу.": "Первый разбор бесплатный. Чтобы разбирать дальше, введи код доступа.",
+  "Код доступу": "Код доступа",
+  "Отримати код": "Получить код",
+  "Назад": "Назад",
+  "Зберегти картинкою": "Сохранить картинкой",
+  "Потрібен готовий сценарій за цим відео?": "Нужен готовый сценарий по этому видео?",
+  "Надішли нам цю розкадровку, і ми зробимо сценарій під твою тему.": "Отправь нам эту раскадровку, и мы сделаем сценарий под твою тему.",
+  "Замовити сценарій за цим відео": "Заказать сценарий по этому видео",
+  "Привіт! Хочу сценарій за цим відео.": "Привет! Хочу сценарий по этому видео."
  },
  "cs": {
   "Вхід за кодом": "Vstup s kódem",
@@ -1126,7 +1171,16 @@ window.KADRO_I18N = {
   "Висота стовпчика показує тривалість кадру: низькі стовпчики означають швидкий монтаж.": "Výška sloupce ukazuje délku záběru: nízké sloupce znamenají rychlý střih.",
   "Завантажити .txt": "Stáhnout .txt",
   "Завантажити .csv": "Stáhnout .csv",
-  "Видалити": "Smazat"
+  "Видалити": "Smazat",
+  "Перший розбір безкоштовний. Щоб розбирати далі, введи код доступу.": "První rozbor je zdarma. Chceš-li pokračovat, zadej přístupový kód.",
+  "Код доступу": "Přístupový kód",
+  "Отримати код": "Získat kód",
+  "Назад": "Zpět",
+  "Зберегти картинкою": "Uložit jako obrázek",
+  "Потрібен готовий сценарій за цим відео?": "Potřebuješ hotový scénář podle tohoto videa?",
+  "Надішли нам цю розкадровку, і ми зробимо сценарій під твою тему.": "Pošli nám tento storyboard a připravíme scénář na tvoje téma.",
+  "Замовити сценарій за цим відео": "Objednat scénář podle tohoto videa",
+  "Привіт! Хочу сценарій за цим відео.": "Ahoj! Chci scénář podle tohoto videa."
  },
  "fr": {
   "Вхід за кодом": "Entrer avec un code",
@@ -1314,6 +1368,15 @@ window.KADRO_I18N = {
   "Висота стовпчика показує тривалість кадру: низькі стовпчики означають швидкий монтаж.": "La hauteur de la barre indique la durée d'un plan : des barres basses signifient un montage rapide.",
   "Завантажити .txt": "Télécharger .txt",
   "Завантажити .csv": "Télécharger .csv",
-  "Видалити": "Supprimer"
+  "Видалити": "Supprimer",
+  "Перший розбір безкоштовний. Щоб розбирати далі, введи код доступу.": "La première analyse est gratuite. Pour continuer, saisis un code d'accès.",
+  "Код доступу": "Code d'accès",
+  "Отримати код": "Obtenir un code",
+  "Назад": "Retour",
+  "Зберегти картинкою": "Enregistrer en image",
+  "Потрібен готовий сценарій за цим відео?": "Besoin d'un scénario prêt à partir de cette vidéo ?",
+  "Надішли нам цю розкадровку, і ми зробимо сценарій під твою тему.": "Envoie-nous ce storyboard et nous écrirons un scénario pour ton sujet.",
+  "Замовити сценарій за цим відео": "Commander un scénario pour cette vidéo",
+  "Привіт! Хочу сценарій за цим відео.": "Bonjour ! Je voudrais un scénario à partir de cette vidéo."
  }
 };

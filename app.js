@@ -2,7 +2,9 @@
 // Тут лежать лише SHA-256 відбитки кодів доступу, самих кодів у репозиторії немає.
 // Перевірка все одно відбувається в браузері: це зручність, а не захист платних функцій.
 const ACCESS_HASHES = ['f0f29e8097494db8bb7a95697e4a9bc18116300748e7b0e96bd6d68ad4db7aae'];
-const WHATSAPP_URL = ''; // коротке посилання WhatsApp Business виду https://wa.me/message/XXXX (без номера)
+// Куди вести замовлення: посилання на чат (WhatsApp, Telegram). Порожнє — кнопки ведуть на сторінку «Замовити».
+const ORDER_URL = '';
+const FREE_RUNS = 1; // скільки розборів доступно без коду
 const MAX_SECONDS = 180;
 
 const $ = (id) => document.getElementById(id);
@@ -63,6 +65,9 @@ $('langpop').addEventListener('click', (e) => { if (e.target === $('langpop')) $
 
 // ---- Вхід ----
 function openApp() { $('gate').hidden = true; $('app').hidden = false; route(); }
+let pendingFile = null;
+const hasAccess = () => store.get('kadro-access') === '1';
+$('gate-back').addEventListener('click', () => { $('gate').hidden = true; pendingFile = null; });
 async function sha256(text) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -71,7 +76,7 @@ $('gate-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const ok = ACCESS_HASHES.includes(await sha256($('code').value.trim().toUpperCase()));
   $('gate-err').hidden = ok;
-  if (ok) { store.set('kadro-access', '1'); openApp(); }
+  if (ok) { store.set('kadro-access', '1'); $('gate').hidden = true; const f = pendingFile; pendingFile = null; if (f) analyze(f); }
 });
 
 // ---- Тема ----
@@ -178,7 +183,9 @@ if ('IntersectionObserver' in window) {
 }
 
 // ---- Замовлення ----
-if (WHATSAPP_URL) { $('wa').href = WHATSAPP_URL; $('wa').target = '_blank'; $('wa').rel = 'noopener'; $('wa-note').hidden = true; }
+const orderLink = (text) => ORDER_URL ? ORDER_URL + (text ? (ORDER_URL.includes('?') ? '&' : '?') + 'text=' + encodeURIComponent(text) : '') : '#order';
+for (const a of document.querySelectorAll('[data-order]')) { a.href = orderLink(''); if (ORDER_URL) { a.target = '_blank'; a.rel = 'noopener'; } }
+if (ORDER_URL) $('wa-note').hidden = true;
 
 // ---- Встановлення ----
 let installEvent = null;
@@ -308,12 +315,14 @@ function render(data) {
   lastText = t('Розкадровка, {0} кадрів, {1} с', shots.length, fmt(dur)) + '\n' + shots.map((s, i) => t('{0}. початок {1} с, тривалість {2} с', i + 1, fmt(s.start), fmt(s.len))).join('\n');
   const mx = Math.max(...lens);
   $('rhythm').replaceChildren(...shots.map((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.style.height = Math.max(6, Math.round(s.len / mx * 100)) + '%'; b.title = `${t('Кадр {0}', i + 1)}: ${sec(s.len)}`; b.setAttribute('aria-label', b.title); b.addEventListener('click', () => selectShot(i, true)); return b; }));
+  $('order-script').href = orderLink(t('Привіт! Хочу сценарій за цим відео.') + '\n\n' + lastText);
   lastCsv = 'shot,start_s,length_s\n' + shots.map((s, i) => `${i + 1},${s.start.toFixed(2)},${s.len.toFixed(2)}`).join('\n');
   $('result').hidden = false;
 }
 
 async function analyze(file) {
   if (!file || busy) return;
+  if (!hasAccess() && (+store.get('kadro-free') || 0) >= FREE_RUNS) { pendingFile = file; $('gate-err').hidden = true; $('gate').hidden = false; $('code').focus(); return; }
   busy = true; lastName = file.name.replace(/\.[^.]+$/, '') || 'video';
   const video = $('vid');
   $('an-err').hidden = true; $('result').hidden = true; $('empty').hidden = true;
@@ -328,6 +337,7 @@ async function analyze(file) {
     video.currentTime = 0;
     render(data);
     $('result').scrollIntoView({ block: 'start', behavior: 'smooth' });
+    if (!hasAccess()) store.set('kadro-free', String((+store.get('kadro-free') || 0) + 1));
     const works = loadWorks();
     works.unshift({ name: file.name, date: new Date().toISOString().slice(0, 10), shots: data.shots.length, dur: data.dur, first: data.shots[0].len, list: data.shots.map((x) => [+x.start.toFixed(2), +x.len.toFixed(2)]) });
     store.set('kadro-works', JSON.stringify(works.slice(0, 30)));
@@ -341,7 +351,7 @@ async function analyze(file) {
   $('progress').hidden = true; busy = false;
 }
 let busy = false;
-$('file').addEventListener('change', () => analyze($('file').files[0]));
+$('file').addEventListener('change', () => { const f = $('file').files[0]; $('file').value = ''; if (f) { $('file-name').textContent = f.name; analyze(f); } }); // очищення дає змогу вибрати той самий файл ще раз
 // перетягування файла на сторінку розбору
 { const zone = $('v-rozbir');
   zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('drag'); });
@@ -353,6 +363,25 @@ $('sens').addEventListener('change', async () => {
   const video = $('vid'); current = -1; $('shotpanel').hidden = true;
   const shots = await buildShots(video, cutsFrom(lastData.m, SENS[+$('sens').value - 1]), lastData.dur);
   video.currentTime = 0; render({ ...lastData, shots }); busy = false;
+});
+// розкадровка однією картинкою з логотипом, щоб нею було зручно ділитися
+$('dl-img').addEventListener('click', async () => {
+  if (!lastData) return;
+  const { shots, dur } = lastData, W = 1080, P = 56, COLS = 4, GAP = 18;
+  const tw = (W - 2 * P - (COLS - 1) * GAP) / COLS, imgs = await Promise.all(shots.map((s) => new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.src = s.img; })));
+  const th = tw * (imgs[0].height / imgs[0].width), rows = Math.ceil(shots.length / COLS), top = 330;
+  const c = Object.assign(document.createElement('canvas'), { width: W, height: Math.round(top + rows * (th + 64 + GAP) + 110) }), g = c.getContext('2d');
+  g.fillStyle = '#07080a'; g.fillRect(0, 0, c.width, c.height); g.textBaseline = 'alphabetic';
+  g.fillStyle = '#f4f4f2'; g.font = '700 64px Manrope, sans-serif'; g.fillText('Kadro Studio', P, 104);
+  g.fillStyle = '#a9abb0'; g.font = '500 30px Manrope, sans-serif'; g.fillText(`${lastName} · ${t('{0} с', fmt(dur))} · ${t('Кадрів')}: ${shots.length}`.slice(0, 60), P, 152);
+  let x = P; const sw = W - 2 * P; // стрічка кадрів
+  shots.forEach((s, i) => { const w = Math.max(4, s.len / dur * sw - 4); g.fillStyle = i ? '#3a3b40' : '#bdbab4'; g.beginPath(); g.roundRect(x, 196, w, 70, 8); g.fill(); x += w + 4; });
+  imgs.forEach((im, i) => { const cx = P + (i % COLS) * (tw + GAP), cy = top + Math.floor(i / COLS) * (th + 64 + GAP);
+    g.save(); g.beginPath(); g.roundRect(cx, cy, tw, th, 14); g.clip(); g.drawImage(im, cx, cy, tw, th); g.restore();
+    g.fillStyle = '#f4f4f2'; g.font = '500 24px "JetBrains Mono", monospace'; g.fillText(`${String(i + 1).padStart(2, '0')}  ${t('{0} с', fmt(shots[i].start))}`, cx, cy + th + 32);
+    g.fillStyle = '#a9abb0'; g.fillText(t('{0} с', fmt(shots[i].len)), cx, cy + th + 60); });
+  g.fillStyle = '#a9abb0'; g.font = '500 26px Manrope, sans-serif'; g.fillText('kadroappstudio.github.io', P, c.height - 44);
+  c.toBlob((blob) => { if (blob) saveBlob(blob, `${lastName}-storyboard.png`); }, 'image/png');
 });
 function saveText(text, name, type) { saveBlob(new Blob([text], { type }), name); }
 $('dl-txt').addEventListener('click', () => saveText(lastText, `${lastName}-storyboard.txt`, 'text/plain'));
@@ -427,5 +456,5 @@ $('copy').addEventListener('click', async () => {
 // ---- Старт ----
 setTheme(store.get('kadro-theme') === 'read');
 setLang(LANG);
-if (store.get('kadro-access') === '1') openApp(); else $('gate').hidden = false;
+openApp(); // студія відкрита всім: перший розбір безкоштовний, далі потрібен код
 if (store.get('kadro-intro') !== '1') showIntro();

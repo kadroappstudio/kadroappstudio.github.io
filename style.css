@@ -363,3 +363,7 @@ input[type="range"] { width: 100%; accent-color: var(--concrete); min-height: 32
 .langs button[aria-pressed="true"] { color: var(--ink); background: var(--panel); }
 .langs button[aria-pressed="true"] i { background: var(--concrete); color: var(--on-concrete); border-color: transparent; }
 @media (prefers-reduced-motion: no-preference) { .langpop[open] { animation: fade 0.18s ease-out; } }
+
+/* вхід за кодом тепер вікно поверх студії: з'являється після безкоштовного розбору */
+.gate { position: fixed; inset: 0; z-index: 8; min-height: 0; background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); overflow-y: auto; }
+.gate .lang-gate { display: none; }

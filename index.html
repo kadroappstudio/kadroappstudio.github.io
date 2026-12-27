@@ -30,10 +30,12 @@
   <form id="gate-form" class="panel gate-box">
     <div class="brand">Kadro Studio</div>
     <h1>Вхід за кодом</h1>
-    <label for="code" class="mute">Введи код доступу, який ти отримав:</label>
+    <p class="mute">Перший розбір безкоштовний. Щоб розбирати далі, введи код доступу.</p>
+    <label for="code" class="label">Код доступу</label>
     <input id="code" type="text" autocomplete="off" autocapitalize="characters" required>
     <p id="gate-err" class="err" role="alert" hidden>Код не підходить. Перевір його і спробуй ще раз.</p>
     <button class="btn" type="submit">Увійти</button>
+    <div class="row"><a class="btn ghost" data-order href="#order">Отримати код</a><button id="gate-back" class="btn ghost" type="button">Назад</button></div>
   </form>
 </section>
 
@@ -152,7 +154,7 @@
       <div class="block panel pad cta reveal">
         <h2>Потрібне відео, сайт або додаток під ключ?</h2>
         <p class="mute">Хочеш, щоб ролик, сайт або додаток зробили за тебе? Напиши нам у WhatsApp.</p>
-        <div class="row"><a class="btn" href="#order">Замовити</a></div>
+        <div class="row"><a class="btn" data-order href="#order">Замовити</a></div>
       </div>
     </section>
 
@@ -167,6 +169,7 @@
           </div>
           <label for="file" class="label">Відеофайл до 3 хвилин</label>
           <input id="file" type="file" accept="video/*">
+          <p id="file-name" class="mono small" data-live></p>
           <p class="mute small">Підходить лише файл: збережи відео, яке тобі сподобалося, на пристрій і вибери його тут. На комп'ютері файл можна просто перетягнути на цю сторінку.</p>
           <label for="sens" class="label">Чутливість до склейок</label>
           <input id="sens" type="range" min="1" max="5" step="1" value="3">
@@ -210,8 +213,13 @@
               <ul id="notes" class="notes" data-live></ul>
             </div>
             <div class="panel pad">
-              <div class="row between"><p class="label">Розкадровка</p><div class="row"><button id="copy" class="pill" type="button">Скопіювати текстом</button><button id="dl-txt" class="pill" type="button">Завантажити .txt</button><button id="dl-csv" class="pill" type="button">Завантажити .csv</button></div></div>
+              <div class="row between"><p class="label">Розкадровка</p><div class="row"><button id="copy" class="pill" type="button">Скопіювати текстом</button><button id="dl-img" class="pill" type="button">Зберегти картинкою</button><button id="dl-txt" class="pill" type="button">Завантажити .txt</button><button id="dl-csv" class="pill" type="button">Завантажити .csv</button></div></div>
               <div id="shots" class="shots" data-live></div>
+            </div>
+            <div class="panel pad cta">
+              <h3>Потрібен готовий сценарій за цим відео?</h3>
+              <p class="mute">Надішли нам цю розкадровку, і ми зробимо сценарій під твою тему.</p>
+              <div class="row"><a id="order-script" class="btn" href="#order">Замовити сценарій за цим відео</a></div>
             </div>
             <div class="panel pad">
               <p class="label">З підпискою</p>
@@ -281,7 +289,7 @@
       <p class="label">Замовити</p>
       <h1>Замов відео, сайт або додаток під ключ</h1>
       <p class="lead">Хочеш, щоб ролик, сайт або додаток зробили за тебе? Напиши нам у WhatsApp.</p>
-      <div class="row"><a id="wa" class="btn" href="#order">Написати у WhatsApp</a></div>
+      <div class="row"><a id="wa" class="btn" data-order href="#order">Написати у WhatsApp</a></div>
       <p id="wa-note" class="mute small">Кнопка замовлення ще налаштовується.</p>
     </section>
   </main>
