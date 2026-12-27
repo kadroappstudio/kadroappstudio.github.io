@@ -155,6 +155,13 @@ for (const b of document.querySelectorAll('.theme-btn')) b.addEventListener('cli
 
 // ---- Навігація ----
 const VIEWS = ['start', 'rozbir', 'works', 'compare', 'rhythms', 'social', 'xpost', 'rating', 'plans', 'guide', 'roadmap', 'profile', 'order', 'terms', 'privacy', 'refunds'];
+let lastView = '';
+function slideTo(name) {
+  const el = $('v-' + name); if (lastView && lastView !== name && !calm()) { el.style.setProperty('--from', (VIEWS.indexOf(name) > VIEWS.indexOf(lastView) ? 1 : -1) * 34 + 'px'); el.classList.remove('slide-view'); void el.offsetWidth; el.classList.add('slide-view'); }
+  lastView = name; requestAnimationFrame(moveInk);
+}
+function moveInk() { const on = document.querySelector('#tabs a[aria-current="page"]'), ink = $('tab-ink'); ink.classList.toggle('off', !on); if (on) { ink.style.width = on.offsetWidth + 'px'; ink.style.transform = `translateX(${on.offsetLeft}px)`; } }
+addEventListener('resize', moveInk);
 function route() {
   const name = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'start';
   for (const v of VIEWS) $('v-' + v).hidden = v !== name;
@@ -162,7 +169,8 @@ function route() {
     if (a.getAttribute('href') === '#' + name) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
-  if ($('menu').open) $('menu').close();
+  if ($('menu').open) closeMenu();
+  slideTo(name);
   $('tip-btn').hidden = !['start', 'rozbir', 'works', 'compare', 'rhythms', 'guide', 'roadmap'].includes(name); $('tip-btn').classList.remove('away');
   if (name === 'works') renderWorks();
   if (name === 'compare') fillRefs();
@@ -178,8 +186,11 @@ addEventListener('hashchange', route);
 
 // ---- Меню ----
 for (const id of ['menu-btn', 'tab-menu']) $(id).addEventListener('click', () => $('menu').showModal());
-$('menu-close').addEventListener('click', () => $('menu').close());
-$('menu').addEventListener('click', (e) => { if (e.target === $('menu')) $('menu').close(); });
+// меню закривається з анімацією, а не зникає
+function closeMenu() { const m = $('menu'); if (!m.open || m.classList.contains('bye')) return; if (calm()) { m.close(); return; } m.classList.add('bye'); setTimeout(() => { m.classList.remove('bye'); m.close(); }, 220); }
+$('menu').addEventListener('cancel', (e) => { e.preventDefault(); closeMenu(); });
+$('menu-close').addEventListener('click', closeMenu);
+$('menu').addEventListener('click', (e) => { if (e.target === $('menu')) closeMenu(); });
 
 // ---- Вступ ----
 function showIntro() {
