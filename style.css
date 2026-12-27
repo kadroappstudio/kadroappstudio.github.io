@@ -193,3 +193,52 @@ select.lang { width: 100%; min-height: 46px; padding: 0 12px; font: inherit; fon
 .slide-video .scroll-hint { position: absolute; bottom: max(28px, env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; margin: 0; color: #f4f4f2; text-shadow: 0 2px 12px #000; }
 
 #intro-sound { position: absolute; left: 16px; top: max(16px, env(safe-area-inset-top)); }
+
+/* Легкий анімований вступ: плівка ріжеться на кадри, під нею ритм. У спокої все видно. */
+.slide-anim { gap: 22px; }
+.ai { width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 22px; background: var(--panel); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); }
+.ai-top { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 12px; color: var(--mute); }
+.ai-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--concrete); }
+.ai-tc { margin-left: auto; font-variant-numeric: tabular-nums; }
+.ai-strip { position: relative; display: flex; align-items: stretch; height: 92px; padding: 9px 0; border-block: 1px dashed var(--line); }
+.ai-frame { position: relative; flex: 2 1 0; min-width: 0; border-radius: 9px; border: 1px solid var(--line); overflow: hidden; background: linear-gradient(160deg, var(--shot), transparent 130%), var(--field); }
+.ai-frame.f1 { flex-grow: 1.1; background: var(--concrete); } .ai-frame.f3 { flex-grow: 2.6; } .ai-frame.f4 { flex-grow: 2.3; } .ai-frame.f5 { flex-grow: 2.1; } .ai-frame.f6 { flex-grow: 2.1; }
+.ai-frame b { position: absolute; left: 6px; top: 4px; font-family: var(--mono); font-weight: 500; font-size: 11px; color: var(--ink); }
+.ai-frame.f1 b { color: var(--on-concrete); }
+.ai-frame i { position: absolute; left: 6px; right: 30%; bottom: 7px; height: 3px; border-radius: 2px; background: var(--mute); opacity: 0.6; }
+.ai-frame.f1 i { background: var(--on-concrete); }
+.ai-seam { flex: 0 0 6px; align-self: stretch; position: relative; }
+.ai-seam::after { content: ""; position: absolute; left: 2px; top: -9px; bottom: -9px; width: 2px; border-radius: 2px; background: var(--ink); opacity: 0.85; }
+.ai-head { position: absolute; top: -4px; bottom: -4px; left: 100%; width: 2px; background: var(--ink); box-shadow: 0 0 12px var(--ink); opacity: 0; }
+.ai-bars { display: flex; align-items: flex-end; gap: 4px; height: 46px; }
+.ai-bars i { flex: 1 1 0; border-radius: 3px 3px 0 0; background: var(--shot); height: 40%; }
+.ai-bars i:nth-child(3n) { height: 85%; } .ai-bars i:nth-child(4n+1) { height: 60%; background: var(--concrete); } .ai-bars i:nth-child(5n+2) { height: 100%; } .ai-bars i:nth-child(7n) { height: 28%; }
+.slide-anim .logo { font-size: clamp(40px, 11vw, 104px); }
+@media (prefers-reduced-motion: no-preference) {
+  .intro.play .ai { animation: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  .intro.play .ai-frame { animation: frame-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  .intro.play .ai-frame.f2 { animation-delay: 0.06s; } .intro.play .ai-frame.f3 { animation-delay: 0.12s; } .intro.play .ai-frame.f4 { animation-delay: 0.18s; } .intro.play .ai-frame.f5 { animation-delay: 0.24s; } .intro.play .ai-frame.f6 { animation-delay: 0.3s; }
+  .intro.play .ai-head { animation: sweep 1.5s 0.55s cubic-bezier(0.4, 0, 0.6, 1) both; }
+  .intro.play .ai-seam { animation: gap 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  .intro.play .ai-seam::after { animation: flash 0.7s ease-out backwards; }
+  .intro.play .ai-seam:nth-of-type(1), .intro.play .ai-seam:nth-of-type(1)::after { animation-delay: 0.72s; }
+  .intro.play .ai-strip > .ai-seam:nth-child(2), .intro.play .ai-strip > .ai-seam:nth-child(2)::after { animation-delay: 0.72s; }
+  .intro.play .ai-strip > .ai-seam:nth-child(4), .intro.play .ai-strip > .ai-seam:nth-child(4)::after { animation-delay: 0.95s; }
+  .intro.play .ai-strip > .ai-seam:nth-child(6), .intro.play .ai-strip > .ai-seam:nth-child(6)::after { animation-delay: 1.25s; }
+  .intro.play .ai-strip > .ai-seam:nth-child(8), .intro.play .ai-strip > .ai-seam:nth-child(8)::after { animation-delay: 1.52s; }
+  .intro.play .ai-strip > .ai-seam:nth-child(10), .intro.play .ai-strip > .ai-seam:nth-child(10)::after { animation-delay: 1.78s; }
+  .intro.play .ai-bars i { animation: grow 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards, beat 1.3s 2.6s ease-in-out infinite alternate; transform-origin: bottom; }
+  .intro.play .ai-bars i:nth-child(n) { animation-delay: 1.9s, 2.6s; } .intro.play .ai-bars i:nth-child(2n) { animation-delay: 2.0s, 2.75s; } .intro.play .ai-bars i:nth-child(3n) { animation-delay: 2.1s, 2.9s; } .intro.play .ai-bars i:nth-child(5n) { animation-delay: 2.2s, 3.05s; }
+  .intro.play .ai-dot { animation: blink 1s steps(2) infinite; }
+  .intro.play .slide-anim .logo span { animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  .intro.play .slide-anim .logo span:nth-child(1) { animation-delay: 2.2s; } .intro.play .slide-anim .logo span:nth-child(2) { animation-delay: 2.25s; } .intro.play .slide-anim .logo span:nth-child(3) { animation-delay: 2.3s; } .intro.play .slide-anim .logo span:nth-child(4) { animation-delay: 2.35s; } .intro.play .slide-anim .logo span:nth-child(5) { animation-delay: 2.4s; } .intro.play .slide-anim .logo span:nth-child(6) { animation-delay: 2.45s; }
+  .intro.play .slide-anim .logo span:nth-child(7) { animation-delay: 2.5s; } .intro.play .slide-anim .logo span:nth-child(8) { animation-delay: 2.55s; } .intro.play .slide-anim .logo span:nth-child(9) { animation-delay: 2.6s; } .intro.play .slide-anim .logo span:nth-child(10) { animation-delay: 2.65s; } .intro.play .slide-anim .logo span:nth-child(11) { animation-delay: 2.7s; } .intro.play .slide-anim .logo span:nth-child(12) { animation-delay: 2.75s; }
+  .intro.play .ai-in { animation: rise 0.6s 3s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  .intro.play .slide-anim .scroll-hint { animation: fade 0.6s 3.3s backwards, bob 1.8s 3.9s ease-in-out infinite; }
+}
+@keyframes frame-in { from { opacity: 0; transform: translateY(26px) scale(0.92); } }
+@keyframes sweep { 0% { left: 0; opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+@keyframes gap { from { flex-basis: 0; } }
+@keyframes flash { 0% { opacity: 0; } 20% { opacity: 1; box-shadow: 0 0 18px 4px var(--ink); } 100% { opacity: 0.85; box-shadow: none; } }
+@keyframes beat { to { transform: scaleY(0.72); } }
+@keyframes blink { 50% { opacity: 0.2; } }

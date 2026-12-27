@@ -1,0 +1,41 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face { font-family: Oswald; font-weight: 700; src: url(node_modules/@fontsource/oswald/files/oswald-cyrillic-700-normal.woff2) format("woff2"); unicode-range: U+0400-04FF; }
+@font-face { font-family: Oswald; font-weight: 700; src: url(node_modules/@fontsource/oswald/files/oswald-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: Oswald; font-weight: 500; src: url(node_modules/@fontsource/oswald/files/oswald-cyrillic-500-normal.woff2) format("woff2"); unicode-range: U+0400-04FF; }
+@font-face { font-family: Oswald; font-weight: 500; src: url(node_modules/@fontsource/oswald/files/oswald-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: Manrope; font-weight: 600; src: url(node_modules/@fontsource/manrope/files/manrope-latin-600-normal.woff2) format("woff2"); }
+html, body { margin: 0; background: transparent; overflow: hidden; }
+#stage { position: relative; width: 1080px; height: 1920px; transform-origin: 0 0; font-family: Oswald, sans-serif; color: #f4f4f2; overflow: hidden; }
+canvas { position: absolute; inset: 0; }
+#caps { position: absolute; inset: 0; perspective: 1400px; }
+.cap { position: absolute; left: 70px; top: 270px; right: 120px; transform-origin: 0 50%; }
+.cap small { display: block; font-weight: 500; font-size: 66px; color: #bdbab4; margin-bottom: 4px; }
+.cap b { display: block; font-weight: 700; font-size: 210px; line-height: 0.96; text-transform: uppercase; text-shadow: 0 10px 60px rgba(0,0,0,.85); }
+.cap b.long { font-size: 142px; }
+.cap span { display: inline-block; }
+#flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+#end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; opacity: 0; }
+#end b { font-weight: 700; font-size: 190px; line-height: 0.94; text-transform: uppercase; text-align: center; }
+#end small { font-weight: 500; font-size: 58px; color: #bdbab4; }
+</style></head><body>
+<div id="stage"><div id="caps"></div><div id="end"><b>Kadro<br>Studio</b><small id="endsub"></small></div></div>
+<script>
+const Q = new URLSearchParams(location.search);
+const TEXT = {
+  en: [['Meet', 'Kadro Studio'], ['Drop the', 'Video'], ['See every', 'Cut'], ['Feel the', 'Rhythm'], ['Take the', 'Storyboard'], ['Now', 'Enter'], 'Break any video down, shot by shot'],
+  uk: [['Знайомся', 'Kadro Studio'], ['Кидай', 'Відео'], ['Бач кожну', 'Склейку'], ['Відчуй', 'Ритм'], ['Забирай', 'Розкадровку'], ['Тепер', 'Заходь'], 'Розбери відео по кадрах'],
+}[Q.get('lang') || 'en'];
+const BLOCK = 2.6;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const bez = (x1, y1, x2, y2) => (x) => { let u = x; for (let i = 0; i < 8; i++) { const cx = 3 * x1 * u * (1 - u) ** 2 + 3 * x2 * u * u * (1 - u) + u ** 3; const d = 3 * x1 * (1 - u) ** 2 + 6 * (x2 - x1) * u * (1 - u) + 3 * (1 - x2) * u * u; u = clamp(u - (cx - x) / (d || 1e-6)); } return 3 * y1 * u * (1 - u) ** 2 + 3 * y2 * u * u * (1 - u) + u ** 3; };
+const fly = bez(0.3, 0, 0, 1), pop = (x) => 1 - (1 - x) ** 4, prog = (t, a, d) => clamp((t - a) / d);
+const caps = TEXT.slice(0, 6).map(([a, b]) => { const el = document.createElement('div'); el.className = 'cap';
+  el.innerHTML = `<small>${a}</small><b class="${b.length > 8 ? 'long' : ''}" style="white-space:nowrap;${b.length > 10 && !b.includes(' ') ? 'font-size:118px' : ''}">${b.split(' ').map((w) => [...w].map((ch) => `<span>${ch}</span>`).join('')).join('<br>')}</b>`;
+  document.getElementById('caps').append(el); return el; });
+document.getElementById('endsub').textContent = TEXT[6];
+window.renderAt = (t) => {
+  document.getElementById('caps').style.display = 'none';
+  const e = pop(prog(t, 19.25, 0.5)); const end = document.getElementById('end'); end.style.opacity = e; end.style.transform = `scale(${1.12 - 0.12 * e})`;
+};
+Promise.all([document.fonts.load('700 100px Oswald', 'Kadro Відео'), document.fonts.load('500 60px Oswald', 'Meet Кидай')]).then(() => { window.renderAt(0); window.ready = true; });
+</script></body></html>
