@@ -98,11 +98,10 @@ paintRhythms();
 
 // ---- Тарифи: місяць або рік, і скільки кредитів купити ----
 const PACKS = [[100, 7], [250, 15], [500, 28]]; // кредити, долари
-let yearly = false;
+let yearly = true; // рік найвигідніший, тому показуємо його першим
 function paintPlans() {
-  const usd = (v) => (Number.isInteger(v) ? String(v) : v.toFixed(2));
   for (const b of document.querySelectorAll('[data-period]')) b.setAttribute('aria-pressed', String((b.dataset.period === 'y') === yearly));
-  for (const b of document.querySelectorAll('[data-price]')) { const m = +b.dataset.price, box = b.closest('.plan'); b.textContent = '$' + (yearly ? usd(m * 10 / 12) : m); box.querySelector('.per').textContent = t('на місяць'); box.querySelector('.year-note').textContent = yearly ? t('${0} одним платежем за рік', m * 10) : ''; }
+  for (const b of document.querySelectorAll('[data-price]')) { const m = +b.dataset.price, y = +b.dataset.year, box = b.closest('.plan'); b.textContent = '$' + (yearly ? y : m); box.querySelector('.per').textContent = t('на місяць'); box.querySelector('.year-note').textContent = yearly ? t('${0} одним платежем за рік, економія ${1}', y * 12, (m - y) * 12) : t('За рік дешевше: ${0} на місяць', y); }
   const [n, p] = PACKS[+$('cr-n').value], save = Math.round((1 - p / n / (PACKS[0][1] / PACKS[0][0])) * 100);
   $('cr-count').textContent = n; $('cr-price').textContent = '$' + p; $('cr-save').hidden = save < 1; $('cr-save').textContent = t('Дешевше на {0}%', save); $('cr-n').setAttribute('aria-valuetext', `${n} ${t('кредитів')}, $${p}`);
   $('cr-marks').replaceChildren(...PACKS.map(([c], i) => { const s = document.createElement('span'); s.textContent = c; s.className = i === +$('cr-n').value ? 'on' : ''; return s; }));

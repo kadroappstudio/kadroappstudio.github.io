@@ -1,6 +1,9 @@
 // Переклади: ключ — український текст із розмітки або з app.js.
 window.KADRO_I18N = {
  "en": {
+  "Рік найвигідніше: економія до $180": "Yearly is the best deal: save up to $180",
+  "${0} одним платежем за рік, економія ${1}": "${0} billed once a year, you save ${1}",
+  "За рік дешевше: ${0} на місяць": "Cheaper yearly: ${0} a month",
   "100 ШІ-дій на місяць": "100 AI actions a month",
   "3 сценарії для ніші, стилі, де й коли публікувати": "3 scripts for your niche, styles, where and when to post",
   "Стилі для Reels, TikTok і всіх обкладинок": "Styles for Reels, TikTok and all covers",
@@ -662,6 +665,9 @@ window.KADRO_I18N = {
   "Змінити ім'я і фото": "Change name and photo"
  },
  "de": {
+  "Рік найвигідніше: економія до $180": "Jährlich ist am günstigsten: spare bis zu $180",
+  "${0} одним платежем за рік, економія ${1}": "${0} einmal im Jahr, du sparst ${1}",
+  "За рік дешевше: ${0} на місяць": "Jährlich günstiger: ${0} im Monat",
   "100 ШІ-дій на місяць": "100 KI-Aktionen im Monat",
   "3 сценарії для ніші, стилі, де й коли публікувати": "3 Skripte für deine Nische, Stile, wo und wann veröffentlichen",
   "Стилі для Reels, TikTok і всіх обкладинок": "Stile für Reels, TikTok und alle Cover",
@@ -1323,6 +1329,9 @@ window.KADRO_I18N = {
   "Змінити ім'я і фото": "Name und Foto ändern"
  },
  "pl": {
+  "Рік найвигідніше: економія до $180": "Rocznie najkorzystniej: oszczędzasz do $180",
+  "${0} одним платежем за рік, економія ${1}": "${0} jedną płatnością za rok, oszczędzasz ${1}",
+  "За рік дешевше: ${0} на місяць": "Rocznie taniej: ${0} miesięcznie",
   "100 ШІ-дій на місяць": "100 działań AI miesięcznie",
   "3 сценарії для ніші, стилі, де й коли публікувати": "3 scenariusze dla niszy, style, gdzie i kiedy publikować",
   "Стилі для Reels, TikTok і всіх обкладинок": "Style do Reels, TikToka i wszystkich okładek",
@@ -1984,6 +1993,9 @@ window.KADRO_I18N = {
   "Змінити ім'я і фото": "Zmień imię i zdjęcie"
  },
  "es": {
+  "Рік найвигідніше: економія до $180": "El plan anual sale mejor: ahorra hasta $180",
+  "${0} одним платежем за рік, економія ${1}": "${0} en un solo pago al año, ahorras ${1}",
+  "За рік дешевше: ${0} на місяць": "Más barato al año: ${0} al mes",
   "100 ШІ-дій на місяць": "100 acciones de IA al mes",
   "3 сценарії для ніші, стилі, де й коли публікувати": "3 guiones para tu nicho, estilos, dónde y cuándo publicar",
   "Стилі для Reels, TikTok і всіх обкладинок": "Estilos para Reels, TikTok y todas las portadas",
@@ -2645,6 +2657,9 @@ window.KADRO_I18N = {
   "Змінити ім'я і фото": "Cambiar nombre y foto"
  },
  "ru": {
+  "Рік найвигідніше: економія до $180": "Год выгоднее всего: экономия до $180",
+  "${0} одним платежем за рік, економія ${1}": "${0} одним платежом за год, экономия ${1}",
+  "За рік дешевше: ${0} на місяць": "За год дешевле: ${0} в месяц",
   "100 ШІ-дій на місяць": "100 ИИ-действий в месяц",
   "3 сценарії для ніші, стилі, де й коли публікувати": "3 сценария для ниши, стили, где и когда публиковать",
   "Стилі для Reels, TikTok і всіх обкладинок": "Стили для Reels, TikTok и всех обложек",
@@ -3306,6 +3321,9 @@ window.KADRO_I18N = {
   "Змінити ім'я і фото": "Изменить имя и фото"
  },
  "cs": {
+  "Рік найвигідніше: економія до $180": "Ročně je nejvýhodnější: ušetříš až $180",
+  "${0} одним платежем за рік, економія ${1}": "${0} jednou platbou za rok, ušetříš ${1}",
+  "За рік дешевше: ${0} на місяць": "Ročně levněji: ${0} měsíčně",
   "100 ШІ-дій на місяць": "100 AI akcí měsíčně",
   "3 сценарії для ніші, стилі, де й коли публікувати": "3 scénáře pro tvou niku, styly, kde a kdy zveřejnit",
   "Стилі для Reels, TikTok і всіх обкладинок": "Styly pro Reels, TikTok a všechny obálky",
@@ -3967,6 +3985,9 @@ window.KADRO_I18N = {
   "Змінити ім'я і фото": "Změnit jméno a fotku"
  },
  "fr": {
+  "Рік найвигідніше: економія до $180": "L'annuel est le plus avantageux : jusqu'à $180 d'économie",
+  "${0} одним платежем за рік, економія ${1}": "${0} en un paiement par an, tu économises ${1}",
+  "За рік дешевше: ${0} на місяць": "Moins cher à l'année : ${0} par mois",
   "100 ШІ-дій на місяць": "100 actions IA par mois",
   "3 сценарії для ніші, стилі, де й коли публікувати": "3 scripts pour ta niche, styles, où et quand publier",
   "Стилі для Reels, TikTok і всіх обкладинок": "Styles pour Reels, TikTok et toutes les couvertures",
