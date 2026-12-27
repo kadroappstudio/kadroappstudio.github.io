@@ -1,5 +1,5 @@
 // Мережа спершу, кеш як запас без інтернету.
-const CACHE = 'kadro-v45';
+const CACHE = 'kadro-v46';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'account.js', 'extras.js', 'xpost.js', 'social.js', 'compare.js', 'i18n.js', 'icon.svg?v=2', 'icon-192.png', 'favicon.ico', 'manifest.webmanifest'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
