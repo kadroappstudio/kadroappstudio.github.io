@@ -100,7 +100,7 @@ function setLang(lang) {
   translatePage();
   for (const b of document.querySelectorAll('.langs button')) b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
   for (const b of document.querySelectorAll('.lang-btn [data-live]')) b.textContent = LANGS[lang][0];
-  setTheme(document.documentElement.dataset.theme === 'read');
+  setTheme(isWhite());
   paintProfile(); renderWorks(); paintShot();
   if (!FORM_KEY) $('of-note').textContent = t('Форма ще підключається. Зовсім скоро заявки надходитимуть нам на пошту.');
   if (lastData) render(lastData);
@@ -135,14 +135,15 @@ $('gate-form').addEventListener('submit', async (e) => {
 });
 
 // ---- Тема ----
-function setTheme(read) {
-  if (read) document.documentElement.dataset.theme = 'read';
+const isWhite = () => document.documentElement.dataset.theme === 'white';
+function setTheme(white) {
+  if (white) document.documentElement.dataset.theme = 'white';
   else delete document.documentElement.dataset.theme;
-  for (const b of document.querySelectorAll('.theme-btn [data-live]')) b.textContent = read ? t('Увімкнути темну тему') : t('Увімкнути режим читання');
-  document.querySelector('meta[name="theme-color"]').content = read ? '#e6e4de' : '#07080a';
-  store.set('kadro-theme', read ? 'read' : 'dark');
+  for (const b of document.querySelectorAll('.theme-btn [data-live]')) b.textContent = white ? t('Чорна тема') : t('Біла тема');
+  document.querySelector('meta[name="theme-color"]').content = white ? '#f3f3f2' : '#07080a';
+  store.set('kadro-theme', white ? 'white' : 'dark');
 }
-for (const b of document.querySelectorAll('.theme-btn')) b.addEventListener('click', () => setTheme(document.documentElement.dataset.theme !== 'read'));
+for (const b of document.querySelectorAll('.theme-btn')) b.addEventListener('click', () => setTheme(!isWhite()));
 
 // ---- Навігація ----
 const VIEWS = ['start', 'rozbir', 'works', 'guide', 'roadmap', 'profile', 'order', 'terms', 'privacy', 'refunds'];
@@ -154,6 +155,7 @@ function route() {
     else a.removeAttribute('aria-current');
   }
   if ($('menu').open) $('menu').close();
+  $('tip-btn').hidden = !['start', 'rozbir', 'works', 'guide', 'roadmap'].includes(name); $('tip-btn').classList.remove('away');
   if (name === 'works') renderWorks();
   if (name === 'profile') paintProfile();
   window.scrollTo(0, 0);
@@ -255,6 +257,9 @@ function paintRoad() {
 { const hero = document.querySelector('.hero2'); let raf = 0;
   const upd = () => { raf = 0; hero.style.setProperty('--p', Math.max(0, Math.min(1, scrollY / (innerHeight * 0.7))).toFixed(3)); };
   addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true }); }
+
+// кнопка підказок не закриває вміст: ховається, коли гортають вниз, і повертається, коли вгору
+{ let last = 0; addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - last) < 8) return; $('tip-btn').classList.toggle('away', y > last && y > 60); last = y; }, { passive: true }); }
 
 // ---- Підказки під кнопкою «i» ----
 { const TIPS = [['Хук', 'Подивись на довжину першого кадру. Якщо він тягнеться, а нічого не відбувається, глядач гортає далі: спробуй вкоротити його або почати з дії.'], ['Ритм', 'Порівняй першу й другу половину ролика. Коли склейки до кінця частішають, відео розганяється і його легше додивитися.'], ['Найдовший кадр', 'Знайди найдовший кадр у розборі. Він має бути найсильнішим у ролику; якщо ні, розріж його надвоє.'], ['Свій ролик', 'Скопіюй розкадровку текстом і знімай під неї: ті самі тривалості, але свої кадри й свій текст.']];
@@ -548,7 +553,7 @@ $('copy').addEventListener('click', async () => {
 });
 
 // ---- Старт ----
-setTheme(store.get('kadro-theme') === 'read');
+setTheme(['white', 'read'].includes(store.get('kadro-theme'))); // 'read' — стара назва світлої теми
 setLang(LANG);
 openApp(); // студія відкрита всім: перший розбір безкоштовний, далі потрібен код
 if (store.get('kadro-intro') !== '1') showIntro();
