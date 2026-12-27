@@ -56,7 +56,7 @@ async function openDeep() {
   if (!hasAccess()) { goPlans(); return; }
   if (!$('so-topic').value.trim()) { askTopic(); return; }
   if (!session) { note.textContent = t(XP_ERR.login); return; }
-  btn.disabled = true; note.textContent = t('Шукаю ніші й міні-тренди. Це займе до хвилини.'); const key = (soFound || soTopic()) + LANG;
+  btn.disabled = true; note.textContent = t('Шукаю ніші й міні-тренди. Це займе до двох хвилин.'); const key = (soFound || soTopic()) + LANG;
   try { const r = await api('/functions/v1/ideas', { body: { lang: LANG, niche: soFound || soTopic() } }); note.textContent = ''; if (key === (soFound || soTopic()) + LANG) paintDeep({ ...r, scripts: [...(r.reels || []).map((x) => 'Reels. ' + x), ...(r.tiktoks || []).map((x) => 'TikTok. ' + x)] }); }
   catch (e) { note.textContent = t(e.message === 'limit' || e.message === 'login' ? XP_ERR[e.message] : 'Не вдалося зробити матеріал. Спроба не зарахована.'); if (e.message === 'plan') goPlans(); }
   btn.disabled = false;

@@ -16,7 +16,7 @@ $('xp-form').addEventListener('submit', async (e) => {
   if (!online() || btn.disabled) return;
   if (!link && !text) { note.textContent = t(XP_ERR.input); return; }
   if (!session) { note.textContent = t(XP_ERR.login); return; }
-  btn.disabled = true; out.hidden = true; note.textContent = t('Читаю пост і шукаю тренди. Це займе до хвилини.');
+  btn.disabled = true; out.hidden = true; note.textContent = t('Читаю пост і шукаю тренди. Це займе до двох хвилин.');
   try {
     const r = await api('/functions/v1/post', { body: { lang: LANG, link, text, niche: $('xp-niche').value.trim() } });
     const card = textCard;

@@ -23,10 +23,17 @@ export async function door(req: Request, max: number): Promise<Response | { repl
   try { const raw = await req.text(); if (raw.length > max) return reply(413, { error: 'big' }); return { reply, user, body: JSON.parse(raw), ip: req.headers.get('cf-connecting-ip') ?? (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() }; } catch { return reply(400, { error: 'input' }); }
 }
 
-export async function gemini(body: unknown) {
-  const r = await fetch(`${env('GEMINI_BASE', 'https://generativelanguage.googleapis.com')}/v1beta/models/${env('GEMINI_MODEL', 'gemini-helium')}:generateContent`, { method: 'POST', headers: { 'x-goog-api-key': env('GEMINI_API_KEY'), 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(60_000), body: JSON.stringify(body) });
-  if (!r.ok) throw new Error(`gemini ${r.status}`);
-  return await r.json();
+// Безкоштовна модель часто перевантажена (503), тому пробуємо до 3 разів. Пошук Google працює лише з платним Gemini: одна коротка спроба.
+export async function gemini(body: any) {
+  const search = !!body.tools, tries = search ? 1 : 3;
+  const send = JSON.stringify(search ? body : { ...body, generationConfig: { ...body.generationConfig, thinkingConfig: { thinkingLevel: env('GEMINI_THINKING', 'minimal') } } });
+  for (let i = 1; ; i++) {
+    const r = await fetch(`${env('GEMINI_BASE', 'https://generativelanguage.googleapis.com')}/v1beta/models/${env('GEMINI_MODEL', 'gemini-helium')}:generateContent`, { method: 'POST', headers: { 'x-goog-api-key': env('GEMINI_API_KEY'), 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(search ? 20_000 : 38_000), body: send }).catch(() => null);
+    if (r?.ok) return await r.json();
+    const s = r?.status ?? 504; await r?.body?.cancel();
+    if (i >= tries || ![500, 503, 504].includes(s)) throw new Error(`gemini ${s}`);
+    await new Promise((ok) => setTimeout(ok, 1500 * i));
+  }
 }
 export const textOf = (d: any): string => (d.candidates?.[0]?.content?.parts ?? []).filter((p: any) => !p.thought).map((p: any) => p.text ?? '').join('');
 export const jsonOf = (d: any) => JSON.parse(textOf(d));
