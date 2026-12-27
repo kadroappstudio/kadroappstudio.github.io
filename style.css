@@ -432,3 +432,52 @@ body { position: relative; z-index: 0; }
 }
 @keyframes drift { to { transform: translate(8vw, 6vh) scale(1.15); } }
 @keyframes pulse { 50% { box-shadow: 0 0 0 10px rgba(255, 255, 255, 0.08); } }
+
+/* --- назад до чорно-білого: світло за склом без кольору --- */
+.orb.a { background: rgba(205, 214, 228, 0.17); } .orb.b { background: rgba(255, 255, 255, 0.1); }
+:root[data-theme="read"] .orb.a { background: rgba(255, 255, 255, 0.5); } :root[data-theme="read"] .orb.b { background: rgba(22, 21, 19, 0.06); }
+.route li.done .pin { filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.8)); }
+/* --- етап дорожньої карти --- */
+.stage { align-self: center; width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.stage .bar { width: 100%; }
+#stage-fill { height: 100%; background: var(--concrete); border-radius: 999px; }
+.route li.wip .pin { color: var(--ink); }
+.route li.wip .state, .road li.wip .state { border-style: solid; border-color: var(--concrete); color: var(--ink); }
+.state.on { border-style: solid; background: var(--concrete); color: var(--on-concrete); border-color: transparent; }
+/* --- профіль --- */
+.profile-view { max-width: 760px; }
+.pcard { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; padding: 24px; }
+.pcard-text { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; min-width: 0; }
+.pcard h1 { font-size: clamp(26px, 5vw, 40px); overflow-wrap: anywhere; }
+.avatar.ring { box-shadow: 0 0 0 3px var(--bg), 0 0 0 4px var(--concrete); }
+.pstats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.pstats .stat svg { color: var(--mute); }
+.plist { display: flex; flex-direction: column; padding: 6px; }
+.plist > a, .plist > button { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 0 14px; font: inherit; font-size: 16px; text-align: left; color: var(--ink); background: none; border: 0; border-radius: 14px; text-decoration: none; cursor: pointer; }
+.plist > * + * { border-top: 1px solid var(--line); border-radius: 0 0 14px 14px; }
+.plist span { flex: 1 1 auto; min-width: 0; }
+.plist svg:first-child { color: var(--mute); flex: none; } .plist svg:last-child { color: var(--mute); flex: none; width: 16px; }
+.plist i { font-style: normal; font-family: var(--mono); font-size: 12px; padding: 4px 10px; border-radius: 999px; background: var(--concrete); color: var(--on-concrete); }
+.pedit summary { display: flex; align-items: center; gap: 12px; cursor: pointer; list-style: none; min-height: 32px; }
+.pedit summary::-webkit-details-marker { display: none; }
+.pedit[open] summary { padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.avail ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+.avail li { display: flex; align-items: center; gap: 10px; } .avail svg { flex: none; width: 18px; height: 18px; color: var(--ink); }
+#nav .theme-btn { justify-content: flex-start; }
+/* --- більше руху: появи по черзі, відгук на наведення й натискання --- */
+@media (prefers-reduced-motion: no-preference) {
+  .view:not([hidden]) > * { animation: rise2 0.55s cubic-bezier(0.2, 1, 0.3, 1) backwards; }
+  .view:not([hidden]) > *:nth-child(2) { animation-delay: 0.05s; } .view:not([hidden]) > *:nth-child(3) { animation-delay: 0.1s; } .view:not([hidden]) > *:nth-child(4) { animation-delay: 0.15s; } .view:not([hidden]) > *:nth-child(5) { animation-delay: 0.2s; } .view:not([hidden]) > *:nth-child(n+6) { animation-delay: 0.25s; }
+  .home.view:not([hidden]) > * { animation: none; }
+  #works .work, .pstats .stat, .plist > *, .avail li, #shots .shot { animation: rise2 0.5s cubic-bezier(0.2, 1, 0.3, 1) backwards; }
+  #works .work:nth-child(2), .pstats .stat:nth-child(2), .plist > *:nth-child(2), .avail li:nth-child(2) { animation-delay: 0.07s; } #works .work:nth-child(3), .pstats .stat:nth-child(3), .plist > *:nth-child(3), .avail li:nth-child(3) { animation-delay: 0.14s; } #works .work:nth-child(n+4), .plist > *:nth-child(4), .avail li:nth-child(n+4) { animation-delay: 0.21s; }
+  .drawer[open] #nav > * { animation: rise2 0.4s cubic-bezier(0.2, 1, 0.3, 1) backwards; }
+  .drawer[open] #nav > *:nth-child(n+3) { animation-delay: 0.05s; } .drawer[open] #nav > *:nth-child(n+6) { animation-delay: 0.1s; } .drawer[open] #nav > *:nth-child(n+10) { animation-delay: 0.15s; }
+  .btn, .pill, .round, .panel.card, .lock, #tabs a, #tabs button { transition: transform 0.18s cubic-bezier(0.2, 1, 0.3, 1), background-color 0.2s, border-color 0.2s; }
+  .btn:active, .pill:active, .round:active, #tabs a:active, #tabs button:active { transform: scale(0.95); }
+  @media (hover: hover) { .btn:hover, .pill:hover, .round:hover { transform: translateY(-2px); } .home .panel.card:hover, #works .work:hover { transform: translateY(-4px); border-color: var(--concrete); } }
+  .route li.wip .pin { animation: pinpulse 1.6s ease-in-out infinite; }
+  #stage-fill { transition: width 1s cubic-bezier(0.2, 1, 0.3, 1); }
+}
+@keyframes rise2 { from { opacity: 0; transform: translateY(18px); } }
+@keyframes pinpulse { 50% { filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.95)); transform: translateY(-3px); } }

@@ -210,7 +210,19 @@ window.KADRO_I18N = {
   "Надсилаю заявку…": "Sending the request…",
   "Заявку надіслано. Ми відповімо на вказаний контакт.": "Request sent. We will reply to the contact you gave.",
   "Не вдалося надіслати заявку. Перевір інтернет і спробуй ще раз.": "The request could not be sent. Check your connection and try again.",
-  "Наступна підказка": "Next tip"
+  "Наступна підказка": "Next tip",
+  "в розробці": "in progress",
+  "Етап {0} з {1}": "Stage {0} of {1}",
+  "Доступно зараз": "Available now",
+  "Стоп-кадр і фрагмент": "Still frame and clip",
+  "Розкадровка картинкою, .txt і .csv": "Storyboard as image, .txt and .csv",
+  "Розборів": "Breakdowns",
+  "Кадрів усього": "Shots in total",
+  "Середній перший кадр": "Average first shot",
+  "Безкоштовний доступ": "Free access",
+  "Повний доступ": "Full access",
+  "Налаштування": "Settings",
+  "Змінити ім'я і фото": "Change name and photo"
  },
  "de": {
   "Вхід за кодом": "Anmeldung mit Code",
@@ -422,7 +434,19 @@ window.KADRO_I18N = {
   "Надсилаю заявку…": "Anfrage wird gesendet…",
   "Заявку надіслано. Ми відповімо на вказаний контакт.": "Anfrage gesendet. Wir antworten an den angegebenen Kontakt.",
   "Не вдалося надіслати заявку. Перевір інтернет і спробуй ще раз.": "Die Anfrage konnte nicht gesendet werden. Prüfe deine Verbindung und versuche es erneut.",
-  "Наступна підказка": "Nächster Tipp"
+  "Наступна підказка": "Nächster Tipp",
+  "в розробці": "in Arbeit",
+  "Етап {0} з {1}": "Etappe {0} von {1}",
+  "Доступно зараз": "Jetzt verfügbar",
+  "Стоп-кадр і фрагмент": "Standbild und Clip",
+  "Розкадровка картинкою, .txt і .csv": "Storyboard als Bild, .txt und .csv",
+  "Розборів": "Analysen",
+  "Кадрів усього": "Einstellungen gesamt",
+  "Середній перший кадр": "Erste Einstellung im Schnitt",
+  "Безкоштовний доступ": "Kostenloser Zugang",
+  "Повний доступ": "Voller Zugang",
+  "Налаштування": "Einstellungen",
+  "Змінити ім'я і фото": "Name und Foto ändern"
  },
  "pl": {
   "Вхід за кодом": "Wejście z kodem",
@@ -634,7 +658,19 @@ window.KADRO_I18N = {
   "Надсилаю заявку…": "Wysyłam zgłoszenie…",
   "Заявку надіслано. Ми відповімо на вказаний контакт.": "Zgłoszenie wysłane. Odpowiemy na podany kontakt.",
   "Не вдалося надіслати заявку. Перевір інтернет і спробуй ще раз.": "Nie udało się wysłać zgłoszenia. Sprawdź internet i spróbuj ponownie.",
-  "Наступна підказка": "Następna wskazówka"
+  "Наступна підказка": "Następna wskazówka",
+  "в розробці": "w budowie",
+  "Етап {0} з {1}": "Etap {0} z {1}",
+  "Доступно зараз": "Dostępne teraz",
+  "Стоп-кадр і фрагмент": "Stopklatka i fragment",
+  "Розкадровка картинкою, .txt і .csv": "Scenorys jako obraz, .txt i .csv",
+  "Розборів": "Analiz",
+  "Кадрів усього": "Ujęć łącznie",
+  "Середній перший кадр": "Średnie pierwsze ujęcie",
+  "Безкоштовний доступ": "Darmowy dostęp",
+  "Повний доступ": "Pełny dostęp",
+  "Налаштування": "Ustawienia",
+  "Змінити ім'я і фото": "Zmień imię i zdjęcie"
  },
  "es": {
   "Вхід за кодом": "Entrar con código",
@@ -846,7 +882,19 @@ window.KADRO_I18N = {
   "Надсилаю заявку…": "Enviando la solicitud…",
   "Заявку надіслано. Ми відповімо на вказаний контакт.": "Solicitud enviada. Responderemos al contacto indicado.",
   "Не вдалося надіслати заявку. Перевір інтернет і спробуй ще раз.": "No se pudo enviar la solicitud. Revisa tu conexión e inténtalo de nuevo.",
-  "Наступна підказка": "Siguiente consejo"
+  "Наступна підказка": "Siguiente consejo",
+  "в розробці": "en desarrollo",
+  "Етап {0} з {1}": "Etapa {0} de {1}",
+  "Доступно зараз": "Disponible ahora",
+  "Стоп-кадр і фрагмент": "Fotograma y clip",
+  "Розкадровка картинкою, .txt і .csv": "Guion gráfico como imagen, .txt y .csv",
+  "Розборів": "Análisis",
+  "Кадрів усього": "Planos en total",
+  "Середній перший кадр": "Primer plano medio",
+  "Безкоштовний доступ": "Acceso gratuito",
+  "Повний доступ": "Acceso completo",
+  "Налаштування": "Ajustes",
+  "Змінити ім'я і фото": "Cambiar nombre y foto"
  },
  "ru": {
   "Вхід за кодом": "Вход по коду",
@@ -1058,7 +1106,19 @@ window.KADRO_I18N = {
   "Надсилаю заявку…": "Отправляю заявку…",
   "Заявку надіслано. Ми відповімо на вказаний контакт.": "Заявка отправлена. Мы ответим на указанный контакт.",
   "Не вдалося надіслати заявку. Перевір інтернет і спробуй ще раз.": "Не удалось отправить заявку. Проверь интернет и попробуй ещё раз.",
-  "Наступна підказка": "Следующая подсказка"
+  "Наступна підказка": "Следующая подсказка",
+  "в розробці": "в разработке",
+  "Етап {0} з {1}": "Этап {0} из {1}",
+  "Доступно зараз": "Доступно сейчас",
+  "Стоп-кадр і фрагмент": "Стоп-кадр и фрагмент",
+  "Розкадровка картинкою, .txt і .csv": "Раскадровка картинкой, .txt и .csv",
+  "Розборів": "Разборов",
+  "Кадрів усього": "Кадров всего",
+  "Середній перший кадр": "Средний первый кадр",
+  "Безкоштовний доступ": "Бесплатный доступ",
+  "Повний доступ": "Полный доступ",
+  "Налаштування": "Настройки",
+  "Змінити ім'я і фото": "Изменить имя и фото"
  },
  "cs": {
   "Вхід за кодом": "Vstup s kódem",
@@ -1270,7 +1330,19 @@ window.KADRO_I18N = {
   "Надсилаю заявку…": "Odesílám poptávku…",
   "Заявку надіслано. Ми відповімо на вказаний контакт.": "Poptávka odeslána. Odpovíme na uvedený kontakt.",
   "Не вдалося надіслати заявку. Перевір інтернет і спробуй ще раз.": "Poptávku se nepodařilo odeslat. Zkontroluj připojení a zkus to znovu.",
-  "Наступна підказка": "Další tip"
+  "Наступна підказка": "Další tip",
+  "в розробці": "ve vývoji",
+  "Етап {0} з {1}": "Etapa {0} z {1}",
+  "Доступно зараз": "Dostupné teď",
+  "Стоп-кадр і фрагмент": "Stopsnímek a klip",
+  "Розкадровка картинкою, .txt і .csv": "Storyboard jako obrázek, .txt a .csv",
+  "Розборів": "Rozborů",
+  "Кадрів усього": "Záběrů celkem",
+  "Середній перший кадр": "Průměrný první záběr",
+  "Безкоштовний доступ": "Bezplatný přístup",
+  "Повний доступ": "Plný přístup",
+  "Налаштування": "Nastavení",
+  "Змінити ім'я і фото": "Změnit jméno a fotku"
  },
  "fr": {
   "Вхід за кодом": "Entrer avec un code",
@@ -1482,6 +1554,18 @@ window.KADRO_I18N = {
   "Надсилаю заявку…": "Envoi de la demande…",
   "Заявку надіслано. Ми відповімо на вказаний контакт.": "Demande envoyée. Nous répondrons au contact indiqué.",
   "Не вдалося надіслати заявку. Перевір інтернет і спробуй ще раз.": "La demande n'a pas pu être envoyée. Vérifie ta connexion et réessaie.",
-  "Наступна підказка": "Conseil suivant"
+  "Наступна підказка": "Conseil suivant",
+  "в розробці": "en cours",
+  "Етап {0} з {1}": "Étape {0} sur {1}",
+  "Доступно зараз": "Disponible maintenant",
+  "Стоп-кадр і фрагмент": "Image et extrait",
+  "Розкадровка картинкою, .txt і .csv": "Storyboard en image, .txt et .csv",
+  "Розборів": "Analyses",
+  "Кадрів усього": "Plans au total",
+  "Середній перший кадр": "Premier plan moyen",
+  "Безкоштовний доступ": "Accès gratuit",
+  "Повний доступ": "Accès complet",
+  "Налаштування": "Réglages",
+  "Змінити ім'я і фото": "Modifier le nom et la photo"
  }
 };

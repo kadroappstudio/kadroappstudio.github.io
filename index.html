@@ -87,7 +87,7 @@
       <p class="label">Мова</p>
       <button class="lang-row lang-btn" type="button" aria-haspopup="dialog"><span>Мова</span><i data-live>EN</i></button>
       <p class="label">Вигляд</p>
-      <button id="theme" type="button" data-live>Увімкнути режим читання</button>
+      <button type="button" class="theme-btn"><span data-live></span></button>
       <button id="install" type="button" hidden>Встановити додаток</button>
     </nav>
   </dialog>
@@ -145,7 +145,8 @@
       <div class="block">
         <p class="label reveal">Дорожня карта</p>
         <h2 class="reveal">Як розвиватиметься студія</h2>
-        <ol class="route"><li class="reveal done"><svg class="pin" aria-hidden="true" width="26" height="32" viewBox="0 0 26 32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 30s10-9.2 10-17A10 10 0 0 0 3 13c0 7.8 10 17 10 17z"/><circle cx="13" cy="13" r="3.6"/></svg><span class="state">працює</span><h3>Розкадровка з файлу</h3><p class="mute">Склейки, тривалість кадрів, темп. Темна тема і режим читання. Встановлення як додаток.</p></li><li class="reveal"><svg class="pin" aria-hidden="true" width="26" height="32" viewBox="0 0 26 32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 30s10-9.2 10-17A10 10 0 0 0 3 13c0 7.8 10 17 10 17z"/><circle cx="13" cy="13" r="3.6"/></svg><span class="state">далі</span><h3>Розбір словами</h3><p class="mute">Хук, монтаж, анімації, переходи й утримання словами.</p></li><li class="reveal"><svg class="pin" aria-hidden="true" width="26" height="32" viewBox="0 0 26 32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 30s10-9.2 10-17A10 10 0 0 0 3 13c0 7.8 10 17 10 17z"/><circle cx="13" cy="13" r="3.6"/></svg><span class="state">далі</span><h3>Сценарій під себе</h3><p class="mute">Описуєш, який монтаж хочеш, і отримуєш сценарій та розкадровку.</p></li><li class="reveal"><svg class="pin" aria-hidden="true" width="26" height="32" viewBox="0 0 26 32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 30s10-9.2 10-17A10 10 0 0 0 3 13c0 7.8 10 17 10 17z"/><circle cx="13" cy="13" r="3.6"/></svg><span class="state">далі</span><h3>Тренди</h3><p class="mute">Що зараз залітає у твоїй ніші.</p></li><li class="reveal"><svg class="pin" aria-hidden="true" width="26" height="32" viewBox="0 0 26 32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 30s10-9.2 10-17A10 10 0 0 0 3 13c0 7.8 10 17 10 17z"/><circle cx="13" cy="13" r="3.6"/></svg><span class="state">далі</span><h3>Вхід через Google, Apple або Facebook, підписка і кредити</h3><p class="mute">Особистий кабінет і платні функції.</p></li><li class="reveal"><svg class="pin" aria-hidden="true" width="26" height="32" viewBox="0 0 26 32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 30s10-9.2 10-17A10 10 0 0 0 3 13c0 7.8 10 17 10 17z"/><circle cx="13" cy="13" r="3.6"/></svg><span class="state">далі</span><h3>Генерація відео</h3><p class="mute">Підключення моделей, які роблять кадри й анімації.</p></li><li class="reveal"><svg class="pin" aria-hidden="true" width="26" height="32" viewBox="0 0 26 32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 30s10-9.2 10-17A10 10 0 0 0 3 13c0 7.8 10 17 10 17z"/><circle cx="13" cy="13" r="3.6"/></svg><span class="state">далі</span><h3>Плагін для Claude Code і автопублікація</h3><p class="mute">Команда агентів у терміналі та чернетки в Instagram і TikTok.</p></li></ol>
+        <div class="stage reveal"><span id="stage-text" class="mono small" data-live></span><div class="bar"><div id="stage-fill"></div></div></div>
+        <ol class="route"><li class="reveal done"><svg class="pin" aria-hidden="true" width="26" height="32" viewBox="0 0 26 32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 30s10-9.2 10-17A10 10 0 0 0 3 13c0 7.8 10 17 10 17z"/><circle cx="13" cy="13" r="3.6"/></svg><span class="state" data-live>працює</span><h3>Розкадровка з файлу</h3><p class="mute">Склейки, тривалість кадрів, темп. Темна тема і режим читання. Встановлення як додаток.</p></li><li class="reveal"><svg class="pin" aria-hidden="true" width="26" height="32" viewBox="0 0 26 32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 30s10-9.2 10-17A10 10 0 0 0 3 13c0 7.8 10 17 10 17z"/><circle cx="13" cy="13" r="3.6"/></svg><span class="state" data-live>далі</span><h3>Розбір словами</h3><p class="mute">Хук, монтаж, анімації, переходи й утримання словами.</p></li><li class="reveal"><svg class="pin" aria-hidden="true" width="26" height="32" viewBox="0 0 26 32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 30s10-9.2 10-17A10 10 0 0 0 3 13c0 7.8 10 17 10 17z"/><circle cx="13" cy="13" r="3.6"/></svg><span class="state" data-live>далі</span><h3>Сценарій під себе</h3><p class="mute">Описуєш, який монтаж хочеш, і отримуєш сценарій та розкадровку.</p></li><li class="reveal"><svg class="pin" aria-hidden="true" width="26" height="32" viewBox="0 0 26 32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 30s10-9.2 10-17A10 10 0 0 0 3 13c0 7.8 10 17 10 17z"/><circle cx="13" cy="13" r="3.6"/></svg><span class="state" data-live>далі</span><h3>Тренди</h3><p class="mute">Що зараз залітає у твоїй ніші.</p></li><li class="reveal"><svg class="pin" aria-hidden="true" width="26" height="32" viewBox="0 0 26 32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 30s10-9.2 10-17A10 10 0 0 0 3 13c0 7.8 10 17 10 17z"/><circle cx="13" cy="13" r="3.6"/></svg><span class="state" data-live>далі</span><h3>Вхід через Google, Apple або Facebook, підписка і кредити</h3><p class="mute">Особистий кабінет і платні функції.</p></li><li class="reveal"><svg class="pin" aria-hidden="true" width="26" height="32" viewBox="0 0 26 32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 30s10-9.2 10-17A10 10 0 0 0 3 13c0 7.8 10 17 10 17z"/><circle cx="13" cy="13" r="3.6"/></svg><span class="state" data-live>далі</span><h3>Генерація відео</h3><p class="mute">Підключення моделей, які роблять кадри й анімації.</p></li><li class="reveal"><svg class="pin" aria-hidden="true" width="26" height="32" viewBox="0 0 26 32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 30s10-9.2 10-17A10 10 0 0 0 3 13c0 7.8 10 17 10 17z"/><circle cx="13" cy="13" r="3.6"/></svg><span class="state" data-live>далі</span><h3>Плагін для Claude Code і автопублікація</h3><p class="mute">Команда агентів у терміналі та чернетки в Instagram і TikTok.</p></li></ol>
       </div>
 
       <div class="block panel pad cta reveal">
@@ -169,6 +170,10 @@
           <input id="file" type="file" accept="video/*">
           <p id="file-name" class="mono small" data-live></p>
           <p class="mute small">Підходить лише файл: збережи відео, яке тобі сподобалося, на пристрій і вибери його тут. На комп'ютері файл можна просто перетягнути на цю сторінку.</p>
+          <div class="panel pad avail">
+            <p class="label">Доступно зараз</p>
+            <ul><li><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 11.5l4.2 4.2L17.5 6.5"/></svg><span>Розкадровка з файлу</span></li><li><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 11.5l4.2 4.2L17.5 6.5"/></svg><span>Кожен кадр окремо</span></li><li><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 11.5l4.2 4.2L17.5 6.5"/></svg><span>Стоп-кадр і фрагмент</span></li><li><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 11.5l4.2 4.2L17.5 6.5"/></svg><span>Ритм монтажу</span></li><li><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 11.5l4.2 4.2L17.5 6.5"/></svg><span>Розкадровка картинкою, .txt і .csv</span></li></ul>
+          </div>
           <label for="sens" class="label">Чутливість до склейок</label>
           <input id="sens" type="range" min="1" max="5" step="1" value="3">
           <div class="row between small mute"><span>менше склейок</span><span>більше склейок</span></div>
@@ -250,13 +255,13 @@
       <p class="label">Дорожня карта</p>
       <h1>Що вже працює і що буде далі</h1>
       <ol class="road">
-        <li class="panel card done"><span class="state">працює</span><h3>Розкадровка з файлу</h3><p class="mute">Склейки, тривалість кадрів, темп. Темна тема і режим читання. Встановлення як додаток.</p></li>
-        <li class="panel card"><span class="state">далі</span><h3>Розбір словами</h3><p class="mute">Хук, монтаж, анімації, переходи й утримання словами.</p></li>
-        <li class="panel card"><span class="state">далі</span><h3>Сценарій під себе</h3><p class="mute">Описуєш, який монтаж хочеш, і отримуєш сценарій та розкадровку.</p></li>
-        <li class="panel card"><span class="state">далі</span><h3>Тренди</h3><p class="mute">Що зараз залітає у твоїй ніші.</p></li>
-        <li class="panel card"><span class="state">далі</span><h3>Вхід через Google, Apple або Facebook, підписка і кредити</h3><p class="mute">Особистий кабінет і платні функції.</p></li>
-        <li class="panel card"><span class="state">далі</span><h3>Генерація відео</h3><p class="mute">Підключення моделей, які роблять кадри й анімації.</p></li>
-        <li class="panel card"><span class="state">далі</span><h3>Плагін для Claude Code і автопублікація</h3><p class="mute">Команда агентів у терміналі та чернетки в Instagram і TikTok.</p></li>
+        <li class="panel card done"><span class="state" data-live>працює</span><h3>Розкадровка з файлу</h3><p class="mute">Склейки, тривалість кадрів, темп. Темна тема і режим читання. Встановлення як додаток.</p></li>
+        <li class="panel card"><span class="state" data-live>далі</span><h3>Розбір словами</h3><p class="mute">Хук, монтаж, анімації, переходи й утримання словами.</p></li>
+        <li class="panel card"><span class="state" data-live>далі</span><h3>Сценарій під себе</h3><p class="mute">Описуєш, який монтаж хочеш, і отримуєш сценарій та розкадровку.</p></li>
+        <li class="panel card"><span class="state" data-live>далі</span><h3>Тренди</h3><p class="mute">Що зараз залітає у твоїй ніші.</p></li>
+        <li class="panel card"><span class="state" data-live>далі</span><h3>Вхід через Google, Apple або Facebook, підписка і кредити</h3><p class="mute">Особистий кабінет і платні функції.</p></li>
+        <li class="panel card"><span class="state" data-live>далі</span><h3>Генерація відео</h3><p class="mute">Підключення моделей, які роблять кадри й анімації.</p></li>
+        <li class="panel card"><span class="state" data-live>далі</span><h3>Плагін для Claude Code і автопублікація</h3><p class="mute">Команда агентів у терміналі та чернетки в Instagram і TikTok.</p></li>
       </ol>
     </section>
 
@@ -268,18 +273,33 @@
       <p class="mute small">Список зберігається лише на цьому пристрої.</p>
     </section>
 
-    <section id="v-profile" class="view" hidden>
+    <section id="v-profile" class="view profile-view" hidden>
       <p class="label">Профіль</p>
-      <h1>Твоє ім'я і фото в студії</h1>
-      <div class="panel pad profile">
-        <span class="round avatar huge"><img id="ava-prof" alt="" hidden><span id="ava-prof-letter">K</span></span>
+      <div class="panel pcard">
+        <span class="round avatar huge ring"><img id="ava-prof" alt="" hidden><span id="ava-prof-letter">K</span></span>
+        <div class="pcard-text"><h1 id="p-name" data-live>Гість</h1><span id="p-plan" class="state" data-live></span></div>
+      </div>
+      <div class="pstats">
+        <div class="panel stat"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="14" height="16" rx="2.5"/><path d="M8 3v16M14 3v16M4 8h4M4 14h4M14 8h4M14 14h4"/></svg><span class="label">Розборів</span><b id="ps-n" data-live>0</b></div>
+        <div class="panel stat"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="5" height="10" rx="1.2"/><rect x="9.5" y="6" width="3" height="10" rx="1.2"/><rect x="14" y="6" width="5" height="10" rx="1.2"/></svg><span class="label">Кадрів усього</span><b id="ps-shots" data-live>0</b></div>
+        <div class="panel stat"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M11 6.5V11l3 2"/></svg><span class="label">Середній перший кадр</span><b id="ps-first" data-live>—</b></div>
+      </div>
+      <p class="label">Налаштування</p>
+      <div class="panel plist">
+        <a href="#works"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="12" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="12" width="7" height="7" rx="1.5"/><rect x="12" y="12" width="7" height="7" rx="1.5"/></svg><span>Мої розбори</span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l6 6-6 6"/></svg></a>
+        <button type="button" class="lang-btn"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M3 11h16M11 3c2.6 2.6 2.6 13.4 0 16M11 3c-2.6 2.6-2.6 13.4 0 16"/></svg><span>Мова</span><i data-live>EN</i><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l6 6-6 6"/></svg></button>
+        <button type="button" class="theme-btn"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="3.6"/><path d="M11 2.5v2.2M11 17.3v2.2M2.5 11h2.2M17.3 11h2.2M5 5l1.5 1.5M15.5 15.5L17 17M5 17l1.5-1.5M15.5 6.5L17 5"/></svg><span data-live></span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l6 6-6 6"/></svg></button>
+        <a href="#order"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="16" height="12" rx="2.5"/><path d="M4 7l7 5 7-5"/></svg><span>Замовити</span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l6 6-6 6"/></svg></a>
+      </div>
+      <details class="panel pad pedit">
+        <summary><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18l1-4L15 4l3 3L8 17z"/><path d="M13 6l3 3"/></svg><span>Змінити ім'я і фото</span></summary>
         <label for="pname" class="label">Ім'я або нік</label>
         <input id="pname" type="text" maxlength="40" autocomplete="nickname">
         <label for="pphoto" class="label">Фото</label>
         <input id="pphoto" type="file" accept="image/*">
         <button id="psave" class="btn" type="button">Зберегти</button>
         <p id="psaved" class="mute small" role="status" hidden>Збережено.</p>
-      </div>
+      </details>
       <p class="mute small">Поки що профіль зберігається лише на цьому пристрої. Вхід через Google, Apple або Facebook, рейтинг і роботи інших учасників з'являться разом з акаунтами.</p>
     </section>
 
@@ -313,7 +333,7 @@
       <h3>3. Access codes and paid features</h3><p>Some features need an access code or, later, a subscription. A code is personal: do not share or resell it. We may switch off a code that is shared publicly.</p>
       <h3>4. Accuracy</h3><p>Cut detection is automatic and can miss a cut or mark an extra one. The results are a working aid, not a guarantee of how a video will perform.</p>
       <h3>5. Availability</h3><p>The service is provided as it is. We may change, pause or remove features. We are not liable for indirect losses that arise from using the service, to the extent the law allows.</p>
-      <h3>6. Contact</h3><p>Questions about these terms: use the <a href="#order">contact form</a>.</p>
+      <h3>6. Who we are</h3><p>Kadro Studio is run from Prague, Czech Republic. Questions about these terms: use the <a href="#order">contact form</a>.</p>
     </section>
     <section id="v-privacy" class="view legal" hidden data-live>
       <p class="label">Legal</p><h1>Privacy policy</h1><p class="mute small">Last updated: 27 December 2026</p>

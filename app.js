@@ -131,18 +131,18 @@ $('gate-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const ok = ACCESS_HASHES.includes(await sha256($('code').value.trim().toUpperCase()));
   $('gate-err').hidden = ok;
-  if (ok) { store.set('kadro-access', '1'); $('gate').hidden = true; const f = pendingFile; pendingFile = null; if (f) analyze(f); }
+  if (ok) { store.set('kadro-access', '1'); paintProfile(); $('gate').hidden = true; const f = pendingFile; pendingFile = null; if (f) analyze(f); }
 });
 
 // ---- Тема ----
 function setTheme(read) {
   if (read) document.documentElement.dataset.theme = 'read';
   else delete document.documentElement.dataset.theme;
-  $('theme').textContent = read ? t('Увімкнути темну тему') : t('Увімкнути режим читання');
+  for (const b of document.querySelectorAll('.theme-btn [data-live]')) b.textContent = read ? t('Увімкнути темну тему') : t('Увімкнути режим читання');
   document.querySelector('meta[name="theme-color"]').content = read ? '#e6e4de' : '#07080a';
   store.set('kadro-theme', read ? 'read' : 'dark');
 }
-$('theme').addEventListener('click', () => setTheme(document.documentElement.dataset.theme !== 'read'));
+for (const b of document.querySelectorAll('.theme-btn')) b.addEventListener('click', () => setTheme(document.documentElement.dataset.theme !== 'read'));
 
 // ---- Навігація ----
 const VIEWS = ['start', 'rozbir', 'works', 'guide', 'roadmap', 'profile', 'order', 'terms', 'privacy', 'refunds'];
@@ -155,6 +155,7 @@ function route() {
   }
   if ($('menu').open) $('menu').close();
   if (name === 'works') renderWorks();
+  if (name === 'profile') paintProfile();
   window.scrollTo(0, 0);
 }
 addEventListener('hashchange', route);
@@ -187,7 +188,10 @@ let pendingPhoto = null;
 function paintProfile() {
   const name = store.get('kadro-name') || '';
   const photo = store.get('kadro-photo');
-  $('who-name').textContent = name || t('Гість');
+  $('who-name').textContent = name || t('Гість'); $('p-name').textContent = name || t('Гість');
+  $('p-plan').textContent = hasAccess() ? t('Повний доступ') : t('Безкоштовний доступ'); $('p-plan').classList.toggle('on', hasAccess());
+  { const w = loadWorks(), shots = w.reduce((a, x) => a + x.shots, 0); $('ps-n').textContent = w.length; $('ps-shots').textContent = shots; $('ps-first').textContent = w.length ? t('{0} с', fmt(w.reduce((a, x) => a + x.first, 0) / w.length)) : '—'; }
+  paintRoad();
   $('pname').value = name;
   for (const k of ['top', 'menu', 'prof']) {
     $('ava-' + k).hidden = !photo; if (photo) $('ava-' + k).src = photo;
@@ -235,6 +239,16 @@ if ('IntersectionObserver' in window) {
   document.documentElement.classList.add('io');
   const ro = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('seen'); ro.unobserve(e.target); } }), { threshold: 0.15 });
   document.querySelectorAll('.reveal').forEach((el) => ro.observe(el));
+}
+
+// ---- Дорожня карта: номер етапу, який зараз у розробці (0 — перший). Змінюється одним числом. ----
+const ROAD_STAGE = 1;
+function paintRoad() {
+  for (const list of document.querySelectorAll('.route, .road')) [...list.children].forEach((li, i) => {
+    li.classList.toggle('done', i < ROAD_STAGE); li.classList.toggle('wip', i === ROAD_STAGE);
+    li.querySelector('.state').textContent = i < ROAD_STAGE ? t('працює') : i === ROAD_STAGE ? t('в розробці') : t('далі'); });
+  const n = document.querySelector('.route').children.length;
+  $('stage-text').textContent = t('Етап {0} з {1}', ROAD_STAGE + 1, n); $('stage-fill').style.width = Math.round((ROAD_STAGE + 0.5) / n * 100) + '%';
 }
 
 // ---- Перший екран зникає під час гортання ----
