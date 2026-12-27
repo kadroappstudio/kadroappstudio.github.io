@@ -209,7 +209,8 @@ window.KADRO_I18N = {
   "Форма ще підключається. Зовсім скоро заявки надходитимуть нам на пошту.": "The form is still being connected. Requests will reach our inbox very soon.",
   "Надсилаю заявку…": "Sending the request…",
   "Заявку надіслано. Ми відповімо на вказаний контакт.": "Request sent. We will reply to the contact you gave.",
-  "Не вдалося надіслати заявку. Перевір інтернет і спробуй ще раз.": "The request could not be sent. Check your connection and try again."
+  "Не вдалося надіслати заявку. Перевір інтернет і спробуй ще раз.": "The request could not be sent. Check your connection and try again.",
+  "Наступна підказка": "Next tip"
  },
  "de": {
   "Вхід за кодом": "Anmeldung mit Code",
@@ -420,7 +421,8 @@ window.KADRO_I18N = {
   "Форма ще підключається. Зовсім скоро заявки надходитимуть нам на пошту.": "Das Formular wird noch angebunden. Anfragen erreichen uns sehr bald per E-Mail.",
   "Надсилаю заявку…": "Anfrage wird gesendet…",
   "Заявку надіслано. Ми відповімо на вказаний контакт.": "Anfrage gesendet. Wir antworten an den angegebenen Kontakt.",
-  "Не вдалося надіслати заявку. Перевір інтернет і спробуй ще раз.": "Die Anfrage konnte nicht gesendet werden. Prüfe deine Verbindung und versuche es erneut."
+  "Не вдалося надіслати заявку. Перевір інтернет і спробуй ще раз.": "Die Anfrage konnte nicht gesendet werden. Prüfe deine Verbindung und versuche es erneut.",
+  "Наступна підказка": "Nächster Tipp"
  },
  "pl": {
   "Вхід за кодом": "Wejście z kodem",
@@ -631,7 +633,8 @@ window.KADRO_I18N = {
   "Форма ще підключається. Зовсім скоро заявки надходитимуть нам на пошту.": "Formularz jest jeszcze podłączany. Już wkrótce zgłoszenia będą trafiać na naszą pocztę.",
   "Надсилаю заявку…": "Wysyłam zgłoszenie…",
   "Заявку надіслано. Ми відповімо на вказаний контакт.": "Zgłoszenie wysłane. Odpowiemy na podany kontakt.",
-  "Не вдалося надіслати заявку. Перевір інтернет і спробуй ще раз.": "Nie udało się wysłać zgłoszenia. Sprawdź internet i spróbuj ponownie."
+  "Не вдалося надіслати заявку. Перевір інтернет і спробуй ще раз.": "Nie udało się wysłać zgłoszenia. Sprawdź internet i spróbuj ponownie.",
+  "Наступна підказка": "Następna wskazówka"
  },
  "es": {
   "Вхід за кодом": "Entrar con código",
@@ -842,7 +845,8 @@ window.KADRO_I18N = {
   "Форма ще підключається. Зовсім скоро заявки надходитимуть нам на пошту.": "El formulario aún se está conectando. Muy pronto las solicitudes llegarán a nuestro correo.",
   "Надсилаю заявку…": "Enviando la solicitud…",
   "Заявку надіслано. Ми відповімо на вказаний контакт.": "Solicitud enviada. Responderemos al contacto indicado.",
-  "Не вдалося надіслати заявку. Перевір інтернет і спробуй ще раз.": "No se pudo enviar la solicitud. Revisa tu conexión e inténtalo de nuevo."
+  "Не вдалося надіслати заявку. Перевір інтернет і спробуй ще раз.": "No se pudo enviar la solicitud. Revisa tu conexión e inténtalo de nuevo.",
+  "Наступна підказка": "Siguiente consejo"
  },
  "ru": {
   "Вхід за кодом": "Вход по коду",
@@ -1053,7 +1057,8 @@ window.KADRO_I18N = {
   "Форма ще підключається. Зовсім скоро заявки надходитимуть нам на пошту.": "Форма ещё подключается. Совсем скоро заявки будут приходить нам на почту.",
   "Надсилаю заявку…": "Отправляю заявку…",
   "Заявку надіслано. Ми відповімо на вказаний контакт.": "Заявка отправлена. Мы ответим на указанный контакт.",
-  "Не вдалося надіслати заявку. Перевір інтернет і спробуй ще раз.": "Не удалось отправить заявку. Проверь интернет и попробуй ещё раз."
+  "Не вдалося надіслати заявку. Перевір інтернет і спробуй ще раз.": "Не удалось отправить заявку. Проверь интернет и попробуй ещё раз.",
+  "Наступна підказка": "Следующая подсказка"
  },
  "cs": {
   "Вхід за кодом": "Vstup s kódem",
@@ -1264,7 +1269,8 @@ window.KADRO_I18N = {
   "Форма ще підключається. Зовсім скоро заявки надходитимуть нам на пошту.": "Formulář se ještě připojuje. Poptávky nám brzy začnou chodit do e-mailu.",
   "Надсилаю заявку…": "Odesílám poptávku…",
   "Заявку надіслано. Ми відповімо на вказаний контакт.": "Poptávka odeslána. Odpovíme na uvedený kontakt.",
-  "Не вдалося надіслати заявку. Перевір інтернет і спробуй ще раз.": "Poptávku se nepodařilo odeslat. Zkontroluj připojení a zkus to znovu."
+  "Не вдалося надіслати заявку. Перевір інтернет і спробуй ще раз.": "Poptávku se nepodařilo odeslat. Zkontroluj připojení a zkus to znovu.",
+  "Наступна підказка": "Další tip"
  },
  "fr": {
   "Вхід за кодом": "Entrer avec un code",
@@ -1475,6 +1481,7 @@ window.KADRO_I18N = {
   "Форма ще підключається. Зовсім скоро заявки надходитимуть нам на пошту.": "Le formulaire est encore en cours de connexion. Les demandes arriveront très bientôt dans notre boîte mail.",
   "Надсилаю заявку…": "Envoi de la demande…",
   "Заявку надіслано. Ми відповімо на вказаний контакт.": "Demande envoyée. Nous répondrons au contact indiqué.",
-  "Не вдалося надіслати заявку. Перевір інтернет і спробуй ще раз.": "La demande n'a pas pu être envoyée. Vérifie ta connexion et réessaie."
+  "Не вдалося надіслати заявку. Перевір інтернет і спробуй ще раз.": "La demande n'a pas pu être envoyée. Vérifie ta connexion et réessaie.",
+  "Наступна підказка": "Conseil suivant"
  }
 };

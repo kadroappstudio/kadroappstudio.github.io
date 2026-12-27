@@ -381,3 +381,54 @@ input[type="range"] { width: 100%; accent-color: var(--concrete); min-height: 32
 .foot { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; color: var(--mute); padding-top: 8px; border-top: 1px solid var(--line); }
 .foot a { min-height: 44px; display: inline-flex; align-items: center; color: var(--mute); }
 .foot span { margin-left: auto; align-self: center; }
+
+/* --- кольорове світло за склом --- */
+.orb { position: fixed; z-index: -1; border-radius: 50%; filter: blur(90px); pointer-events: none; }
+.orb.a { left: -8%; top: 6%; width: 46vw; height: 46vw; max-width: 620px; max-height: 620px; background: rgba(64, 150, 255, 0.34); }
+.orb.b { right: -10%; top: 46%; width: 40vw; height: 40vw; max-width: 560px; max-height: 560px; background: rgba(255, 132, 48, 0.26); }
+:root[data-theme="read"] .orb.a { background: rgba(64, 150, 255, 0.16); } :root[data-theme="read"] .orb.b { background: rgba(255, 132, 48, 0.14); }
+body { position: relative; z-index: 0; }
+.glow { display: none; }
+.panel { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 20px 50px -30px rgba(0, 0, 0, 0.55); }
+:root { --panel: rgba(255, 255, 255, 0.06); }
+:root[data-theme="read"] { --panel: rgba(255, 255, 255, 0.62); --blur: blur(24px); }
+/* --- перший екран: назва по центру на весь екран, зникає під час гортання --- */
+.home { gap: 72px; }
+.hero2 { min-height: calc(100svh - 150px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; opacity: calc(1 - var(--p, 0) * 1.5); transform: translateY(calc(var(--p, 0) * -70px)) scale(calc(1 - var(--p, 0) * 0.12)); filter: blur(calc(var(--p, 0) * 12px)); }
+.hero2 .glass-word { font-size: clamp(56px, 13.5vw, 210px); }
+.hero2 .scroll-hint { margin-top: 30px; }
+.statement { display: flex; flex-direction: column; align-items: center; gap: 22px; text-align: center; }
+.statement .hero-sub { font-size: clamp(28px, 5vw, 64px); max-width: 20ch; }
+.statement .lead { max-width: 56ch; }
+.statement .row { justify-content: center; }
+.statement .ai { text-align: left; margin-top: 14px; }
+.block > .label, .block > h2 { align-self: center; text-align: center; }
+.grid3 .reveal:nth-child(2), .locks .reveal:nth-child(2) { transition-delay: 0.12s; } .grid3 .reveal:nth-child(3), .locks .reveal:nth-child(3) { transition-delay: 0.24s; } .locks .reveal:nth-child(4) { transition-delay: 0.36s; }
+/* --- дорожня карта як маршрут --- */
+.route { list-style: none; margin: 0 auto; padding: 0; width: 100%; max-width: 860px; display: flex; flex-direction: column; }
+.route li { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 26px 26px 34px 62px; border-left: 2px dashed var(--line); }
+.route li .pin { position: absolute; left: -14px; top: 22px; color: var(--mute); background: var(--bg); border-radius: 50%; }
+.route li.done .pin { color: var(--ink); filter: drop-shadow(0 0 10px rgba(255, 132, 48, 0.9)); }
+.route li.done { border-left-style: solid; border-left-color: var(--concrete); }
+.route li:last-child { border-left-color: transparent; }
+@media (min-width: 860px) {
+  .route li { width: 50%; }
+  .route li:nth-child(odd) { align-self: flex-start; padding: 26px 62px 34px 26px; text-align: right; align-items: flex-end; border-left: 0; border-right: 2px dashed var(--line); border-bottom: 2px dashed var(--line); border-bottom-right-radius: 46px; }
+  .route li:nth-child(odd) .pin { left: auto; right: -14px; }
+  .route li:nth-child(even) { align-self: flex-end; margin-left: -2px; border-bottom: 2px dashed var(--line); border-bottom-left-radius: 46px; }
+  .route li:last-child { border-bottom: 0; border-left-color: var(--line); border-right-color: var(--line); }
+  .route li.done { border-right-style: solid; border-right-color: var(--concrete); border-bottom-color: var(--line); }
+}
+/* --- кнопка підказок --- */
+.tip-btn { position: fixed; z-index: 6; right: 22px; bottom: 22px; font-family: Georgia, serif; font-style: italic; font-size: 20px; }
+.tip-pop { width: min(320px, calc(100% - 24px)); padding: 16px; }
+.tip-pop p { margin-bottom: 10px; }
+@media (max-width: 720px) { .tip-btn { right: 14px; bottom: calc(96px + env(safe-area-inset-bottom)); } }
+@media (prefers-reduced-motion: no-preference) {
+  .orb.a { animation: drift 22s ease-in-out infinite alternate; } .orb.b { animation: drift 28s ease-in-out infinite alternate-reverse; }
+  .hero2 .glass-word { animation: glass-in 1.1s cubic-bezier(0.2, 1.2, 0.3, 1) backwards, shine2 5.5s 1.4s ease-in-out infinite; }
+  .hero2 .label, .hero2 .scroll-hint { animation: fade 0.8s 0.7s backwards; }
+  .tip-btn { animation: pulse 3.2s 4s ease-in-out 3; }
+}
+@keyframes drift { to { transform: translate(8vw, 6vh) scale(1.15); } }
+@keyframes pulse { 50% { box-shadow: 0 0 0 10px rgba(255, 255, 255, 0.08); } }

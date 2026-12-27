@@ -237,6 +237,18 @@ if ('IntersectionObserver' in window) {
   document.querySelectorAll('.reveal').forEach((el) => ro.observe(el));
 }
 
+// ---- Перший екран зникає під час гортання ----
+{ const hero = document.querySelector('.hero2'); let raf = 0;
+  const upd = () => { raf = 0; hero.style.setProperty('--p', Math.max(0, Math.min(1, scrollY / (innerHeight * 0.7))).toFixed(3)); };
+  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true }); }
+
+// ---- Підказки під кнопкою «i» ----
+{ const TIPS = [['Хук', 'Подивись на довжину першого кадру. Якщо він тягнеться, а нічого не відбувається, глядач гортає далі: спробуй вкоротити його або почати з дії.'], ['Ритм', 'Порівняй першу й другу половину ролика. Коли склейки до кінця частішають, відео розганяється і його легше додивитися.'], ['Найдовший кадр', 'Знайди найдовший кадр у розборі. Він має бути найсильнішим у ролику; якщо ні, розріж його надвоє.'], ['Свій ролик', 'Скопіюй розкадровку текстом і знімай під неї: ті самі тривалості, але свої кадри й свій текст.']];
+  let n = 0; const show = () => { $('tip-title').textContent = t(TIPS[n][0]); $('tip-text').textContent = t(TIPS[n][1]); };
+  $('tip-btn').addEventListener('click', () => { const pop = $('tip-pop'), r = $('tip-btn').getBoundingClientRect(); show(); pop.showModal(); pop.style.left = Math.max(8, r.right - pop.offsetWidth) + 'px'; pop.style.top = Math.max(8, r.top - pop.offsetHeight - 10) + 'px'; });
+  $('tip-next').addEventListener('click', () => { n = (n + 1) % TIPS.length; show(); });
+  $('tip-pop').addEventListener('click', (e) => { if (e.target === $('tip-pop')) $('tip-pop').close(); }); }
+
 // ---- Замовлення ----
 const orderLink = (text) => ORDER_URL ? ORDER_URL + (text ? (ORDER_URL.includes('?') ? '&' : '?') + 'text=' + encodeURIComponent(text) : '') : '#order';
 for (const a of document.querySelectorAll('[data-order]')) { a.href = orderLink(''); if (ORDER_URL) { a.target = '_blank'; a.rel = 'noopener'; } }
