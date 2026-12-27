@@ -560,3 +560,8 @@ a.panel.card { color: var(--ink); text-decoration: none; }
 .credit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 20px; } .credit-grid > div { display: flex; flex-direction: column; gap: 6px; padding-top: 14px; border-top: 1px solid var(--line); }
 @media (prefers-reduced-motion: no-preference) { .film-f { transition: transform 0.35s cubic-bezier(0.2, 1, 0.3, 1), background-color 0.3s, color 0.3s; transform: scale(0.94); } .film-f.on { transform: none; } }
 @media (min-width: 721px) { .film { -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); } }
+
+/* --- знак біля назви --- */
+a.brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; }
+a.brand img { display: block; border-radius: 9px; }
+@media (max-width: 374px) { a.brand { font-size: 16px; gap: 7px; } a.brand img { width: 26px; height: 26px; } .top { gap: 8px; flex-wrap: nowrap; } .top .tools { flex-wrap: nowrap; gap: 6px; } a.brand span { white-space: nowrap; } }
