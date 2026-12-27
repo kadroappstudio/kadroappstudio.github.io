@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.goatcounter.com; media-src 'self' blob:; connect-src 'self' https://api.web3forms.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://api.web3forms.com https://cloudflareinsights.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Kadro Studio</title>
 <meta name="description" content="Kadro Studio розбирає відео на кадри: склейки, ритм, довжина хука.">
@@ -398,7 +398,7 @@
       <h3>What stays on your device</h3><p>The video you analyse is processed in your browser and is not sent to us. Your access status, language, theme, profile name and photo, and the list of your breakdowns are stored only in your browser's local storage. Clearing site data removes them.</p>
       <h3>What we receive</h3><p>If you send the contact form, we receive the name, contact detail and message you typed. The form is delivered to our email by the form service Web3Forms. We use these details only to answer you.</p>
       <h3>Third parties</h3><p>The site is hosted on GitHub Pages and loads fonts from Google Fonts. Both receive technical data such as your IP address when the page loads. We do not use advertising trackers.</p>
-      <p id="stats-policy" hidden>We count visits with GoatCounter. It receives the name of the section you opened, the page you came from, your screen size and browser type. It sets no cookies and never receives your videos or breakdowns. Browsers that send Do Not Track or Global Privacy Control are not counted.</p>
+      <p>We count visits with Cloudflare Web Analytics. It receives the page address, the page you came from, your browser and device type, your country and page loading times. It sets no cookies, and it never receives your videos or breakdowns.</p>
       <h3>Your rights</h3><p>You can ask us what we hold about you, and ask us to correct or delete it, through the <a href="#order">contact form</a>.</p>
     </section>
     <section id="v-refunds" class="view legal" hidden data-live>
@@ -436,5 +436,6 @@
 <dialog id="langpop" class="langpop" aria-label="Мова"><div class="langs"></div></dialog>
 <script src="i18n.js"></script>
 <script src="app.js"></script>
+<!-- Cloudflare Web Analytics: ключ публічний за задумом --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "1a4eeb6ab06d4c3391ce2d97f5ca5468"}'></script>
 </body>
 </html>
