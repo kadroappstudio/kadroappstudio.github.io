@@ -23,7 +23,7 @@ create index on public.breakdowns (user_id, created_at desc);
 create table public.access_codes (hash text primary key check (hash ~ '^[0-9a-f]{64}$'), max_uses int not null default 1 check (max_uses > 0));
 create table public.code_uses (hash text not null references public.access_codes on delete cascade, user_id uuid not null references auth.users on delete cascade, used_at timestamptz not null default now(), primary key (hash, user_id));
 create table public.code_attempts (user_id uuid not null references auth.users on delete cascade, at timestamptz not null default now());
-create table public.ai_runs (id bigint generated always as identity primary key, user_id uuid not null references auth.users on delete cascade, kind text not null check (kind in ('hook', 'post')), at timestamptz not null default now());
+create table public.ai_runs (id bigint generated always as identity primary key, user_id uuid not null references auth.users on delete cascade, kind text not null check (kind in ('hook', 'post', 'ideas')), at timestamptz not null default now());
 create index on public.code_attempts (user_id, at);
 create index on public.ai_runs (user_id, at);
 
@@ -100,12 +100,12 @@ begin
   return 'ok';
 end $$;
 
--- ШІ за добу. Розбір хука: 3, з повним доступом 20. Пост для X: лише pro, 30. Викликає тільки серверна функція.
+-- ШІ за добу. Розбір хука: 3, з повним доступом 20. Пост для X: лише pro, 30. Ідеї під нішу: з повним доступом, 10. Викликає тільки серверна функція.
 create function public.take_ai_run(p_user uuid, p_kind text) returns bigint language plpgsql security definer set search_path = '' as $$
 declare lim int; rid bigint;
 begin
   perform pg_advisory_xact_lock(hashtextextended(p_user::text, 3));
-  select case when p_kind = 'post' then (case when pro then 30 else -1 end) when full_access or pro then 20 else 3 end into lim from public.profiles where id = p_user;
+  select case when p_kind = 'post' then (case when pro then 30 else -1 end) when p_kind = 'ideas' then (case when full_access or pro then 10 else -1 end) when full_access or pro then 20 else 3 end into lim from public.profiles where id = p_user;
   if lim = -1 then return -1; end if; -- тариф не дозволяє
   if lim is null or (select count(*) from public.ai_runs where user_id = p_user and kind = p_kind and at > now() - interval '1 day') >= lim then return null; end if;
   insert into public.ai_runs (user_id, kind) values (p_user, p_kind) returning id into rid; return rid;

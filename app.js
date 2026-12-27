@@ -70,8 +70,9 @@ const store = {
 // ---- Мови ----
 // Українська — мова розмітки; переклади лежать у i18n.js за українським текстом як ключем.
 const LANGS = { en: ['EN', 'English'], uk: ['UA', 'Українська'], ru: ['RU', 'Русский'], cs: ['CZ', 'Čeština'], pl: ['PL', 'Polski'], de: ['DE', 'Deutsch'], es: ['ES', 'Español'], fr: ['FR', 'Français'] };
-// сайт завжди зустрічає англійською; інша мова лишається, якщо людина сама її вибрала
-let LANG = store.get('kadro-lang');
+// Кожен новий захід починається англійською з інтро й головної. Вибрана мова діє до закриття вкладки.
+const visit = { get(k) { try { return sessionStorage.getItem(k); } catch { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch { /* приватний режим */ } } };
+let LANG = visit.get('kadro-lang');
 if (!LANGS[LANG]) LANG = 'en';
 function t(key, ...args) {
   const text = (LANG !== 'uk' && window.KADRO_I18N[LANG] && window.KADRO_I18N[LANG][key]) || key;
@@ -96,7 +97,7 @@ function translatePage() {
   }
 }
 function setLang(lang) {
-  LANG = lang; store.set('kadro-lang', lang);
+  LANG = lang; visit.set('kadro-lang', lang);
   translatePage();
   for (const b of document.querySelectorAll('.langs button')) b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
   for (const b of document.querySelectorAll('.lang-btn [data-live]')) b.textContent = LANGS[lang][0];
@@ -188,7 +189,7 @@ function showIntro() {
   const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add('seen')), { root: intro, threshold: 0.5 });
   intro.querySelectorAll('.slide').forEach((sl, i) => { sl.classList.remove('seen'); if (i) io.observe(sl); });
 }
-function closeIntro() { $('intro').hidden = true; store.set('kadro-intro', '1'); }
+function closeIntro() { $('intro').hidden = true; visit.set('kadro-intro', '1'); }
 $('intro-skip').addEventListener('click', closeIntro);
 $('intro-done').addEventListener('click', closeIntro);
 $('intro-open').addEventListener('click', closeIntro);
@@ -692,5 +693,8 @@ $('cmp-file').addEventListener('change', async () => {
 // ---- Старт ----
 setTheme(['white', 'read'].includes(store.get('kadro-theme'))); // 'read' — стара назва світлої теми
 setLang(LANG);
+// юридичні сторінки й повернення після входу відкриваються напряму, решта посилань веде через інтро на головну
+const direct = visit.get('kadro-intro') === '1' || ['#terms', '#privacy', '#refunds'].includes(location.hash) || /[?&](code|error)=/.test(location.search);
+if (!direct && location.hash) history.replaceState(null, '', location.pathname + location.search);
 openApp(); // студія відкрита всім: є безкоштовні розбори на місяць, далі потрібен код
-if (store.get('kadro-intro') !== '1') showIntro();
+if (!direct) showIntro();

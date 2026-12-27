@@ -21,10 +21,44 @@ function paintIdeas() {
     const row = el('div', 'row'), a = el('button', 'pill', t('На обкладинку')), b = el('button', 'pill', t('Скопіювати')); a.type = b.type = 'button';
     a.addEventListener('click', () => { $('cv-title').value = x.hook; soTab('cover'); }); b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(`${x.hook}\n${x.format}\n${t('Ритм')}: ${RHYTHMS[x.rhythm][1].map((l) => fmt(l)).join(' / ')}`); b.textContent = t('Скопійовано'); } catch { b.textContent = t('Не вдалося скопіювати'); } setTimeout(() => { b.textContent = t('Скопіювати'); }, 1600); });
     row.append(a, b); c.append(row); return c; }));
-  $('id-more').hidden = hasAccess();
+  $('id-title').textContent = hasAccess() ? t('Твої ідеї') : t('3 ідеї безкоштовно');
+  $('id-niches').replaceChildren(...NICHES.map((k) => { const v = t(k, soBase()), b = el('button', 'pill', v); b.type = 'button'; b.setAttribute('aria-pressed', String(soTopic() === v)); b.addEventListener('click', () => { soRoot = soBase(); $('so-topic').value = v; soFind(); }); return b; }));
+  paintDeep();
 }
+const NICHES = ['{0} для початківців', '{0} з малим бюджетом', '{0} за вихідні'];
+let soRoot = ''; // тема, від якої пішли вужчі ніші
+const soBase = () => (soRoot && NICHES.some((k) => t(k, soRoot) === soTopic()) ? soRoot : soTopic());
+// ---- Глибше: ніші, міні-тренди, пости, Reels, TikTok. Готує ШІ на сервері, під замком ----
+const DEEP = [['niches', 'Цікаві сусідні ніші', 'Хто це дивиться і чому.'], ['trends', 'Міні-тренди зараз', 'Що обговорюють у ніші просто зараз, із джерелами.'], ['posts', 'Готові пости', 'Тексти під твою нішу, які можна публікувати після перевірки.'], ['reels', 'Сценарії Reels', 'Хук, кадри по секундах і фінальна фраза.'], ['tiktoks', 'Сценарії TikTok', 'Інші ідеї, швидші й вільніші за Reels.']];
+let deepFor = '';
+function paintDeep(data) {
+  if (!data && deepFor && deepFor === soTopic() + LANG) return; // готовий результат лишається, доки тема та сама
+  deepFor = data ? soTopic() + LANG : '';
+  $('id-deep').replaceChildren(...DEEP.map(([k, name, text]) => { if (data) return data[k] && data[k].length ? textCard(name, data[k], k !== 'trends', k === 'trends' ? data : null) : null;
+    const b = el('button', 'lock deep'); b.type = 'button'; const box = el('span', 'deep-in'); box.append(el('b', '', t(name)), el('small', '', t(text))); b.append(box); if (!online()) b.append(el('i', 'state', t('скоро'))); b.addEventListener('click', openDeep); return b; }).filter(Boolean));
+  $('id-open').textContent = t('Відкрити все під «{0}»', soTopic()); $('id-open').hidden = !!data;
+}
+async function openDeep() {
+  const note = $('id-note'), btn = $('id-open'); if (btn.disabled) return;
+  if (!online()) { note.textContent = t('Ця частина запуститься разом з акаунтами. Код і підписка її відкриють.'); return; }
+  if (!hasAccess()) { goPlans(); return; }
+  if (!$('so-topic').value.trim()) { askTopic(); return; }
+  if (!session) { note.textContent = t(XP_ERR.login); return; }
+  btn.disabled = true; note.textContent = t('Шукаю ніші й міні-тренди. Це займе до хвилини.'); const key = soTopic() + LANG;
+  try { const r = await api('/functions/v1/ideas', { body: { lang: LANG, niche: soTopic() } }); note.textContent = ''; if (key === soTopic() + LANG) paintDeep(r); }
+  catch (e) { note.textContent = t(e.message === 'limit' || e.message === 'login' ? XP_ERR[e.message] : 'Не вдалося зробити матеріал. Спроба не зарахована.'); if (e.message === 'plan') goPlans(); }
+  btn.disabled = false;
+}
+$('id-open').addEventListener('click', openDeep);
+function askTopic() { $('so-note').textContent = t('Спершу напиши нішу або тему.'); $('so-topic').focus(); }
+function soFind() {
+  const v = $('so-topic').value.trim(); if (!v) { askTopic(); return; }
+  soSeed++; $('cv-title').value = ''; $('so-note').textContent = t('Готово: ідеї для «{0}»', v); soTab('ideas'); paintSocial(); $('so-topic').blur();
+  $('id-title').scrollIntoView({ block: 'start', behavior: calm() ? 'instant' : 'smooth' });
+}
+$('so-form').addEventListener('submit', (e) => { e.preventDefault(); soFind(); });
 $('id-new').addEventListener('click', () => { soSeed++; paintIdeas(); });
-$('so-topic').addEventListener('input', () => { paintIdeas(); paintPlan(); });
+$('so-topic').addEventListener('input', () => { $('so-note').textContent = ''; paintSocial(); });
 
 // ---- Обкладинка ----
 function wrap(g, text, max, size) { g.font = `800 ${size}px Manrope, sans-serif`; const out = []; let cur = ''; for (const w of text.split(/\s+/)) { const n = cur ? cur + ' ' + w : w; if (cur && g.measureText(n).width > max) { out.push(cur); cur = w; } else cur = n; } out.push(cur); return out; }
