@@ -1,6 +1,8 @@
 // Переклади: ключ — український текст із розмітки або з app.js.
 window.KADRO_I18N = {
  "en": {
+  "Скопіювати посилання": "Copy the link",
+  "Google не дозволяє вхід усередині цього застосунку. Натисни «…» угорі й вибери «Відкрити в браузері» або встав посилання в Safari чи Chrome.": "Google does not allow sign-in inside this app. Tap \"…\" at the top and choose \"Open in browser\", or paste the link into Safari or Chrome.",
   "Рік найвигідніше: економія до $180": "Yearly is the best deal: save up to $180",
   "${0} одним платежем за рік, економія ${1}": "${0} billed once a year, you save ${1}",
   "За рік дешевше: ${0} на місяць": "Cheaper yearly: ${0} a month",
@@ -665,6 +667,8 @@ window.KADRO_I18N = {
   "Змінити ім'я і фото": "Change name and photo"
  },
  "de": {
+  "Скопіювати посилання": "Link kopieren",
+  "Google не дозволяє вхід усередині цього застосунку. Натисни «…» угорі й вибери «Відкрити в браузері» або встав посилання в Safari чи Chrome.": "Google erlaubt die Anmeldung in dieser App nicht. Tippe oben auf „…“ und wähle „Im Browser öffnen“ oder füge den Link in Safari oder Chrome ein.",
   "Рік найвигідніше: економія до $180": "Jährlich ist am günstigsten: spare bis zu $180",
   "${0} одним платежем за рік, економія ${1}": "${0} einmal im Jahr, du sparst ${1}",
   "За рік дешевше: ${0} на місяць": "Jährlich günstiger: ${0} im Monat",
@@ -1329,6 +1333,8 @@ window.KADRO_I18N = {
   "Змінити ім'я і фото": "Name und Foto ändern"
  },
  "pl": {
+  "Скопіювати посилання": "Skopiuj link",
+  "Google не дозволяє вхід усередині цього застосунку. Натисни «…» угорі й вибери «Відкрити в браузері» або встав посилання в Safari чи Chrome.": "Google nie pozwala logować się wewnątrz tej aplikacji. Kliknij „…” u góry i wybierz „Otwórz w przeglądarce” albo wklej link w Safari lub Chrome.",
   "Рік найвигідніше: економія до $180": "Rocznie najkorzystniej: oszczędzasz do $180",
   "${0} одним платежем за рік, економія ${1}": "${0} jedną płatnością za rok, oszczędzasz ${1}",
   "За рік дешевше: ${0} на місяць": "Rocznie taniej: ${0} miesięcznie",
@@ -1993,6 +1999,8 @@ window.KADRO_I18N = {
   "Змінити ім'я і фото": "Zmień imię i zdjęcie"
  },
  "es": {
+  "Скопіювати посилання": "Copiar el enlace",
+  "Google не дозволяє вхід усередині цього застосунку. Натисни «…» угорі й вибери «Відкрити в браузері» або встав посилання в Safari чи Chrome.": "Google no permite iniciar sesión dentro de esta app. Toca «…» arriba y elige «Abrir en el navegador», o pega el enlace en Safari o Chrome.",
   "Рік найвигідніше: економія до $180": "El plan anual sale mejor: ahorra hasta $180",
   "${0} одним платежем за рік, економія ${1}": "${0} en un solo pago al año, ahorras ${1}",
   "За рік дешевше: ${0} на місяць": "Más barato al año: ${0} al mes",
@@ -2657,6 +2665,8 @@ window.KADRO_I18N = {
   "Змінити ім'я і фото": "Cambiar nombre y foto"
  },
  "ru": {
+  "Скопіювати посилання": "Скопировать ссылку",
+  "Google не дозволяє вхід усередині цього застосунку. Натисни «…» угорі й вибери «Відкрити в браузері» або встав посилання в Safari чи Chrome.": "Google не разрешает вход внутри этого приложения. Нажми «…» вверху и выбери «Открыть в браузере» или вставь ссылку в Safari или Chrome.",
   "Рік найвигідніше: економія до $180": "Год выгоднее всего: экономия до $180",
   "${0} одним платежем за рік, економія ${1}": "${0} одним платежом за год, экономия ${1}",
   "За рік дешевше: ${0} на місяць": "За год дешевле: ${0} в месяц",
@@ -3321,6 +3331,8 @@ window.KADRO_I18N = {
   "Змінити ім'я і фото": "Изменить имя и фото"
  },
  "cs": {
+  "Скопіювати посилання": "Zkopírovat odkaz",
+  "Google не дозволяє вхід усередині цього застосунку. Натисни «…» угорі й вибери «Відкрити в браузері» або встав посилання в Safari чи Chrome.": "Google nedovoluje přihlášení uvnitř této aplikace. Klepni nahoře na „…“ a zvol „Otevřít v prohlížeči“, nebo vlož odkaz do Safari či Chromu.",
   "Рік найвигідніше: економія до $180": "Ročně je nejvýhodnější: ušetříš až $180",
   "${0} одним платежем за рік, економія ${1}": "${0} jednou platbou za rok, ušetříš ${1}",
   "За рік дешевше: ${0} на місяць": "Ročně levněji: ${0} měsíčně",
@@ -3985,6 +3997,8 @@ window.KADRO_I18N = {
   "Змінити ім'я і фото": "Změnit jméno a fotku"
  },
  "fr": {
+  "Скопіювати посилання": "Copier le lien",
+  "Google не дозволяє вхід усередині цього застосунку. Натисни «…» угорі й вибери «Відкрити в браузері» або встав посилання в Safari чи Chrome.": "Google n'autorise pas la connexion dans cette application. Appuie sur « … » en haut et choisis « Ouvrir dans le navigateur », ou colle le lien dans Safari ou Chrome.",
   "Рік найвигідніше: економія до $180": "L'annuel est le plus avantageux : jusqu'à $180 d'économie",
   "${0} одним платежем за рік, економія ${1}": "${0} en un paiement par an, tu économises ${1}",
   "За рік дешевше: ${0} на місяць": "Moins cher à l'année : ${0} par mois",

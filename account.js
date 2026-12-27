@@ -43,7 +43,14 @@ async function askAI(name, body) { try { const r = await api('/functions/v1/ai/'
 const b64url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 async function challenge() { const v = b64url(crypto.getRandomValues(new Uint8Array(48))); store.set('kadro-pkce', v); return b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v))); }
 const HOME = location.origin + location.pathname;
-async function signIn(provider) { const q = new URLSearchParams({ provider, redirect_to: HOME, code_challenge: await challenge(), code_challenge_method: 's256' }); location.href = `${SUPABASE_URL}/auth/v1/authorize?${q}`; }
+// Google забороняє вхід у вбудованих браузерах (Instagram, TikTok, Facebook): просимо відкрити сайт у звичайному
+const inApp = () => /Instagram|Barcelona|FBAN|FBAV|FB_IAB|musical_ly|Bytedance|TikTok|Snapchat|Telegram/i.test(navigator.userAgent);
+function askBrowser() {
+  const box = $('acc-note'), b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = t('Скопіювати посилання');
+  b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(HOME); b.textContent = t('Скопійовано'); } catch { b.replaceWith(Object.assign(document.createElement('b'), { className: 'mono', textContent: HOME })); } });
+  const p = document.createElement('span'); p.textContent = t('Google не дозволяє вхід усередині цього застосунку. Натисни «…» угорі й вибери «Відкрити в браузері» або встав посилання в Safari чи Chrome.'); box.replaceChildren(p, b); box.classList.add('in-app'); box.scrollIntoView({ block: 'center', behavior: calm() ? 'instant' : 'smooth' });
+}
+async function signIn(provider) { if (inApp()) { askBrowser(); return; } const q = new URLSearchParams({ provider, redirect_to: HOME, code_challenge: await challenge(), code_challenge_method: 's256' }); location.href = `${SUPABASE_URL}/auth/v1/authorize?${q}`; }
 async function finishSignIn() {
   const q = new URLSearchParams(location.search), code = q.get('code'); if (!code && !q.get('error')) return;
   history.replaceState(null, '', location.pathname + '#profile'); route();
