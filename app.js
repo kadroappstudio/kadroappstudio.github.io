@@ -137,6 +137,7 @@ $('gate-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const srv = online(), res = srv ? await redeem($('code').value) : '';
   const ok = srv ? res === 'ok' : ACCESS_HASHES.includes(await sha256($('code').value.trim().toUpperCase()));
+  if (res === 'login') { store.set('kadro-gift', $('code').value.trim().toUpperCase()); $('gate').hidden = true; location.hash = 'profile'; paintGift(); return; } // код чекає на вхід і активується сам
   $('gate-err').textContent = t(CODE_TEXT[srv && !ok ? res : 'wrong'] || CODE_TEXT.wrong);
   $('gate-err').hidden = ok;
   if (ok) { if (!srv) store.set('kadro-access', '1'); paintProfile(); $('gate').hidden = true; paintFree(); if (typeof paintRhythms === 'function') paintRhythms(); const f = pendingFile; pendingFile = null; if (f) analyze(f); }
@@ -200,7 +201,7 @@ function showIntro() {
   const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add('seen')), { root: intro, threshold: 0.5 });
   intro.querySelectorAll('.slide').forEach((sl, i) => { sl.classList.remove('seen'); if (i) io.observe(sl); });
 }
-function closeIntro() { $('intro').hidden = true; visit.set('kadro-intro', '1'); }
+function closeIntro() { if (giftWaits() && !location.hash) location.hash = 'profile'; $('intro').hidden = true; visit.set('kadro-intro', '1'); }
 $('intro-skip').addEventListener('click', closeIntro);
 $('intro-done').addEventListener('click', closeIntro);
 $('intro-open').addEventListener('click', closeIntro);
@@ -216,7 +217,7 @@ function paintProfile() {
   const name = store.get('kadro-name') || '';
   const photo = store.get('kadro-photo');
   $('who-name').textContent = name || t('Гість'); $('p-name').textContent = name || t('Гість');
-  $('p-plan').textContent = typeof status === 'object' && status && status.pro ? 'Max' : hasAccess() ? t('Повний доступ') : t('Безкоштовний доступ'); $('p-plan').classList.toggle('on', hasAccess());
+  $('p-plan').textContent = typeof status === 'object' && status && status.pro ? (status.pro_until ? t('Max до {0}', new Date(status.pro_until).toLocaleDateString(LANG)) : 'Max') : hasAccess() ? t('Повний доступ') : t('Безкоштовний доступ'); $('p-plan').classList.toggle('on', hasAccess());
   const ai = typeof status === 'object' && status && status.ai_limit !== undefined; $('p-ai').hidden = !ai; if (ai) $('p-ai').textContent = t('ШІ-дій цього місяця: {0} з {1}', status.ai_used, status.ai_limit);
   { const w = loadWorks(), shots = w.reduce((a, x) => a + x.shots, 0); $('ps-n').textContent = w.length; $('ps-shots').textContent = shots; $('ps-first').textContent = w.length ? t('{0} с', fmt(w.reduce((a, x) => a + x.first, 0) / w.length)) : '—'; }
   paintRoad();
@@ -701,6 +702,8 @@ $('to-compare').addEventListener('click', () => { refKey = String(lastWorkId); }
 setTheme(['white', 'read'].includes(store.get('kadro-theme'))); // 'read' — стара назва світлої теми
 setLang(LANG);
 // юридичні сторінки й повернення після входу відкриваються напряму, решта посилань веде через інтро на головну
+{ const g = /^#gift-([A-Za-z0-9-]{6,40})$/.exec(location.hash); if (g) { store.set('kadro-gift', g[1].toUpperCase()); history.replaceState(null, '', location.pathname); } }
+const giftWaits = () => !!store.get('kadro-gift');
 const direct = visit.get('kadro-intro') === '1' || ['#terms', '#privacy', '#refunds'].includes(location.hash) || /[?&](code|error)=/.test(location.search);
 if (!direct && location.hash) history.replaceState(null, '', location.pathname + location.search);
 openApp(); // студія відкрита всім: є безкоштовні розбори на місяць, далі потрібен код

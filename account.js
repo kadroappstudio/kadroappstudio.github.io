@@ -46,8 +46,9 @@ const HOME = location.origin + location.pathname;
 // Google забороняє вхід у вбудованих браузерах (Instagram, TikTok, Facebook): просимо відкрити сайт у звичайному
 const inApp = () => /Instagram|Barcelona|FBAN|FBAV|FB_IAB|musical_ly|Bytedance|TikTok|Snapchat|Telegram/i.test(navigator.userAgent);
 function askBrowser() {
+  const g = store.get('kadro-gift'), link = HOME + (g ? '#gift-' + g : ''); // код переїжджає разом із посиланням
   const box = $('acc-note'), b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = t('Скопіювати посилання');
-  b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(HOME); b.textContent = t('Скопійовано'); } catch { b.replaceWith(Object.assign(document.createElement('b'), { className: 'mono', textContent: HOME })); } });
+  b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(link); b.textContent = t('Скопійовано'); } catch { b.replaceWith(Object.assign(document.createElement('b'), { className: 'mono', textContent: link })); } });
   const p = document.createElement('span'); p.textContent = t('Google не дозволяє вхід усередині цього застосунку. Натисни «…» угорі й вибери «Відкрити в браузері» або встав посилання в Safari чи Chrome.'); box.replaceChildren(p, b); box.classList.add('in-app'); box.scrollIntoView({ block: 'center', behavior: calm() ? 'instant' : 'smooth' });
 }
 async function signIn(provider) { if (inApp()) { askBrowser(); return; } const q = new URLSearchParams({ provider, redirect_to: HOME, code_challenge: await challenge(), code_challenge_method: 's256' }); location.href = `${SUPABASE_URL}/auth/v1/authorize?${q}`; }
@@ -68,7 +69,7 @@ function paintAccount() {
   for (const el of $('acc-out').querySelectorAll('[data-oauth]')) el.disabled = !on || !logins.includes(el.dataset.oauth);
   $('acc-form').hidden = !EMAIL_LOGIN; for (const el of $('acc-form').elements) el.disabled = !on;
   if (inn) { $('acc-mail').textContent = session.email; $('acc-rate').checked = !!(status && status.in_rating); }
-  $('ai-lock').hidden = on; $('ai-box').hidden = !on; $('priv-acc').hidden = !on; $('priv-net').hidden = !server(); $('xp-tag').hidden = on; $('v-xpost').classList.toggle('on', on);
+  paintGift(); $('ai-lock').hidden = on; $('ai-box').hidden = !on; $('priv-acc').hidden = !on; $('priv-net').hidden = !server(); $('xp-tag').hidden = on; $('v-xpost').classList.toggle('on', on);
 }
 for (const b of document.querySelectorAll('[data-oauth]')) b.addEventListener('click', () => signIn(b.dataset.oauth));
 $('acc-form').addEventListener('submit', async (e) => {
@@ -81,6 +82,17 @@ async function saveProfile() { if (!online() || !session) return; try { const id
 $('acc-rate').addEventListener('change', () => { if ($('acc-rate').checked && !(store.get('kadro-name') || '').trim()) { $('acc-rate').checked = false; $('acc-note2').textContent = t('Спершу впиши нік нижче.'); return; } $('acc-note2').textContent = ''; saveProfile(); });
 $('psave').addEventListener('click', saveProfile);
 // код доступу з лімітом активацій перевіряє сервер
+// код із посилання або введений до входу: вмикається сам одразу після входу
+async function useGift() {
+  const code = store.get('kadro-gift'); if (!code || !session) return; const res = await redeem(code), box = $('acc-gift');
+  if (res === 'login') return; if (res !== 'wait') try { localStorage.removeItem('kadro-gift'); } catch { /* приватний режим */ }
+  box.hidden = false; box.replaceChildren(Object.assign(document.createElement('h2'), { textContent: res === 'ok' ? t(status && status.pro ? 'Max увімкнено' : 'Код активовано') : t('Код не спрацював') }), Object.assign(document.createElement('p'), { textContent: res !== 'ok' ? t(CODE_TEXT[res] || CODE_TEXT.wrong) : status && status.pro_until ? t('Діє до {0}. Потім акаунт сам повернеться на безкоштовний план, нічого не спишеться.', new Date(status.pro_until).toLocaleDateString(LANG)) : t('Усі функції коду відкрито.') })); paintProfile();
+}
+function paintGift() {
+  const box = $('acc-gift'), end = status && status.pro_until && !status.pro; if (session && !end) return;
+  if (!session && store.get('kadro-gift')) { box.hidden = false; box.replaceChildren(Object.assign(document.createElement('h2'), { textContent: t('Твій код чекає') }), Object.assign(document.createElement('p'), { textContent: t('Увійди через Google, і він увімкнеться сам.') })); return; }
+  box.hidden = !end; if (end) { const a = Object.assign(document.createElement('a'), { className: 'btn', href: '#plans', textContent: t('Подивитися тарифи') }); box.replaceChildren(Object.assign(document.createElement('h2'), { textContent: t('Пробний Max завершився') }), Object.assign(document.createElement('p'), { textContent: t('Твої розбори на місці, акаунт тепер на безкоштовному плані.') }), a); }
+}
 async function redeem(code) { if (!session) return 'login'; try { const r = await api('/rest/v1/rpc/redeem_code', { body: { code } }); if (r === 'ok') await loadStatus(); return r; } catch { return 'wrong'; } }
 const CODE_TEXT = { login: 'Увійди у профілі, щоб активувати код.', wrong: 'Код не підходить. Перевір його і спробуй ще раз.', used: 'Цей код уже використано.', wait: 'Забагато спроб. Зачекай годину.' };
 function onBreakdown(w) { if (online() && session) api('/rest/v1/breakdowns', { headers: { Prefer: 'return=minimal' }, body: { name: w.name.slice(0, 200), shots: w.shots, dur: w.dur, first_len: w.first, list: w.list } }).then(loadStatus, () => {}); }
@@ -121,4 +133,4 @@ $('ai-go').addEventListener('click', async () => {
 function onLang() { paintAccount(); paintRating(); }
 function onRoute(name) { if (name === 'rating') paintRating(); if (name === 'profile') paintAccount(); }
 paintAccount(); onRoute(location.hash.slice(1));
-if (server()) { if (online()) finishSignIn().then(loadStatus); addEventListener('load', () => checkLogins()); }
+if (server()) { if (online()) finishSignIn().then(loadStatus).then(useGift); addEventListener('load', () => checkLogins()); }

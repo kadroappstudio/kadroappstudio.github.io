@@ -651,3 +651,5 @@ a.brand img { display: block; border-radius: 9px; }
 .cr-buy { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 10px 20px; padding: 6px 0 14px; } .cr-buy > input, .cr-marks, #cr-what { grid-column: 1 / -1; } .cr-cost { flex-wrap: wrap; justify-content: flex-end; } .cr-cost .state { font-style: normal; } .cr-marks { display: flex; justify-content: space-between; color: var(--mute); } .cr-marks .on { color: var(--ink); font-weight: 700; } #cr-what { margin: 0; }
 
 #acc-note.in-app { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; color: var(--ink); }
+
+.gift { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 20px; border: 1px solid var(--concrete); border-radius: 20px; background: linear-gradient(150deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.03)); } .gift h2, .gift p { margin: 0; }
