@@ -106,6 +106,7 @@ function setLang(lang) {
   if (lastData) render(lastData);
   fillRefs(); paintFree();
   if (typeof onLang === 'function') onLang();
+  if (typeof paintRhythms === 'function') paintRhythms();
 }
 for (const box of document.querySelectorAll('.langs')) {
   box.replaceChildren(...Object.entries(LANGS).map(([code, [badge, name]]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.lang = code; b.title = name; b.setAttribute('aria-label', name);
@@ -124,6 +125,7 @@ $('langpop').addEventListener('click', (e) => { if (e.target === $('langpop')) $
 function openApp() { $('gate').hidden = true; $('app').hidden = false; route(); }
 let pendingFile = null;
 const hasAccess = () => !!window.fullAccess || store.get('kadro-access') === '1';
+$('plan-code').addEventListener('click', () => { pendingFile = null; $('gate-err').hidden = true; $('gate').hidden = false; $('code').focus(); });
 $('gate-back').addEventListener('click', () => { $('gate').hidden = true; pendingFile = null; });
 async function sha256(text) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
@@ -135,7 +137,7 @@ $('gate-form').addEventListener('submit', async (e) => {
   const ok = srv ? res === 'ok' : ACCESS_HASHES.includes(await sha256($('code').value.trim().toUpperCase()));
   $('gate-err').textContent = t(CODE_TEXT[srv && !ok ? res : 'wrong'] || CODE_TEXT.wrong);
   $('gate-err').hidden = ok;
-  if (ok) { if (!srv) store.set('kadro-access', '1'); paintProfile(); $('gate').hidden = true; paintFree(); const f = pendingFile; pendingFile = null; if (f) analyze(f); }
+  if (ok) { if (!srv) store.set('kadro-access', '1'); paintProfile(); $('gate').hidden = true; paintFree(); if (typeof paintRhythms === 'function') paintRhythms(); const f = pendingFile; pendingFile = null; if (f) analyze(f); }
 });
 
 // ---- Тема ----
@@ -150,7 +152,7 @@ function setTheme(white) {
 for (const b of document.querySelectorAll('.theme-btn')) b.addEventListener('click', () => setTheme(!isWhite()));
 
 // ---- Навігація ----
-const VIEWS = ['start', 'rozbir', 'works', 'compare', 'rating', 'plans', 'guide', 'roadmap', 'profile', 'order', 'terms', 'privacy', 'refunds'];
+const VIEWS = ['start', 'rozbir', 'works', 'compare', 'rhythms', 'rating', 'plans', 'guide', 'roadmap', 'profile', 'order', 'terms', 'privacy', 'refunds'];
 function route() {
   const name = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'start';
   for (const v of VIEWS) $('v-' + v).hidden = v !== name;
@@ -159,12 +161,13 @@ function route() {
     else a.removeAttribute('aria-current');
   }
   if ($('menu').open) $('menu').close();
-  $('tip-btn').hidden = !['start', 'rozbir', 'works', 'compare', 'guide', 'roadmap'].includes(name); $('tip-btn').classList.remove('away');
+  $('tip-btn').hidden = !['start', 'rozbir', 'works', 'compare', 'rhythms', 'guide', 'roadmap'].includes(name); $('tip-btn').classList.remove('away');
   if (name === 'works') renderWorks();
   if (name === 'compare') fillRefs();
   if (name === 'rozbir') paintFree();
   if (name === 'start') centerFilm();
   if (typeof onRoute === 'function') onRoute(name);
+  if (name === 'rhythms' && typeof paintRhythms === 'function') paintRhythms();
   if (name === 'profile') paintProfile();
   window.scrollTo(0, 0);
 }
@@ -332,7 +335,7 @@ function paintFree() { $('free-left').textContent = hasAccess() ? '' : t('Без
 
 // ---- Розбір відео ----
 const fmt = (s) => s.toLocaleString(LANG, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-let lastData = null;
+let lastData = null, lastM = null;
 let lastText = '', lastCsv = '', lastName = 'video', lastWorkId = 0;
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -468,6 +471,8 @@ function render(data) {
   $('rhythm').replaceChildren(...shots.map((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.style.height = Math.max(6, Math.round(s.len / mx * 100)) + '%'; b.title = `${t('Кадр {0}', i + 1)}: ${sec(s.len)}`; b.setAttribute('aria-label', b.title); b.addEventListener('click', () => selectShot(i, true)); return b; }));
   lastCsv = 'shot,start_s,length_s\n' + shots.map((s, i) => `${i + 1},${s.start.toFixed(2)},${s.len.toFixed(2)}`).join('\n');
   $('result').hidden = false;
+  if (typeof onRender === 'function') onRender(data.m !== lastM);
+  lastM = data.m;
 }
 
 async function analyze(file) {
@@ -612,7 +617,7 @@ $('copy').addEventListener('click', async () => {
 // ---- Порівняння свого ролика з референсом ----
 let refKey = '', mine = null; // refKey — ключ вибраного розбору, mine — { name, dur, lens, cut }
 const workKey = (w) => String(w.id || w.name + w.date + w.dur);
-const refWorks = () => loadWorks().filter((w) => w.list && w.list.length);
+const refWorks = () => loadWorks().filter((w) => w.list && w.list.length).concat(typeof extraRefs === 'function' ? extraRefs() : []);
 function fillRefs() {
   const works = refWorks();
   if (!works.some((w) => workKey(w) === refKey)) refKey = works.length ? workKey(works[0]) : '';
@@ -658,6 +663,7 @@ function renderCompare() {
     if (!notes.length) notes.push(t('Перший кадр, темп і найдовший кадр майже збігаються.'));
   } else notes.push(t('Коли склейок немає, можна порівняти лише тривалість роликів.'));
   if (mine.cut) notes.push(t('Розібрано лише перші {0} с відео.', MAX_SECONDS));
+  $('cmp-match').textContent = !noCuts && typeof cutMatch === 'function' ? t('Збіг склейок з референсом: {0}%', cutMatch(a.lens, b.lens)) : '';
   $('cmp-notes').replaceChildren(...notes.map((n) => { const li = document.createElement('li'); li.textContent = n; return li; }));
 }
 $('cmp-ref').addEventListener('change', () => { refKey = $('cmp-ref').value; renderCompare(); });

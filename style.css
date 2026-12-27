@@ -574,3 +574,13 @@ a.brand img { display: block; border-radius: 9px; }
 .rate-list { list-style: none; margin: 0; padding: 0; } .rate-list li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; padding: 12px 8px; border-top: 1px solid var(--line); overflow-wrap: anywhere; } .rate-list li:first-child { border-top: 0; } .rate-list span:first-child, .rate-list span:last-child { font-family: var(--mono); } .rate-list li.me { background: var(--concrete); color: var(--on-concrete); border-radius: 12px; }
 .ai-out { display: flex; flex-direction: column; gap: 8px; } .ai-out h3 { margin-top: 10px; } .ai-out p, .ai-out li { max-width: 68ch; } .ai-out ol { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
 @media (prefers-reduced-motion: no-preference) { #lv-fill { transition: width 0.8s cubic-bezier(0.2, 1, 0.3, 1); } }
+
+/* --- оцінка хука, біт, картка, ритми --- */
+.hk-big b { font-size: clamp(64px, 12vw, 104px); font-weight: 700; letter-spacing: -0.045em; line-height: 0.95; margin-right: 10px; }
+.hk-parts { display: flex; flex-direction: column; gap: 12px; } .hk-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; font-size: 14px; } .hk-row .bar { grid-column: 1 / -1; } .hk-row .bar div { height: 100%; background: var(--concrete); border-radius: 999px; }
+.bt-line { position: relative; height: 84px; border-bottom: 1px solid var(--line); overflow: hidden; } .bt-line i { position: absolute; bottom: 0; width: 1px; height: 22px; background: var(--mute); opacity: 0.55; } .bt-line b { position: absolute; top: 0; bottom: 0; width: 6px; margin-left: -3px; border-radius: 4px; background: var(--shot); } .bt-line b.on { background: var(--concrete); }
+#bt-tap { touch-action: manipulation; }
+.paid::after { content: ""; flex: none; width: 13px; height: 13px; margin-left: 8px; background: currentColor; opacity: 0.6; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4 8V6a5 5 0 0 1 10 0v2h1v8H3V8zm2 0h6V6a3 3 0 0 0-6 0z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4 8V6a5 5 0 0 1 10 0v2h1v8H3V8zm2 0h6V6a3 3 0 0 0-6 0z'/%3E%3C/svg%3E") center / contain no-repeat; }
+.pill.paid { display: inline-flex; align-items: center; } label.paid::after { margin-left: 0; }
+.rh { gap: 14px; } .rh .row { margin-top: auto; } .rh.shut .strip { opacity: 0.35; } .rh-week .rh { padding: 24px; } .rh-week h3 { font-size: clamp(26px, 5vw, 40px); letter-spacing: -0.02em; } .rh-week .strip { height: 96px; }
+.cmp-match { font-size: 20px; font-weight: 600; } .cmp-match:empty { display: none; }

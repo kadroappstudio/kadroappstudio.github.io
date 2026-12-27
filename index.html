@@ -77,6 +77,7 @@
       <a href="#rozbir">Розбір відео</a>
       <a href="#works">Мої розбори</a>
       <a href="#compare">Порівняння</a>
+      <a href="#rhythms">Бібліотека ритмів</a>
       <details class="group">
         <summary>Навчання<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></summary>
         <a href="#guide">Як користуватися</a>
@@ -212,6 +213,15 @@
               <div id="rhythm" class="rhythm" data-live></div>
               <p class="mute small">Висота стовпчика показує тривалість кадру: низькі стовпчики означають швидкий монтаж.</p>
             </div>
+            <div class="panel pad hk"><div class="row between"><p class="label">Оцінка хука</p></div><p class="hk-big"><b id="hk-n" data-live></b><span class="mute" data-live>/ 100</span></p><div id="hk-parts" class="hk-parts" data-live></div><p class="mute small">Рахуємо лише монтаж перших трьох секунд. Це підказка, а не прогноз переглядів.</p></div>
+            <div id="bt-box" class="panel pad">
+              <p class="label">Склейки під біт</p>
+              <div id="bt-line" class="bt-line" aria-hidden="true"></div>
+              <p id="bt-text" role="status" data-live></p>
+              <label for="bt-bpm" class="mute small">Темп музики</label><input id="bt-bpm" type="range" min="60" max="180" step="1" value="120">
+              <div class="row"><button id="bt-auto" class="pill" type="button">Знайти темп</button><button id="bt-tap" class="pill" type="button">Тапни в такт</button><button id="bt-fit" class="pill paid" type="button">Підігнати під біт (.csv)</button></div>
+              <p class="mute small">Рахуємо так, ніби музика починається разом із відео.</p>
+            </div>
             <p class="mute small">Натисни на кадр у стрічці, щоб відкрити його.</p>
             <div id="shotpanel" class="panel pad" hidden>
               <div class="row between"><p class="label" id="sp-title" data-live></p><span id="sp-time" class="mono small" data-live></span></div>
@@ -233,6 +243,11 @@
             <div class="panel pad">
               <div class="row between"><p class="label">Розкадровка</p><div class="row"><button id="copy" class="pill" type="button">Скопіювати текстом</button><button id="dl-img" class="pill" type="button">Зберегти картинкою</button><button id="dl-txt" class="pill" type="button">Завантажити .txt</button><button id="dl-csv" class="pill" type="button">Завантажити .csv</button></div></div>
               <div id="shots" class="shots" data-live></div>
+            </div>
+            <div class="panel pad cta">
+              <h3>Картка «Мій ритм»</h3>
+              <p class="mute">Картинка для сторіс із ритмом цього відео.</p>
+              <div class="row"><button id="cd-get" class="btn" type="button">Отримати картку</button><label class="check paid"><input id="cd-clean" type="checkbox"><span>Без логотипа (код або підписка)</span></label></div>
             </div>
             <div id="ai-box" class="panel pad" hidden>
               <h3>Розбір словами</h3>
@@ -295,9 +310,20 @@
           <div id="cmp-strips" data-live></div>
         </div>
         <div id="cmp-metrics" class="cmp-metrics" data-live></div>
-        <div class="panel pad"><p class="label">Що відрізняється</p><ul id="cmp-notes" class="notes" data-live></ul></div>
+        <div class="panel pad"><p class="label">Що відрізняється</p><p id="cmp-match" class="cmp-match" data-live></p><ul id="cmp-notes" class="notes" data-live></ul></div>
         <div class="lock cmp-lock"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8" width="11" height="7.5" rx="2"/><path d="M6 8V5.8a3 3 0 0 1 6 0V8"/></svg><span>План виправлення: що вкоротити і де зробити склейку</span><i class="state">скоро</i></div>
       </div>
+    </section>
+
+    <section id="v-rhythms" class="view" hidden>
+      <p class="label">Бібліотека ритмів</p>
+      <h1>Готові ритми для твого ролика</h1>
+      <p class="lead">Вибери схему, зніми кадри такої довжини й порівняй, наскільки влучно вийшло.</p>
+      <p class="label">Ритм тижня</p>
+      <div id="rh-week" class="rh-week" data-live></div>
+      <p class="mute small">Щопонеділка новий ритм, відкритий для всіх.</p>
+      <p class="label">Усі ритми</p>
+      <div id="rh-list" class="grid3" data-live></div>
     </section>
 
     <section id="v-rating" class="view" hidden>
@@ -321,10 +347,11 @@
       <p class="label">Тарифи й кредити</p>
       <h1>Починай безкоштовно, плати за більше</h1>
       <div class="plans">
-        <div class="panel plan now"><span class="state on">працює зараз</span><h3>Безкоштовно</h3><ul><li>3 розбори на місяць</li><li>Склейки, ритм і перегляд кадрів</li><li>Порівняння свого ролика з референсом</li><li>Розкадровка картинкою з логотипом Kadro Studio</li></ul><a class="btn" href="#rozbir">Розібрати відео</a></div>
-        <div class="panel plan"><span class="state">скоро</span><h3 data-live>Basic</h3><ul><li>Розбори щодня, з денним лімітом</li><li>Картинка без логотипа, з місячним лімітом</li><li>Усе з безкоштовного тарифу</li></ul></div>
+        <div class="panel plan now"><span class="state on">працює зараз</span><h3>Безкоштовно</h3><ul><li>3 розбори на місяць</li><li>Склейки, ритм і перегляд кадрів</li><li>Порівняння свого ролика з референсом</li><li>Оцінка хука, склейки під біт і картка для сторіс</li><li>3 ритми з бібліотеки й ритм тижня</li><li>Розкадровка картинкою з логотипом Kadro Studio</li></ul><a class="btn" href="#rozbir">Розібрати відео</a></div>
+        <div class="panel plan"><span class="state">скоро</span><h3 data-live>Basic</h3><ul><li>Розбори щодня, з денним лімітом</li><li>Уся бібліотека ритмів</li><li>Підгонка розкадровки під біт</li><li>Картки й картинки без логотипа, з місячним лімітом</li><li>Усе з безкоштовного тарифу</li></ul></div>
         <div class="panel plan"><span class="state">скоро</span><h3 data-live>Max</h3><ul><li>Найбільший денний ліміт розборів</li><li>Найбільший місячний ліміт картинок без логотипа</li><li>Усе з тарифу Basic</li></ul></div>
       </div>
+      <div class="panel pad"><p>Маєш код доступу? Бібліотека, підгонка під біт і картки без логотипа вже відкриті.</p><div class="row"><button id="plan-code" class="btn ghost" type="button">Ввести код</button></div></div>
       <div class="panel pad credits"><div class="row between"><h2>Кредити</h2><span class="state">скоро</span></div>
         <p class="mute">Кредити витрачаються на готову роботу, окремо від підписки.</p>
         <div class="credit-grid"><div><h3>Сценарій</h3><p class="mute">Під твою тему, за ритмом розібраного відео.</p></div><div><h3>Монтаж</h3><p class="mute">Готовий ролик за твоєю розкадровкою.</p></div><div><h3>Скіли для Claude</h3><p class="mute">Набори інструкцій, з якими Claude монтує відео за нашим методом.</p></div><div><h3>Стилі</h3><p class="mute">Готові візуальні стилі для роликів: скло, бетон, 3D-рух.</p></div></div>
@@ -484,6 +511,7 @@
 <script src="i18n.js"></script>
 <script src="app.js"></script>
 <script src="account.js"></script>
+<script src="extras.js"></script>
 <!-- Cloudflare Web Analytics: ключ публічний за задумом --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "1a4eeb6ab06d4c3391ce2d97f5ca5468"}'></script>
 </body>
 </html>
