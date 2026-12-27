@@ -349,19 +349,17 @@ input[type="range"] { width: 100%; accent-color: var(--concrete); min-height: 32
 .wlist { margin: 0; padding: 0 0 0 22px; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 18px; font-family: var(--mono); font-size: 13px; font-variant-numeric: tabular-nums; }
 .wlist li { display: flex; justify-content: space-between; gap: 10px; }
 
-/* --- перемикач мов значками --- */
-.langs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 0 4px; }
-#nav .langs button, .langs button { display: flex; align-items: center; justify-content: flex-start; gap: 10px; min-height: 44px; padding: 0 10px; font: inherit; font-size: 14px; color: var(--mute); background: var(--field); border: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
+/* --- перемикач мов: одна кнопка і невеликий список --- */
+.lang-btn { font-family: var(--mono); font-size: 12px; font-weight: 500; }
+.lang-gate { position: absolute; top: max(14px, env(safe-area-inset-top)); left: 14px; }
+.lang-intro { position: fixed; top: 16px; left: 14px; z-index: 1; }
+#nav .lang-row { justify-content: space-between; }
+.lang-row i { font-style: normal; font-family: var(--mono); font-size: 12px; padding: 4px 10px; border-radius: 999px; background: var(--concrete); color: var(--on-concrete); }
+.langpop { position: fixed; margin: 0; padding: 8px; width: 216px; max-height: calc(100% - 16px); overflow-y: auto; border: 1px solid var(--line); border-radius: 18px; background: var(--bg); color: var(--ink); box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.7); }
+.langpop::backdrop { background: transparent; }
+.langs { display: flex; flex-direction: column; gap: 2px; }
+.langs button { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 10px; font: inherit; font-size: 15px; text-align: left; color: var(--mute); background: none; border: 0; border-radius: 12px; cursor: pointer; }
 .langs button i { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; font-style: normal; font-family: var(--mono); font-size: 11px; font-weight: 500; color: var(--ink); background: var(--panel); border: 1px solid var(--line); }
-#nav .langs button[aria-pressed="true"], .langs button[aria-pressed="true"] { color: var(--ink); border-color: var(--concrete); }
+.langs button[aria-pressed="true"] { color: var(--ink); background: var(--panel); }
 .langs button[aria-pressed="true"] i { background: var(--concrete); color: var(--on-concrete); border-color: transparent; }
-.langs.compact { display: flex; flex-wrap: wrap; gap: 4px; padding: 0; max-width: 232px; }
-.langs.compact button { min-height: 44px; width: 44px; padding: 0; justify-content: center; background: none; border: 0; }
-.langs.compact button span { display: none; }
-.lang-gate { position: absolute; top: max(14px, env(safe-area-inset-top)); left: 12px; }
-.lang-intro { position: fixed; top: 14px; left: 12px; z-index: 1; max-width: calc(100% - 150px); }
-.langs.compact { max-width: none; justify-content: center; }
-.langs.compact button { width: 40px; }
-.lang-gate { left: 0; right: 0; }
-.lang-intro { top: auto; bottom: max(12px, env(safe-area-inset-bottom)); left: 0; right: 0; max-width: none; }
-.intro .slide { padding-bottom: 96px; }
+@media (prefers-reduced-motion: no-preference) { .langpop[open] { animation: fade 0.18s ease-out; } }

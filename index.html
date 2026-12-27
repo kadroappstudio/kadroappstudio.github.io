@@ -26,7 +26,7 @@
 
 <!-- Вхід за кодом -->
 <section id="gate" class="gate" hidden>
-  <div class="langs compact lang-gate" role="group" aria-label="Мова"></div>
+  <button class="round lang-btn lang-gate" type="button" aria-haspopup="dialog" aria-label="Мова"><span data-live>EN</span></button>
   <form id="gate-form" class="panel gate-box">
     <div class="brand">Kadro Studio</div>
     <h1>Вхід за кодом</h1>
@@ -44,6 +44,7 @@
     </button>
     <a class="brand" href="#start">Kadro Studio</a>
     <div class="tools">
+      <button class="round lang-btn" type="button" aria-haspopup="dialog" aria-label="Мова"><span data-live>EN</span></button>
       <a class="round avatar" href="#profile" aria-label="Профіль"><img id="ava-top" alt="" hidden><span id="ava-top-letter">K</span></a>
     </div>
   </header>
@@ -82,7 +83,7 @@
       <a href="#profile">Профіль</a>
       <a href="#order">Замовити</a>
       <p class="label">Мова</p>
-      <div id="lang-menu" class="langs" role="group" aria-label="Мова"></div>
+      <button class="lang-row lang-btn" type="button" aria-haspopup="dialog"><span>Мова</span><i data-live>EN</i></button>
       <p class="label">Вигляд</p>
       <button id="theme" type="button" data-live>Увімкнути режим читання</button>
       <button id="install" type="button" hidden>Встановити додаток</button>
@@ -288,7 +289,7 @@
 <!-- Вступ -->
 <div id="intro" class="intro" hidden>
   <button id="intro-skip" class="pill" type="button">Пропустити</button>
-  <div class="langs compact lang-intro" role="group" aria-label="Мова"></div>
+  <button class="round lang-btn lang-intro" type="button" aria-haspopup="dialog" aria-label="Мова"><span data-live>EN</span></button>
   <section class="slide slide-anim">
     <div class="ai" aria-hidden="true">
       <div class="ai-top"><span class="ai-dot"></span><span>REC</span><span class="ai-tc">00:00:15</span></div>
@@ -306,6 +307,7 @@
   <section class="slide"><div class="art2 a-beat" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><svg viewBox="0 0 280 120" preserveAspectRatio="none"><path d="M4 96 C40 90 52 40 84 52 S128 104 156 62 S214 20 276 10" fill="none" stroke-width="3" stroke-linecap="round" pathLength="1"/></svg></div><span class="num">3 з 4</span><h2>Зрозумій ритм</h2><p class="lead">Скільки триває перший кадр, як часто йдуть склейки і чи прискорюється монтаж до кінця.</p></section>
   <section class="slide"><div class="art2 a-board" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="num">4 з 4</span><h2>Повтори структуру у своєму ролику</h2><p class="lead">Скопіюй розкадровку і зніми свої кадри з тими самими тривалостями.</p><button id="intro-done" class="btn" type="button">Відкрити студію</button></section>
 </div>
+<dialog id="langpop" class="langpop" aria-label="Мова"><div class="langs"></div></dialog>
 <script src="i18n.js"></script>
 <script src="app.js"></script>
 </body>

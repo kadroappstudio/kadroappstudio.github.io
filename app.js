@@ -43,14 +43,23 @@ function setLang(lang) {
   LANG = lang; store.set('kadro-lang', lang);
   translatePage();
   for (const b of document.querySelectorAll('.langs button')) b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
+  for (const b of document.querySelectorAll('.lang-btn [data-live]')) b.textContent = LANGS[lang][0];
   setTheme(document.documentElement.dataset.theme === 'read');
   paintProfile(); renderWorks(); paintShot();
   if (lastData) render(lastData);
 }
 for (const box of document.querySelectorAll('.langs')) {
   box.replaceChildren(...Object.entries(LANGS).map(([code, [badge, name]]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.lang = code; b.title = name; b.setAttribute('aria-label', name);
-    const i = document.createElement('i'); i.textContent = badge; const sp = document.createElement('span'); sp.textContent = name; b.append(i, sp); b.addEventListener('click', () => setLang(code)); return b; }));
+    const i = document.createElement('i'); i.textContent = badge; const sp = document.createElement('span'); sp.textContent = name; b.append(i, sp); b.addEventListener('click', () => { setLang(code); $('langpop').close(); }); return b; }));
 }
+// одна кнопка мови відкриває невеликий список біля себе
+for (const b of document.querySelectorAll('.lang-btn')) b.addEventListener('click', () => {
+  const pop = $('langpop'), r = b.getBoundingClientRect(); pop.showModal();
+  const w = pop.offsetWidth, h = pop.offsetHeight;
+  pop.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left)) + 'px';
+  pop.style.top = (r.bottom + 8 + h > innerHeight ? Math.max(8, r.top - h - 8) : r.bottom + 8) + 'px';
+});
+$('langpop').addEventListener('click', (e) => { if (e.target === $('langpop')) $('langpop').close(); });
 
 // ---- Вхід ----
 function openApp() { $('gate').hidden = true; $('app').hidden = false; route(); }
