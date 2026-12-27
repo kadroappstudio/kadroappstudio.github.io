@@ -14,7 +14,7 @@ export async function handler(req: Request): Promise<Response> {
   if (!okShots || !okFrames || !num(b.dur) || !LANGS[b.lang]) return reply(400, { error: 'input' });
   const topic = String(b.topic ?? '').slice(0, 300);
 
-  const run = await rpc('take_ai_run', { p_user: user.id, p_kind: 'hook' });
+  const run = await rpc('take_ai_run', { p_user: user.id, p_kind: 'hook', p_ip: d.ip });
   if (!run) return reply(429, { error: 'limit' });
   try {
     const text = `You are a short-form video editor. Analyse the editing of a video from its shot timings and a few still frames.

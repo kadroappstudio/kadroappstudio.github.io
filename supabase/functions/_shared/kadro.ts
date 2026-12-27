@@ -11,7 +11,7 @@ export async function rpc(name: string, body: unknown) {
 }
 
 // Перевіряє метод, вхід і розмір. Повертає або готову відмову, або користувача з тілом запиту.
-export async function door(req: Request, max: number): Promise<Response | { reply: (s: number, d: unknown) => Response; user: any; body: any }> {
+export async function door(req: Request, max: number): Promise<Response | { reply: (s: number, d: unknown) => Response; user: any; body: any; ip: string }> {
   const origins = env('ALLOWED_ORIGINS', 'https://kadroappstudio.github.io').split(',').map((s) => s.trim()), origin = req.headers.get('origin') ?? '';
   const cors = { 'Access-Control-Allow-Origin': origins.includes(origin) ? origin : origins[0], 'Access-Control-Allow-Headers': 'authorization, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS', Vary: 'Origin' };
   const reply = (status: number, data: unknown) => new Response(JSON.stringify(data), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
@@ -20,7 +20,7 @@ export async function door(req: Request, max: number): Promise<Response | { repl
   const u = await fetch(`${env('SUPABASE_URL')}/auth/v1/user`, { headers: { Authorization: req.headers.get('authorization') ?? '', apikey: env('SUPABASE_ANON_KEY') } });
   if (!u.ok) return reply(401, { error: 'login' });
   const user = await u.json();
-  try { const raw = await req.text(); if (raw.length > max) return reply(413, { error: 'big' }); return { reply, user, body: JSON.parse(raw) }; } catch { return reply(400, { error: 'input' }); }
+  try { const raw = await req.text(); if (raw.length > max) return reply(413, { error: 'big' }); return { reply, user, body: JSON.parse(raw), ip: req.headers.get('cf-connecting-ip') ?? (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() }; } catch { return reply(400, { error: 'input' }); }
 }
 
 export async function gemini(body: unknown) {

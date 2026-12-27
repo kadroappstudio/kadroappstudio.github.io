@@ -6,22 +6,34 @@ const openHooks = () => (hasAccess() ? HOOKS : HOOKS.slice(0, HOOKS.length / 2))
 const SIZES = { reel: [1080, 1920], post: [1080, 1350], thumb: [1280, 720], banner: [2560, 1440], avatar: [1080, 1080] };
 const COVER_STYLES = ['black', 'white', 'concrete', 'film'], PAID_STYLES = ['concrete', 'film'];
 const BIO = [['Instagram', 150], ['TikTok', 80], ['X', 160], ['YouTube', 1000]];
-let soSeed = 1, coverPhoto = null;
+let soSeed = 1, coverPhoto = null, soFound = '', finding = false; // soFound — ніша, для якої показано результат
 const soRand = (n) => { const x = Math.sin((soSeed * 97 + n) * 127.1) * 43758.5453; return x - Math.floor(x); };
 const soTopic = () => $('so-topic').value.trim() || t('Твоя тема');
 const goPlans = () => { location.hash = 'plans'; };
-function soTab(name) { for (const b of document.querySelectorAll('[data-so]')) b.setAttribute('aria-pressed', String(b.dataset.so === name)); for (const k of ['ideas', 'cover', 'bio', 'plan']) $('so-' + k).hidden = k !== name; if (name === 'cover') paintCover(); }
+function soTab(name) { for (const b of document.querySelectorAll('[data-so]')) b.setAttribute('aria-pressed', String(b.dataset.so === name)); for (const k of ['ideas', 'cover', 'bio', 'plan']) $('so-' + k).hidden = k !== name; if (name === 'cover') paintCover(); if (name === 'plan') paintPlan(); }
 for (const b of document.querySelectorAll('[data-so]')) b.addEventListener('click', () => soTab(b.dataset.so));
 
 // ідея = хук + формат + ритм із відкритих
-function idea(n) { const hs = openHooks(), rs = RHYTHMS.map((_, i) => i).filter(rhythmOpen), off = Math.floor(soRand(500) * hs.length); return { hook: t(hs[(off + n) % hs.length], soTopic()), format: t(FORMATS[Math.floor(soRand(n + 40) * FORMATS.length)]), rhythm: rs[Math.floor(soRand(n + 80) * rs.length)] }; }
+const ideaTopic = () => (!$('so-ideas').hidden && soFound) || soTopic();
+function idea(n) { const hs = openHooks(), rs = RHYTHMS.map((_, i) => i).filter(rhythmOpen), off = Math.floor(soRand(500) * hs.length); return { hook: t(hs[(off + n) % hs.length], ideaTopic()), format: t(FORMATS[Math.floor(soRand(n + 40) * FORMATS.length)]), rhythm: rs[Math.floor(soRand(n + 80) * rs.length)] }; }
+const ROLES = ['Хук на екрані', 'Проблема крупним планом', 'Перший крок', 'Деталь, яку зазвичай не показують', 'Другий крок', 'Реакція або пауза', 'Результат', 'Заклик: збережи або постав питання'];
+const STYLES = [['Чисте скло', 'Темний фон, тонкий світлий край, великий текст.'], ['Крупні деталі', 'Руки, матеріал, процес. Обличчя не потрібне.'], ['Жива камера', 'З руки, природне світло, звук із місця.'], ['Швидкий ритм', 'Кадри до секунди, слово на кадр, різкі склейки.'], ['Той самий ракурс', 'Камера не рухається, міняється лише те, що в кадрі.'], ['Екран і титри', 'Запис екрана, наближення до деталі, одна думка на кадр.'], ['Чорно-білий контраст', 'Без кольору, різке світло, короткі титри.'], ['Спокійна розповідь', 'Довгі плани, голос за кадром, мало тексту.']];
+const WHEN = [['Instagram Reels', 'середа й четвер, 18:00–21:00'], ['TikTok', 'вівторок–п’ятниця, 18:00–20:00'], ['YouTube Shorts', 'п’ятниця, 16:00–19:00'], ['X', 'вівторок і середа, близько 21:00']];
+// сценарій: кадри ритму отримують ролі, останні два завжди результат і заклик
+function script(x) { const l = RHYTHMS[x.rhythm][1], n = l.length; let s = 0; return l.map((d, i) => { const role = i === 0 ? 0 : i === n - 1 ? 7 : i === n - 2 ? 6 : 1 + (i - 1) % 5, row = [s, s + d, t(ROLES[role]) + (i === 0 ? ': ' + x.hook : '')]; s += d; return row; }); }
 function paintIdeas() {
-  const n = hasAccess() ? 6 : 3;
-  $('id-list').replaceChildren(...Array.from({ length: n }, (_, i) => { const x = idea(i), c = el('div', 'panel card idea-card'); c.append(el('h3', '', x.hook), el('p', 'mute', x.format), stripOf(RHYTHMS[x.rhythm][1]), el('p', 'mute small', t('Ритм') + ': ' + t(RHYTHMS[x.rhythm][0])));
+  const n = hasAccess() ? 10 : 3;
+  $('so-found').hidden = !soFound; if (!soFound) return;
+  $('id-list').replaceChildren(...Array.from({ length: n }, (_, i) => { const x = idea(i), rows = script(x), c = el('div', 'panel card idea-card'), list = el('ol', 'script'); c.append(el('h3', '', x.hook), el('p', 'mute', x.format), stripOf(RHYTHMS[x.rhythm][1]));
+    list.append(...rows.map(([a, b, text]) => { const li = el('li'); li.append(el('span', 'mono small', `${fmt(a)}–${fmt(b)}`), el('span', '', text)); return li; })); c.append(list);
     const row = el('div', 'row'), a = el('button', 'pill', t('На обкладинку')), b = el('button', 'pill', t('Скопіювати')); a.type = b.type = 'button';
-    a.addEventListener('click', () => { $('cv-title').value = x.hook; soTab('cover'); }); b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(`${x.hook}\n${x.format}\n${t('Ритм')}: ${RHYTHMS[x.rhythm][1].map((l) => fmt(l)).join(' / ')}`); b.textContent = t('Скопійовано'); } catch { b.textContent = t('Не вдалося скопіювати'); } setTimeout(() => { b.textContent = t('Скопіювати'); }, 1600); });
+    a.addEventListener('click', () => { $('cv-title').value = x.hook; soTab('cover'); }); b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(`${x.hook}\n${x.format}\n\n` + rows.map(([s, e, v]) => `${fmt(s)}–${fmt(e)}  ${v}`).join('\n')); b.textContent = t('Скопійовано'); } catch { b.textContent = t('Не вдалося скопіювати'); } setTimeout(() => { b.textContent = t('Скопіювати'); }, 1600); });
     row.append(a, b); c.append(row); return c; }));
-  $('id-title').textContent = hasAccess() ? t('Твої ідеї') : t('3 ідеї безкоштовно');
+  const off = Math.floor(soRand(700) * STYLES.length), cnt = hasAccess() ? STYLES.length : 3;
+  $('id-styles').replaceChildren(...Array.from({ length: cnt }, (_, i) => { const [a, b] = STYLES[(off + i) % STYLES.length], c = el('div', 'panel card'); c.append(el('h3', '', t(a)), el('p', 'mute', t(b))); return c; }));
+  $('id-when').replaceChildren(...WHEN.map(([a, b]) => { const li = el('li'); li.append(el('b', '', a), el('span', '', t(b))); return li; }));
+  $('id-lock').hidden = hasAccess();
+  $('id-title').textContent = hasAccess() ? t('10 сценаріїв для ніші') : t('3 сценарії для ніші');
   $('id-niches').replaceChildren(...NICHES.map((k) => { const v = t(k, soBase()), b = el('button', 'pill', v); b.type = 'button'; b.setAttribute('aria-pressed', String(soTopic() === v)); b.addEventListener('click', () => { soRoot = soBase(); $('so-topic').value = v; soFind(); }); return b; }));
   paintDeep();
 }
@@ -29,14 +41,14 @@ const NICHES = ['{0} для початківців', '{0} з малим бюдж
 let soRoot = ''; // тема, від якої пішли вужчі ніші
 const soBase = () => (soRoot && NICHES.some((k) => t(k, soRoot) === soTopic()) ? soRoot : soTopic());
 // ---- Глибше: ніші, міні-тренди, пости, Reels, TikTok. Готує ШІ на сервері, під замком ----
-const DEEP = [['niches', 'Цікаві сусідні ніші', 'Хто це дивиться і чому.'], ['trends', 'Міні-тренди зараз', 'Що обговорюють у ніші просто зараз, із джерелами.'], ['posts', 'Готові пости', 'Тексти під твою нішу, які можна публікувати після перевірки.'], ['reels', 'Сценарії Reels', 'Хук, кадри по секундах і фінальна фраза.'], ['tiktoks', 'Сценарії TikTok', 'Інші ідеї, швидші й вільніші за Reels.']];
+const DEEP = [['scripts', '10 сценаріїв, написаних під нішу', '5 для Reels і 5 для TikTok: хук, кадри по секундах, фінал.'], ['styles', 'Стилі, підібрані під нішу', 'Світло, текст, ритм і чому це пасує твоїм глядачам.'], ['niches', 'Цікаві сусідні ніші', 'Хто це дивиться і чому.'], ['trends', 'Міні-тренди зараз', 'Що обговорюють у ніші просто зараз, із джерелами.'], ['posts', 'Готові пости', 'Тексти під твою нішу, які можна публікувати після перевірки.']];
 let deepFor = '';
 function paintDeep(data) {
-  if (!data && deepFor && deepFor === soTopic() + LANG) return; // готовий результат лишається, доки тема та сама
-  deepFor = data ? soTopic() + LANG : '';
+  if (!data && deepFor && deepFor === (soFound || soTopic()) + LANG) return; // готовий результат лишається, доки тема та сама
+  deepFor = data ? (soFound || soTopic()) + LANG : '';
   $('id-deep').replaceChildren(...DEEP.map(([k, name, text]) => { if (data) return data[k] && data[k].length ? textCard(name, data[k], k !== 'trends', k === 'trends' ? data : null) : null;
     const b = el('button', 'lock deep'); b.type = 'button'; const box = el('span', 'deep-in'); box.append(el('b', '', t(name)), el('small', '', t(text))); b.append(box); if (!online()) b.append(el('i', 'state', t('скоро'))); b.addEventListener('click', openDeep); return b; }).filter(Boolean));
-  $('id-open').textContent = t('Відкрити все під «{0}»', soTopic()); $('id-open').hidden = !!data;
+  $('id-open').textContent = t('Відкрити все під «{0}»', soFound || soTopic()); $('id-open').hidden = !!data;
 }
 async function openDeep() {
   const note = $('id-note'), btn = $('id-open'); if (btn.disabled) return;
@@ -44,21 +56,35 @@ async function openDeep() {
   if (!hasAccess()) { goPlans(); return; }
   if (!$('so-topic').value.trim()) { askTopic(); return; }
   if (!session) { note.textContent = t(XP_ERR.login); return; }
-  btn.disabled = true; note.textContent = t('Шукаю ніші й міні-тренди. Це займе до хвилини.'); const key = soTopic() + LANG;
-  try { const r = await api('/functions/v1/ideas', { body: { lang: LANG, niche: soTopic() } }); note.textContent = ''; if (key === soTopic() + LANG) paintDeep(r); }
+  btn.disabled = true; note.textContent = t('Шукаю ніші й міні-тренди. Це займе до хвилини.'); const key = (soFound || soTopic()) + LANG;
+  try { const r = await api('/functions/v1/ideas', { body: { lang: LANG, niche: soFound || soTopic() } }); note.textContent = ''; if (key === (soFound || soTopic()) + LANG) paintDeep({ ...r, scripts: [...(r.reels || []).map((x) => 'Reels. ' + x), ...(r.tiktoks || []).map((x) => 'TikTok. ' + x)] }); }
   catch (e) { note.textContent = t(e.message === 'limit' || e.message === 'login' ? XP_ERR[e.message] : 'Не вдалося зробити матеріал. Спроба не зарахована.'); if (e.message === 'plan') goPlans(); }
   btn.disabled = false;
 }
 $('id-open').addEventListener('click', openDeep);
 function askTopic() { $('so-note').textContent = t('Спершу напиши нішу або тему.'); $('so-topic').focus(); }
-function soFind() {
-  const v = $('so-topic').value.trim(); if (!v) { askTopic(); return; }
-  soSeed++; $('cv-title').value = ''; $('so-note').textContent = t('Готово: ідеї для «{0}»', v); soTab('ideas'); paintSocial(); $('so-topic').blur();
+// ---- 3 безкоштовні пошуки: на пристрій, а коли є сервер, ще й на акаунт і на мережу ----
+const NICHE_FREE = 3, nicheKey = () => (online() && session ? 'kadro-niche-in' : 'kadro-niche');
+const nicheUsed = () => { const [m, n] = (store.get(nicheKey()) || '').split(':'); return m === thisMonth() ? +n || 0 : 0; };
+async function takeSearch() {
+  if (hasAccess()) return { ok: true, left: null };
+  const used = nicheUsed(); if (used >= NICHE_FREE) return { ok: false, why: 'used' };
+  let r = { ok: true, left: NICHE_FREE - used - 1 };
+  if (online()) { try { const s = await api('/rest/v1/rpc/take_free', { body: { p_kind: 'niche' } }); r = { ...s, left: s.left === null ? null : Math.min(s.left, r.left) }; } catch { /* сервер недоступний: діє лічильник пристрою */ } }
+  if (r.ok) store.set(nicheKey(), `${thisMonth()}:${used + 1}`); return r;
+}
+function showWall(why) { $('so-found').hidden = true; soFound = ''; $('so-wall').hidden = false; $('wall-text').textContent = t(why === 'network' ? 'Безкоштовні спроби для цієї мережі вже використані з іншого акаунта. Далі потрібен код.' : 'Введи код доступу або зареєструйся, щоб шукати далі.'); $('wall-up').hidden = online() && !!session; soTab('ideas'); $('so-wall').scrollIntoView({ block: 'center', behavior: calm() ? 'instant' : 'smooth' }); }
+$('wall-code').addEventListener('click', () => $('plan-code').click());
+async function soFind(again) {
+  const v = $('so-topic').value.trim(); if (!v) { askTopic(); return; } if (finding) return;
+  let left; if (v !== soFound || again === true) { finding = true; $('so-go').disabled = true; const r = await takeSearch(); finding = false; $('so-go').disabled = false; if (!r.ok) { $('so-note').textContent = ''; showWall(r.why); return; } left = r.left; soSeed++; }
+  soFound = v; $('so-wall').hidden = true; $('cv-title').value = ''; $('so-note').textContent = t('Готово: ідеї для «{0}»', v) + (left === null || left === undefined ? '' : '. ' + t('Лишилося безкоштовних пошуків: {0}', left)); soTab('ideas'); paintSocial(); $('so-topic').blur();
   $('id-title').scrollIntoView({ block: 'start', behavior: calm() ? 'instant' : 'smooth' });
 }
 $('so-form').addEventListener('submit', (e) => { e.preventDefault(); soFind(); });
-$('id-new').addEventListener('click', () => { soSeed++; paintIdeas(); });
-$('so-topic').addEventListener('input', () => { $('so-note').textContent = ''; paintSocial(); });
+$('id-new').addEventListener('click', () => { $('so-topic').value = soFound; soFind(true); });
+$('id-lock').addEventListener('click', goPlans);
+$('so-topic').addEventListener('input', () => { $('so-note').textContent = ''; if (!$('so-cover').hidden) paintCover(); if (!$('so-plan').hidden) paintPlan(); });
 
 // ---- Обкладинка ----
 function wrap(g, text, max, size) { g.font = `800 ${size}px Manrope, sans-serif`; const out = []; let cur = ''; for (const w of text.split(/\s+/)) { const n = cur ? cur + ' ' + w : w; if (cur && g.measureText(n).width > max) { out.push(cur); cur = w; } else cur = n; } out.push(cur); return out; }
@@ -111,5 +137,6 @@ $('pl-csv').addEventListener('click', () => saveBlob(new Blob(['\ufeffdate,platf
 const icsText = (s) => s.replace(/[\\;,]/g, '\\$&').replace(/\r?\n/g, '\\n');
 const icsFold = (l) => { const out = []; let cur = '', n = 0; for (const ch of l) { const b = new TextEncoder().encode(ch).length; if (n + b > 73) { out.push(cur); cur = ' '; n = 1; } cur += ch; n += b; } out.push(cur); return out.join('\r\n'); };
 $('pl-ics').addEventListener('click', () => { const now = new Date().toISOString().replace(/[-:]|\.\d+/g, ''); const ev = planRows().map((r, i) => { const nx = new Date(r.d); nx.setDate(nx.getDate() + 1); return ['BEGIN:VEVENT', `UID:${r.date}-${i}-${soSeed}@kadro`, `DTSTAMP:${now}`, `DTSTART;VALUE=DATE:${r.date.replace(/-/g, '')}`, `DTEND;VALUE=DATE:${localDay(nx).replace(/-/g, '')}`, icsFold('SUMMARY:' + icsText(`${r.net}: ${r.hook}`)), icsFold('DESCRIPTION:' + icsText(`${r.format}\n${t('Ритм')}: ${r.rhythm}`)), 'END:VEVENT'].join('\r\n'); }); saveBlob(new Blob([['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Kadro Studio//Plan//EN', ...ev, 'END:VCALENDAR', ''].join('\r\n')], { type: 'text/calendar' }), 'kadro-plan.ics'); });
-function paintSocial() { paintIdeas(); paintBio(); paintPlan(); if (!$('so-cover').hidden && !$('v-social').hidden) paintCover(); }
+let noteLang = LANG; // рядки стану не лишаються попередньою мовою
+function paintSocial() { if (noteLang !== LANG) { noteLang = LANG; $('so-note').textContent = ''; $('id-note').textContent = ''; if (!$('so-wall').hidden) $('wall-text').textContent = t('Введи код доступу або зареєструйся, щоб шукати далі.'); } if (hasAccess()) $('so-wall').hidden = true; paintIdeas(); paintBio(); paintPlan(); if (!$('so-cover').hidden && !$('v-social').hidden) paintCover(); }
 paintSocial();
