@@ -30,7 +30,7 @@
   <form id="gate-form" class="panel gate-box">
     <div class="brand">Kadro Studio</div>
     <h1>Вхід за кодом</h1>
-    <p class="mute">Перший розбір безкоштовний. Щоб розбирати далі, введи код доступу.</p>
+    <p class="mute">Безкоштовні розбори на цей місяць закінчилися. Введи код доступу або повернись першого числа.</p>
     <label for="code" class="label">Код доступу</label>
     <input id="code" type="text" autocomplete="off" autocapitalize="characters" required>
     <p id="gate-err" class="err" role="alert" hidden>Код не підходить. Перевір його і спробуй ще раз.</p>
@@ -82,7 +82,7 @@
       <span class="soon">Сценарій під себе <i>скоро</i></span>
       <span class="soon">Тренди <i>скоро</i></span>
       <span class="soon">Генерація відео <i>скоро</i></span>
-      <span class="soon">Тарифи й кредити <i>скоро</i></span>
+      <a href="#plans">Тарифи й кредити</a>
       <p class="label">Акаунт</p>
       <a href="#profile">Профіль</a>
       <a href="#order">Замовити</a>
@@ -117,7 +117,7 @@
           <a class="btn ghost" href="#guide">Як це працює</a>
         </div>
         <div class="ai live reveal" aria-hidden="true">
-          <div class="ai-top"><span class="ai-dot"></span><span>REC</span><span class="ai-tc">00:00:15</span></div>
+          <div class="ai-top"><span class="ai-dot"></span><span>REC</span><span class="ai-tc" data-live>00:15:00</span></div>
           <div class="ai-strip"><div class="ai-frame f1"><b>01</b><i></i></div><span class="ai-seam"></span><div class="ai-frame f2"><b>02</b><i></i></div><span class="ai-seam"></span><div class="ai-frame f3"><b>03</b><i></i></div><span class="ai-seam"></span><div class="ai-frame f4"><b>04</b><i></i></div><span class="ai-seam"></span><div class="ai-frame f5"><b>05</b><i></i></div><span class="ai-seam"></span><div class="ai-frame f6"><b>06</b><i></i></div><span class="ai-head"></span></div>
           <div class="ai-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         </div>
@@ -126,12 +126,13 @@
       <div class="block">
         <p class="label reveal">Працює зараз</p>
         <h2 class="reveal">Що вже можна зробити</h2>
-        <div class="grid3">
-          <div class="panel card reveal"><h3>Розкадровка з файлу</h3><p class="mute">Завантаж відео зі свого пристрою. Розбір іде прямо в браузері, файл нікуди не надсилається.</p></div>
-          <div class="panel card reveal"><h3>Кожен кадр окремо</h3><p class="mute">Натисни на кадр у стрічці: він гратиме по колу. Збережи стоп-кадр або сам фрагмент.</p></div>
-          <div class="panel card reveal"><h3>Мої розбори</h3><p class="mute">Усі розібрані відео зберігаються у списку на цьому пристрої.</p></div>
-          <a class="panel card reveal" href="#compare"><h3>Порівняння роликів</h3><p class="mute">Постав свій ролик поруч із референсом і побач, де ритм відрізняється.</p></a>
+        <div id="film" class="film" role="region" aria-label="Що вже можна зробити" tabindex="0">
+          <a class="film-f" href="#rozbir"><span class="mono" data-live>01</span><h3>Розкадровка з файлу</h3><p>Завантаж відео зі свого пристрою. Розбір іде прямо в браузері, файл нікуди не надсилається.</p></a>
+          <a class="film-f" href="#rozbir"><span class="mono" data-live>02</span><h3>Кожен кадр окремо</h3><p>Натисни на кадр у стрічці: він гратиме по колу. Збережи стоп-кадр або сам фрагмент.</p></a>
+          <a class="film-f" href="#compare"><span class="mono" data-live>03</span><h3>Порівняння роликів</h3><p>Постав свій ролик поруч із референсом і побач, де ритм відрізняється.</p></a>
+          <a class="film-f" href="#works"><span class="mono" data-live>04</span><h3>Мої розбори</h3><p>Усі розібрані відео зберігаються у списку на цьому пристрої.</p></a>
         </div>
+        <div class="row film-nav"><button id="film-prev" class="round" type="button" aria-label="Попередній"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5l-6 6 6 6"/></svg></button><button id="film-next" class="round" type="button" aria-label="Наступний"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l6 6-6 6"/></svg></button></div>
       </div>
 
       <div class="block">
@@ -173,6 +174,7 @@
           <label for="file" class="btn pick">Вибрати відео</label>
           <p class="label">Відеофайл до 3 хвилин</p>
           <p id="file-name" class="mono small" data-live></p>
+          <p id="free-left" class="small" data-live></p>
           <p class="mute small">Підходить лише файл: збережи відео, яке тобі сподобалося, на пристрій і вибери його тут. На комп'ютері файл можна просто перетягнути на цю сторінку.</p>
           <div class="panel pad avail">
             <p class="label">Доступно зараз</p>
@@ -265,7 +267,7 @@
           <p id="cmp-name" class="mono small" data-live></p>
           <div id="cmp-progress" hidden><div class="bar"><div id="cmp-fill"></div></div><p id="cmp-text" class="mute small" role="status" data-live></p></div>
           <p id="cmp-err" class="err" role="alert" data-live hidden></p>
-          <p class="mute small">Файл не залишає твій пристрій. Порівняння не витрачає безкоштовний розбір.</p>
+          <p class="mute small">Файл не залишає твій пристрій. Порівняння не витрачає безкоштовні розбори.</p>
         </div>
       </div>
       <div id="cmp-out" hidden>
@@ -278,6 +280,21 @@
         <div class="panel pad"><p class="label">Що відрізняється</p><ul id="cmp-notes" class="notes" data-live></ul></div>
         <div class="lock cmp-lock"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8" width="11" height="7.5" rx="2"/><path d="M6 8V5.8a3 3 0 0 1 6 0V8"/></svg><span>План виправлення: що вкоротити і де зробити склейку</span><i class="state">скоро</i></div>
       </div>
+    </section>
+
+    <section id="v-plans" class="view" hidden>
+      <p class="label">Тарифи й кредити</p>
+      <h1>Починай безкоштовно, плати за більше</h1>
+      <div class="plans">
+        <div class="panel plan now"><span class="state on">працює зараз</span><h3>Безкоштовно</h3><ul><li>5 розборів на місяць</li><li>Склейки, ритм і перегляд кадрів</li><li>Порівняння свого ролика з референсом</li><li>Розкадровка картинкою з логотипом Kadro Studio</li></ul><a class="btn" href="#rozbir">Розібрати відео</a></div>
+        <div class="panel plan"><span class="state">скоро</span><h3 data-live>Basic</h3><ul><li>Розбори щодня, з денним лімітом</li><li>Картинка без логотипа, з місячним лімітом</li><li>Усе з безкоштовного тарифу</li></ul></div>
+        <div class="panel plan"><span class="state">скоро</span><h3 data-live>Max</h3><ul><li>Найбільший денний ліміт розборів</li><li>Найбільший місячний ліміт картинок без логотипа</li><li>Усе з тарифу Basic</li></ul></div>
+      </div>
+      <div class="panel pad credits"><div class="row between"><h2>Кредити</h2><span class="state">скоро</span></div>
+        <p class="mute">Кредити витрачаються на готову роботу, окремо від підписки.</p>
+        <div class="credit-grid"><div><h3>Сценарій</h3><p class="mute">Під твою тему, за ритмом розібраного відео.</p></div><div><h3>Монтаж</h3><p class="mute">Готовий ролик за твоєю розкадровкою.</p></div><div><h3>Скіли для Claude</h3><p class="mute">Набори інструкцій, з якими Claude монтує відео за нашим методом.</p></div><div><h3>Стилі</h3><p class="mute">Готові візуальні стилі для роликів: скло, бетон, 3D-рух.</p></div></div>
+      </div>
+      <p class="mute small">Ціни й точні ліміти покажемо перед запуском оплати.</p>
     </section>
 
     <section id="v-guide" class="view" hidden>
@@ -397,7 +414,7 @@
   <button class="round lang-btn lang-intro" type="button" aria-haspopup="dialog" aria-label="Мова"><span data-live>EN</span></button>
   <section class="slide slide-anim">
     <div class="ai" aria-hidden="true">
-      <div class="ai-top"><span class="ai-dot"></span><span>REC</span><span class="ai-tc">00:00:15</span></div>
+      <div class="ai-top"><span class="ai-dot"></span><span>REC</span><span class="ai-tc" data-live>00:15:00</span></div>
       <div class="ai-strip"><div class="ai-frame f1"><b>01</b><i></i></div><span class="ai-seam"></span><div class="ai-frame f2"><b>02</b><i></i></div><span class="ai-seam"></span><div class="ai-frame f3"><b>03</b><i></i></div><span class="ai-seam"></span><div class="ai-frame f4"><b>04</b><i></i></div><span class="ai-seam"></span><div class="ai-frame f5"><b>05</b><i></i></div><span class="ai-seam"></span><div class="ai-frame f6"><b>06</b><i></i></div><span class="ai-head"></span></div>
       <div class="ai-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     </div>

@@ -58,7 +58,7 @@ const ACCESS_HASHES = [
 const ORDER_URL = '';
 // Ключ форми замовлень (Web3Forms). Він публічний за задумом: заявки з форми приходять на пошту власника ключа.
 const FORM_KEY = '';
-const FREE_RUNS = 1; // скільки розборів доступно без коду
+const FREE_RUNS = 5; // скільки розборів на місяць доступно без коду
 const MAX_SECONDS = 180;
 
 const $ = (id) => document.getElementById(id);
@@ -104,7 +104,7 @@ function setLang(lang) {
   paintProfile(); renderWorks(); paintShot();
   if (!FORM_KEY) $('of-note').textContent = t('Форма ще підключається. Зовсім скоро заявки надходитимуть нам на пошту.');
   if (lastData) render(lastData);
-  fillRefs();
+  fillRefs(); paintFree();
 }
 for (const box of document.querySelectorAll('.langs')) {
   box.replaceChildren(...Object.entries(LANGS).map(([code, [badge, name]]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.lang = code; b.title = name; b.setAttribute('aria-label', name);
@@ -132,7 +132,7 @@ $('gate-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const ok = ACCESS_HASHES.includes(await sha256($('code').value.trim().toUpperCase()));
   $('gate-err').hidden = ok;
-  if (ok) { store.set('kadro-access', '1'); paintProfile(); $('gate').hidden = true; const f = pendingFile; pendingFile = null; if (f) analyze(f); }
+  if (ok) { store.set('kadro-access', '1'); paintProfile(); $('gate').hidden = true; paintFree(); const f = pendingFile; pendingFile = null; if (f) analyze(f); }
 });
 
 // ---- Тема ----
@@ -147,7 +147,7 @@ function setTheme(white) {
 for (const b of document.querySelectorAll('.theme-btn')) b.addEventListener('click', () => setTheme(!isWhite()));
 
 // ---- Навігація ----
-const VIEWS = ['start', 'rozbir', 'works', 'compare', 'guide', 'roadmap', 'profile', 'order', 'terms', 'privacy', 'refunds'];
+const VIEWS = ['start', 'rozbir', 'works', 'compare', 'plans', 'guide', 'roadmap', 'profile', 'order', 'terms', 'privacy', 'refunds'];
 function route() {
   const name = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'start';
   for (const v of VIEWS) $('v-' + v).hidden = v !== name;
@@ -159,6 +159,8 @@ function route() {
   $('tip-btn').hidden = !['start', 'rozbir', 'works', 'compare', 'guide', 'roadmap'].includes(name); $('tip-btn').classList.remove('away');
   if (name === 'works') renderWorks();
   if (name === 'compare') fillRefs();
+  if (name === 'rozbir') paintFree();
+  if (name === 'start') centerFilm();
   if (name === 'profile') paintProfile();
   window.scrollTo(0, 0);
 }
@@ -245,6 +247,30 @@ if ('IntersectionObserver' in window) {
   document.querySelectorAll('.reveal').forEach((el) => ro.observe(el));
 }
 
+// ---- Плівка на головній: кадр у центрі світиться ----
+const film = $('film');
+const filmFrames = [...film.children];
+const filmMid = (el) => el.offsetLeft + el.offsetWidth / 2 - film.clientWidth / 2;
+const filmNow = () => filmFrames.reduce((a, b, i) => (Math.abs(filmMid(b) - film.scrollLeft) < Math.abs(filmMid(filmFrames[a]) - film.scrollLeft) ? i : a), 0);
+function paintFilm() { const n = filmNow(); filmFrames.forEach((f, i) => f.classList.toggle('on', i === n)); $('film-prev').disabled = n === 0; $('film-next').disabled = n === filmFrames.length - 1; }
+function filmGo(n, smooth) { film.scrollTo({ left: filmMid(filmFrames[Math.max(0, Math.min(filmFrames.length - 1, n))]), behavior: smooth && !calm() ? 'smooth' : 'instant' }); }
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let filmReady = false;
+function centerFilm() { if (!filmReady && film.clientWidth) { filmReady = true; filmGo(1); } paintFilm(); }
+film.addEventListener('scroll', paintFilm, { passive: true });
+addEventListener('resize', () => { if (film.clientWidth) paintFilm(); });
+$('film-prev').addEventListener('click', () => filmGo(filmNow() - 1, true));
+$('film-next').addEventListener('click', () => filmGo(filmNow() + 1, true));
+
+// ---- Живий таймкод: час і активний кадр ідуть за лінією ----
+{ const ai = document.querySelector('.ai.live'), head = ai.querySelector('.ai-head'), tc = ai.querySelector('.ai-tc'), frames = [...ai.querySelectorAll('.ai-frame')], LEN = 15;
+  let raf = 0;
+  const tick = () => { const w = head.parentElement.clientWidth, x = parseFloat(getComputedStyle(head).left) || 0, s = Math.min(LEN, Math.max(0, x / w * LEN)), two = (n) => String(n).padStart(2, '0');
+    tc.textContent = `00:${two(Math.floor(s))}:${two(Math.floor(s % 1 * 25))}`;
+    const on = frames.findLastIndex((f) => f.offsetLeft <= x); frames.forEach((f, i) => f.classList.toggle('on', i === Math.max(0, on)));
+    raf = requestAnimationFrame(tick); };
+  if (!calm() && 'IntersectionObserver' in window) { ai.classList.add('ticking'); new IntersectionObserver(([e]) => { cancelAnimationFrame(raf); if (e.isIntersecting) tick(); }).observe(ai); } }
+
 // ---- Дорожня карта: номер етапу, який зараз у розробці (0 — перший). Змінюється одним числом. ----
 const ROAD_STAGE = 1;
 function paintRoad() {
@@ -294,6 +320,11 @@ let installEvent = null;
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; $('install').hidden = false; });
 $('install').addEventListener('click', async () => { if (installEvent) { installEvent.prompt(); installEvent = null; $('install').hidden = true; } });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+// ---- Безкоштовні розбори: лічильник на цьому пристрої, щомісяця починається з нуля ----
+const thisMonth = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
+function freeUsed() { const [m, n] = (store.get('kadro-free') || '').split(':'); return m === thisMonth() ? +n || 0 : 0; }
+function paintFree() { $('free-left').textContent = hasAccess() ? '' : t('Безкоштовних розборів цього місяця: {0} з {1}', Math.max(0, FREE_RUNS - freeUsed()), FREE_RUNS).replace(/(\d) (\S+) (\d)/, '$1\u00a0$2\u00a0$3'); }
 
 // ---- Розбір відео ----
 const fmt = (s) => s.toLocaleString(LANG, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -382,6 +413,20 @@ async function buildShots(video, cuts, dur, onProgress = () => {}) {
   shots.forEach((s, i) => { s.len = (shots[i + 1] ? shots[i + 1].start : dur) - s.start; });
   return shots;
 }
+// Кадри злітаються у розкадровку один раз після розбору, коли до неї догортали
+let dealIO = null;
+function dealShots() {
+  if (dealIO) dealIO.disconnect();
+  const box = $('shots'); box.classList.remove('wait');
+  if (calm() || !('IntersectionObserver' in window)) return;
+  box.classList.add('wait');
+  dealIO = new IntersectionObserver(([e]) => { if (!e.isIntersecting) return; dealIO.disconnect(); box.classList.remove('wait');
+    const r = box.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + Math.min(r.height, innerHeight * 0.6) / 2;
+    [...box.children].slice(0, 24).forEach((el, n) => { const q = el.getBoundingClientRect(); const dx = cx - q.left - q.width / 2, dy = cy - q.top - q.height / 2;
+      el.animate([{ opacity: 0, transform: `translate(${dx}px, ${dy}px) rotate(${n % 2 ? 12 : -12}deg) scale(0.6)` }, { opacity: 1, transform: 'none' }], { duration: 750, delay: n * 55, easing: 'cubic-bezier(0.2, 1.15, 0.3, 1)', fill: 'backwards' }); });
+  }, { threshold: 0.05 });
+  dealIO.observe(box);
+}
 const SENS = [1.35, 1.15, 1, 0.86, 0.72];
 async function findShots(video, onProgress) {
   thumbCache.clear();
@@ -423,7 +468,7 @@ function render(data) {
 
 async function analyze(file) {
   if (!file || busy) return;
-  if (!hasAccess() && (+store.get('kadro-free') || 0) >= FREE_RUNS) { pendingFile = file; $('gate-err').hidden = true; $('gate').hidden = false; $('code').focus(); return; }
+  if (!hasAccess() && freeUsed() >= FREE_RUNS) { pendingFile = file; $('gate-err').hidden = true; $('gate').hidden = false; $('code').focus(); return; }
   busy = true; lastName = file.name.replace(/\.[^.]+$/, '') || 'video';
   const video = $('vid');
   $('an-err').hidden = true; $('result').hidden = true; $('empty').hidden = true;
@@ -438,7 +483,8 @@ async function analyze(file) {
     video.currentTime = 0;
     render(data);
     $('result').scrollIntoView({ block: 'start', behavior: 'smooth' });
-    if (!hasAccess()) store.set('kadro-free', String((+store.get('kadro-free') || 0) + 1));
+    if (!hasAccess()) store.set('kadro-free', `${thisMonth()}:${freeUsed() + 1}`);
+    paintFree(); dealShots();
     const works = loadWorks();
     lastWorkId = Date.now();
     works.unshift({ id: lastWorkId, name: file.name, date: new Date().toISOString().slice(0, 10), shots: data.shots.length, dur: data.dur, first: data.shots[0].len, list: data.shots.map((x) => [+x.start.toFixed(2), +x.len.toFixed(2)]) });
@@ -632,5 +678,5 @@ $('cmp-file').addEventListener('change', async () => {
 // ---- Старт ----
 setTheme(['white', 'read'].includes(store.get('kadro-theme'))); // 'read' — стара назва світлої теми
 setLang(LANG);
-openApp(); // студія відкрита всім: перший розбір безкоштовний, далі потрібен код
+openApp(); // студія відкрита всім: є безкоштовні розбори на місяць, далі потрібен код
 if (store.get('kadro-intro') !== '1') showIntro();
