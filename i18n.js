@@ -1,6 +1,8 @@
 // Переклади: ключ — український текст із розмітки або з app.js.
 window.KADRO_I18N = {
  "en": {
+  "400 ШІ-дій на місяць": "400 AI actions a month",
+  "${0} одним платежем за рік": "${0} billed once a year",
   "Картки й картинки без логотипа": "Cards and images without our logo",
   "Знижка 20% на кредити": "20% off credits",
   "Твій логотип на картках і розкадровці": "Your logo on cards and storyboards",
@@ -649,6 +651,8 @@ window.KADRO_I18N = {
   "Змінити ім'я і фото": "Change name and photo"
  },
  "de": {
+  "400 ШІ-дій на місяць": "400 KI-Aktionen im Monat",
+  "${0} одним платежем за рік": "${0} einmal im Jahr",
   "Картки й картинки без логотипа": "Karten und Bilder ohne unser Logo",
   "Знижка 20% на кредити": "20 % Rabatt auf Credits",
   "Твій логотип на картках і розкадровці": "Dein Logo auf Karten und Storyboards",
@@ -1297,6 +1301,8 @@ window.KADRO_I18N = {
   "Змінити ім'я і фото": "Name und Foto ändern"
  },
  "pl": {
+  "400 ШІ-дій на місяць": "400 działań AI miesięcznie",
+  "${0} одним платежем за рік": "${0} jedną płatnością za rok",
   "Картки й картинки без логотипа": "Karty i obrazy bez naszego logo",
   "Знижка 20% на кредити": "20% zniżki na kredyty",
   "Твій логотип на картках і розкадровці": "Twoje logo na kartach i storyboardzie",
@@ -1945,6 +1951,8 @@ window.KADRO_I18N = {
   "Змінити ім'я і фото": "Zmień imię i zdjęcie"
  },
  "es": {
+  "400 ШІ-дій на місяць": "400 acciones de IA al mes",
+  "${0} одним платежем за рік": "${0} en un solo pago al año",
   "Картки й картинки без логотипа": "Tarjetas e imágenes sin nuestro logo",
   "Знижка 20% на кредити": "20% de descuento en créditos",
   "Твій логотип на картках і розкадровці": "Tu logo en tarjetas y storyboards",
@@ -2593,6 +2601,8 @@ window.KADRO_I18N = {
   "Змінити ім'я і фото": "Cambiar nombre y foto"
  },
  "ru": {
+  "400 ШІ-дій на місяць": "400 ИИ-действий в месяц",
+  "${0} одним платежем за рік": "${0} одним платежом за год",
   "Картки й картинки без логотипа": "Карточки и картинки без логотипа",
   "Знижка 20% на кредити": "Скидка 20% на кредиты",
   "Твій логотип на картках і розкадровці": "Твой логотип на карточках и раскадровке",
@@ -3241,6 +3251,8 @@ window.KADRO_I18N = {
   "Змінити ім'я і фото": "Изменить имя и фото"
  },
  "cs": {
+  "400 ШІ-дій на місяць": "400 AI akcí měsíčně",
+  "${0} одним платежем за рік": "${0} jednou platbou za rok",
   "Картки й картинки без логотипа": "Karty a obrázky bez našeho loga",
   "Знижка 20% на кредити": "Sleva 20 % na kredity",
   "Твій логотип на картках і розкадровці": "Tvoje logo na kartách a storyboardu",
@@ -3889,6 +3901,8 @@ window.KADRO_I18N = {
   "Змінити ім'я і фото": "Změnit jméno a fotku"
  },
  "fr": {
+  "400 ШІ-дій на місяць": "400 actions IA par mois",
+  "${0} одним платежем за рік": "${0} en un paiement par an",
   "Картки й картинки без логотипа": "Cartes et images sans notre logo",
   "Знижка 20% на кредити": "20 % de remise sur les crédits",
   "Твій логотип на картках і розкадровці": "Ton logo sur les cartes et storyboards",
