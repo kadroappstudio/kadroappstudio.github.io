@@ -106,6 +106,10 @@ function closeIntro() { $('intro').hidden = true; store.set('kadro-intro', '1');
 $('intro-skip').addEventListener('click', closeIntro);
 $('intro-done').addEventListener('click', closeIntro);
 $('intro-open').addEventListener('click', closeIntro);
+// легкий нахил картки за вказівником або нахилом телефона
+{ const card = document.querySelector('.ai'); const tilt = (x, y) => { card.style.setProperty('--ry', (x * 10).toFixed(2) + 'deg'); card.style.setProperty('--rx', (-y * 8).toFixed(2) + 'deg'); };
+  $('intro').addEventListener('pointermove', (e) => tilt(e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5));
+  addEventListener('deviceorientation', (e) => { if (e.gamma !== null) tilt(Math.max(-1, Math.min(1, e.gamma / 45)) / 2, Math.max(-1, Math.min(1, (e.beta - 45) / 45)) / 2); }); }
 $('intro-again').addEventListener('click', () => { $('menu').close(); showIntro(); });
 
 // ---- Профіль ----

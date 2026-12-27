@@ -242,3 +242,56 @@ select.lang { width: 100%; min-height: 46px; padding: 0 12px; font: inherit; fon
 @keyframes flash { 0% { opacity: 0; } 20% { opacity: 1; box-shadow: 0 0 18px 4px var(--ink); } 100% { opacity: 0.85; box-shadow: none; } }
 @keyframes beat { to { transform: scaleY(0.72); } }
 @keyframes blink { 50% { opacity: 0.2; } }
+
+/* --- фізичніший вступ: назва проступає крізь скло, сцени розкриваються під час гортання --- */
+.glass-title { position: relative; align-self: flex-start; padding: 6px 4px; perspective: 900px; }
+.shard { position: absolute; z-index: 1; border: 1px solid var(--line); border-radius: 10px; background: linear-gradient(135deg, rgba(255,255,255,0.22), rgba(255,255,255,0.04) 60%); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); opacity: 0; pointer-events: none; }
+.shard.s1 { left: -2%; top: -6%; width: 30%; height: 112%; } .shard.s2 { left: 24%; top: -6%; width: 22%; height: 112%; } .shard.s3 { left: 42%; top: -6%; width: 20%; height: 112%; } .shard.s4 { left: 58%; top: -6%; width: 24%; height: 112%; } .shard.s5 { left: 78%; top: -6%; width: 24%; height: 112%; }
+.slide-anim .logo { background: linear-gradient(105deg, var(--ink) 42%, #fff 50%, var(--ink) 58%) 120% 0 / 260% 100% no-repeat, var(--ink); -webkit-background-clip: text; background-clip: text; }
+.slide-anim .logo span { color: transparent; -webkit-text-fill-color: transparent; }
+.ai { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.25s ease-out; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.6); }
+.art2 { position: relative; width: 280px; max-width: 100%; height: 150px; }
+.a-drop .ph { position: absolute; left: 50%; bottom: 0; width: 92px; height: 150px; margin-left: -46px; border: 2px solid var(--concrete); border-radius: 18px; background: var(--panel); overflow: hidden; }
+.a-drop .ph .bar { position: absolute; left: 10px; right: 10px; bottom: 12px; height: 4px; border-radius: 2px; background: var(--concrete); transform-origin: left; }
+.a-drop .fc { position: absolute; left: 50%; top: 16px; width: 68px; height: 96px; margin-left: -34px; border-radius: 10px; background: linear-gradient(160deg, var(--shot), transparent 140%), var(--field); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; }
+.a-drop .fc b { width: 0; height: 0; border-left: 16px solid var(--ink); border-top: 10px solid transparent; border-bottom: 10px solid transparent; margin-left: 4px; }
+.a-cut { display: flex; align-items: center; gap: 8px; height: 110px; }
+.a-cut i { flex: 2 1 0; height: 84px; border-radius: 10px; border: 1px solid var(--line); background: linear-gradient(160deg, var(--shot), transparent 140%), var(--field); }
+.a-cut i:first-child { flex-grow: 1.2; background: var(--concrete); } .a-cut i:nth-child(3) { flex-grow: 2.8; }
+.a-cut .blade { position: absolute; top: 4px; bottom: 44px; left: 0; width: 2px; background: var(--ink); box-shadow: 0 0 14px var(--ink); opacity: 0; }
+.a-beat { display: flex; align-items: flex-end; gap: 5px; height: 120px; }
+.a-beat i { flex: 1 1 0; height: 40%; border-radius: 4px 4px 0 0; background: var(--shot); transform-origin: bottom; }
+.a-beat i:nth-child(3n) { height: 78%; } .a-beat i:nth-child(4n+1) { height: 56%; background: var(--concrete); } .a-beat i:nth-child(5n+2) { height: 96%; } .a-beat i:nth-child(7n) { height: 26%; }
+.a-beat svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.a-beat path { stroke: var(--ink); stroke-dasharray: 1; stroke-dashoffset: 0; filter: drop-shadow(0 0 6px var(--ink)); }
+.a-board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; height: 170px; width: 230px; }
+.a-board i { border-radius: 9px; border: 1px solid var(--line); background: linear-gradient(160deg, var(--shot), transparent 140%), var(--field); }
+.a-board i:first-child { background: var(--concrete); }
+@media (prefers-reduced-motion: no-preference) {
+  .intro.play .slide-anim .logo span { animation: glass-in 0.9s cubic-bezier(0.2, 1.3, 0.3, 1) backwards; }
+  .intro.play .slide-anim .logo { animation: shine 1.4s 3.1s ease-in-out both; }
+  .intro.play .shard { animation: shard 1.5s 2.0s cubic-bezier(0.3, 0, 0.2, 1) both; }
+  .intro.play .shard.s2 { animation-delay: 2.08s; } .intro.play .shard.s3 { animation-delay: 2.16s; } .intro.play .shard.s4 { animation-delay: 2.24s; } .intro.play .shard.s5 { animation-delay: 2.32s; }
+  .intro.play .shard.s1, .intro.play .shard.s4 { --dx: -60px; --dr: -24deg; } .intro.play .shard.s2, .intro.play .shard.s5 { --dx: 50px; --dr: 20deg; } .intro.play .shard.s3 { --dx: 0px; --dr: 10deg; }
+  .intro.play .ai-frame { animation: frame-drop 0.75s cubic-bezier(0.2, 1.5, 0.35, 1) backwards; }
+  .slide.seen .a-drop .fc { animation: drop 0.9s 0.15s cubic-bezier(0.3, 1.5, 0.4, 1) both; }
+  .slide.seen .a-drop .bar { animation: fill 1.6s 0.9s ease-out both; }
+  .slide.seen .a-cut i { animation: cut-in 0.6s cubic-bezier(0.2, 1.5, 0.35, 1) backwards; }
+  .slide.seen .a-cut i:nth-child(1) { animation-delay: 0.5s; } .slide.seen .a-cut i:nth-child(2) { animation-delay: 0.7s; } .slide.seen .a-cut i:nth-child(3) { animation-delay: 0.9s; } .slide.seen .a-cut i:nth-child(4) { animation-delay: 1.1s; } .slide.seen .a-cut i:nth-child(5) { animation-delay: 1.3s; }
+  .slide.seen .a-cut .blade { animation: sweep 1.2s 0.3s cubic-bezier(0.4, 0, 0.6, 1) both; }
+  .slide.seen .a-beat i { animation: grow 0.6s cubic-bezier(0.2, 1.4, 0.3, 1) backwards, beat 0.65s 0.9s ease-in-out infinite alternate; }
+  .slide.seen .a-beat i:nth-child(2n) { animation-delay: 0.1s, 1.0s; } .slide.seen .a-beat i:nth-child(3n) { animation-delay: 0.2s, 1.1s; } .slide.seen .a-beat i:nth-child(5n) { animation-delay: 0.3s, 1.22s; }
+  .slide.seen .a-beat path { animation: draw 1.4s 0.5s ease-out both; }
+  .slide.seen .a-board i { animation: deal 0.7s cubic-bezier(0.2, 1.4, 0.3, 1) backwards; }
+  .slide.seen .a-board i:nth-child(1) { --fx: 78px; --fy: 44px; animation-delay: 0.1s; } .slide.seen .a-board i:nth-child(2) { --fx: 0px; --fy: 44px; animation-delay: 0.2s; } .slide.seen .a-board i:nth-child(3) { --fx: -78px; --fy: 44px; animation-delay: 0.3s; }
+  .slide.seen .a-board i:nth-child(4) { --fx: 78px; --fy: -44px; animation-delay: 0.4s; } .slide.seen .a-board i:nth-child(5) { --fx: 0px; --fy: -44px; animation-delay: 0.5s; } .slide.seen .a-board i:nth-child(6) { --fx: -78px; --fy: -44px; animation-delay: 0.6s; }
+}
+@keyframes glass-in { from { opacity: 0; filter: blur(16px); transform: translateY(18px) scale(1.25) rotateX(40deg); } }
+@keyframes shine { from { background-position: 120% 0, 0 0; } to { background-position: -40% 0, 0 0; } }
+@keyframes shard { 0% { opacity: 0; transform: translateY(30px) scale(0.9); } 25% { opacity: 1; transform: none; } 60% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translate(var(--dx, 0), 90px) rotate(var(--dr, 0deg)) scale(0.85); } }
+@keyframes frame-drop { from { opacity: 0; transform: translateY(-60px) rotate(-6deg); } }
+@keyframes drop { from { opacity: 0; transform: translateY(-110px) rotate(-14deg); } }
+@keyframes fill { from { transform: scaleX(0); } }
+@keyframes cut-in { from { transform: translateY(-14px); filter: brightness(2.2); } }
+@keyframes draw { from { stroke-dashoffset: 1; } }
+@keyframes deal { from { opacity: 0; transform: translate(var(--fx, 0), var(--fy, 0)) rotate(12deg) scale(0.7); } }
